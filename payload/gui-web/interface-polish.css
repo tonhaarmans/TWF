@@ -1,0 +1,71 @@
+.step-mode #sourcePhase,.step-mode #buildPhase,.step-mode #publishPhase{background:transparent;border:0;box-shadow:none;padding:0!important}
+.step-mode .source-card,.step-mode .workflow-step-card.step-active{background:#fff;border:1px solid #cedbe5;border-radius:12px;padding:24px!important}
+.step-mode .step-navigation{background:#eef4f8;color:#233b4d;border:1px solid #cedbe5;padding:12px 16px;box-shadow:0 -4px 16px #172c3b08}
+.step-mode .step-navigation [data-next]:not(:disabled){background:#256aaf;color:white;border-color:#256aaf;font-weight:700}
+.step-mode .step-navigation [data-prev]{background:transparent;color:#38576c}.step-mode .step-navigation button:disabled{opacity:.45}
+.source-details{margin-top:12px;color:#60748a;font-size:.85rem}.source-details summary{cursor:pointer}.source-details .source-meta{overflow-wrap:anywhere}.source-details .status-line{display:flex!important;gap:8px;margin-top:10px}
+.source-update-hint{margin:18px 0 0;color:#60748a;font-size:.9rem}.source-update-hint[hidden]{display:none}
+.step-mode .source-ready .source-actions .button{background:#fff!important;color:#466580!important;border:1px solid #cad8e3!important;font-weight:500!important}
+.step-mode .source-ready .stage-icon{display:none!important}.project-create-choices{padding-left:12px;border-left:2px solid #47718a}.project-create-choices[hidden]{display:none}
+.rail-nav>.rail-section-label{margin:20px 0 8px}.step-mode .workflow-overview{padding:16px;justify-content:flex-start}.step-mode .workflow-node b{font-weight:500}.step-mode .workflow-node[aria-current=step] b{font-weight:800}
+@media(max-width:760px){.step-mode .workflow-overview{flex-wrap:wrap}.step-mode .workflow-node b{display:inline}.step-mode .step-navigation button{max-width:100%;white-space:normal}}
+
+/* Quiet emphasis: never move or pulse the current action. */
+.step-mode .button{animation:none!important;transform:none!important;transition:background-color .15s,color .15s,border-color .15s!important}
+.step-mode .button.primary:not(:disabled){background:#e7f1fa;color:#205c8a;border:1px solid #93b6d3;font-weight:700;box-shadow:none}
+.step-guide{margin:20px 0;padding:0 2px}.step-guide h2{font-size:1.2rem;color:#233b4d;margin:0 0 8px}.step-guide p{color:#60748a;line-height:1.6;margin:0;max-width:900px}.step-navigation [hidden]{display:none!important}
+
+.step-mode:not([data-publish-view=recovery]) .empty-recovery{display:none}.empty-recovery[hidden]{display:none!important}
+/* Keep actions apart from status messages and from the step navigation. */
+.step-mode .workflow-step-card.step-active>.actions{margin-top:24px!important;padding-top:0!important}
+.step-mode .source-card>.source-actions{margin-top:24px!important}
+.step-mode .step-navigation{margin-top:40px!important}
+.step-mode .transfer-actions{margin-top:24px;margin-bottom:20px}
+
+/* Keep label/value separation when completed cards render status inline. */
+
+/* Readable actions and messages; blue denotes an action, red denotes danger. */
+.button{font-size:18px;line-height:1.35;min-height:48px;padding:12px 18px;white-space:normal}
+.button.accent,.button.accent:hover:not(:disabled){background:#e7f1fa;border-color:#93b6d3;color:#205c8a;font-weight:700}
+.button:focus-visible,.tlf-files button:focus-visible{outline:3px solid #256aaf;outline-offset:3px}
+.result-banner{font-size:18px;line-height:1.55;padding:16px 18px;font-weight:600;overflow-wrap:anywhere}
+.tlf-transfer .result-banner.ok{color:#286b49}.tlf-transfer .result-banner.fail{color:#8b3939}.tlf-transfer .result-banner.neutral{color:#38576c}
+.step-publish-result [role=status],.files-status{font-size:18px;line-height:1.55;font-weight:600;color:#233b4d}
+.publish-review-summary,.transfer-destination,.transfer-details{font-size:17px;line-height:1.5;color:#38576c}
+.tlf-files button{font-size:18px;line-height:1.35;min-height:48px;padding:10px 16px}
+.tlf-files [data-op=delete]{color:#8b3939;border-color:#dfaaaa;background:#fff4f4}
+.transfer-recovery select{font-size:18px;min-height:48px;line-height:1.4}
+@media(max-width:650px){.step-mode .publish-tabs .button{font-size:17px;min-width:0}.button{max-width:100%}.transfer-actions{gap:12px}}
+
+.step-publish-result progress{display:block;width:100%;margin:18px 0}.step-publish-result progress[hidden]{display:none!important}.step-publish-result .publish-result-actions{display:flex;justify-content:flex-end;margin:24px 0 0}.published-website{text-decoration:none}
+
+#aboutTlfDialog{box-sizing:border-box;width:min(620px,calc(100vw - 40px));padding:24px;border:1px solid #567489;border-radius:12px;background:#172b3a;color:#edf5fa;box-shadow:0 20px 70px #0008}#aboutTlfDialog::backdrop{background:#0009}
+
+/* Navigation remains secondary; executable actions receive static emphasis. */
+.step-mode .step-navigation [data-next]:not(:disabled){background:transparent;color:#38576c;border-color:#a8bdcc;font-weight:600}
+.step-mode .step-navigation [data-next]:hover:not(:disabled){background:#e2ebf2;border-color:#7896ac}
+.step-mode #buildBtn.primary:not(:disabled),.step-mode #preflightBtn.primary:not(:disabled),.step-mode #publishPackageBtn:not(:disabled),.step-mode #publicUrlSave.primary:not(:disabled),.step-mode #localProductionBtn:not(:disabled),.step-mode .source-card .source-actions #sourceSyncBtn.primary:not(:disabled){background:#256aaf!important;color:#fff!important;border-color:#256aaf!important;font-weight:700!important}
+.step-mode #buildBtn.primary:hover:not(:disabled),.step-mode #preflightBtn.primary:hover:not(:disabled),.step-mode #publishPackageBtn:hover:not(:disabled),.step-mode #publicUrlSave.primary:hover:not(:disabled),.step-mode #localProductionBtn:hover:not(:disabled),.step-mode .source-card .source-actions #sourceSyncBtn.primary:hover:not(:disabled){background:#1c5085!important;border-color:#1c5085!important}
+
+.step-mode #publishResult + .package-ready-actions{margin-top:16px!important}
+
+/* TWF Preview Now primary action */
+.step-mode #previewBtn.primary:not(:disabled) {
+    background: #256aaf !important;
+    color: #fff !important;
+    border-color: #256aaf !important;
+    font-weight: 700 !important;
+}
+.step-mode #previewBtn.primary:hover:not(:disabled) {
+    background: #1c5085 !important;
+    border-color: #1c5085 !important;
+}
+
+.step-mode #buildCard.step-active > .actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.step-mode .publish-actions .step-arrow { margin-inline-start: .25em; }
+
+.rail-link[hidden]{display:none!important}.project-create-choices .rail-link{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.creation-choice-help{font-size:11px;color:#b9ccdc;line-height:1.4}

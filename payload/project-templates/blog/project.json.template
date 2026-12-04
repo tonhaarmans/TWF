@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "project_id": "REPLACED_ON_CREATE",
+  "name": "My BWP Site",
+  "base_url": "",
+  "base_path": "",
+  "theme": "default",
+  "content_mode": "note",
+  "social_default_image": "/media/site/social-default.jpg",
+  "theme_settings": {},
+  "page_defaults": {
+    "type": "page"
+  },
+  "preview": {
+    "port": 8787
+  },
+  "build": {
+    "directory": "build"
+  },
+  "forms": {
+    "enabled": false,
+    "provider": "php",
+    "course_registration": false
+  },
+  "deployment": {
+    "manual_transfer": true,
+    "hosting": {
+      "provider": "",
+      "informational_only": true
+    },
+    "public_role": "document root",
+    "private_role": "outside webroot",
+    "notes": ""
+  },
+  "project_type": "blog",
+  "site_profile": {
+    "kind": "blog",
+    "suggested_sections": [
+      "home",
+      "posts",
+      "about"
+    ]
+  }
+}

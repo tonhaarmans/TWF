@@ -1,0 +1,27 @@
+.step-mode #sourcePhase,.step-mode .workflow-step-card,.step-mode .tlf-files,.step-mode #buildPhase,.step-mode #publishPhase{display:none!important}
+.step-mode #sourcePhase.step-active,.step-mode .workflow-step-card.step-active,.step-mode .tlf-files.step-active,.step-mode #buildPhase.step-container-active,.step-mode #publishPhase.step-container-active{display:block!important}
+.step-mode .stage-grid{display:block}.step-mode .phase-heading{display:none!important}
+.step-mode .workflow-step-card.step-active{width:100%;max-width:none;cursor:default}.step-mode #sourcePhase.step-active{cursor:default}
+.step-navigation{position:sticky;bottom:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;margin-top:24px;background:#172c3b;color:#e4f2fa;border:1px solid #47718a;border-radius:10px}.step-navigation p{margin:4px 0 0;font-size:14px}.step-navigation div{text-align:center}
+.step-mode .workflow-node{cursor:pointer}.step-mode .workflow-node[aria-disabled=true]{opacity:.5;cursor:default}.step-mode .workflow-node[aria-current=step]{outline:none;color:#17628f;font-weight:800}.step-mode .workflow-node[aria-current=step] b{color:#17628f;font-weight:800}.step-mode .workflow-node[aria-current=step] span{color:#17628f;border-color:#8db9d3;background:#e8f4fb}
+.publish-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.publish-tabs [aria-current=page]{background:#173a50;color:#e7f6ff;border-color:#65bdea}
+.step-mode #publishCard>.stage-main,.step-mode #publishCard>.publish-actions,.step-mode .tlf-transfer:not(.desktop-direct-hosting),.step-mode #publishReview,.step-mode #publishRecovery,.step-mode .step-publish-result{display:none!important}
+.step-mode[data-publish-view=package] #publishCard>.stage-main,.step-mode[data-publish-view=hosting] .tlf-transfer,.step-mode[data-publish-view=review] .tlf-transfer,.step-mode[data-publish-view=recovery] .tlf-transfer,.step-mode[data-publish-view=result] .step-publish-result{display:block!important}
+.step-mode[data-publish-view=hosting] .transfer-recovery{display:none}
+.step-mode[data-publish-view=review] .tlf-transfer:not(.desktop-direct-hosting)>h3,.step-mode[data-publish-view=review] .tlf-transfer:not(.desktop-direct-hosting)>p,.step-mode[data-publish-view=review] .transfer-save-row,.step-mode[data-publish-view=review] .tlf-transfer:not(.desktop-direct-hosting) #transferForm,.step-mode[data-publish-view=recovery] .tlf-transfer:not(.desktop-direct-hosting)>h3,.step-mode[data-publish-view=recovery] .tlf-transfer:not(.desktop-direct-hosting)>p,.step-mode[data-publish-view=recovery] .transfer-save-row,.step-mode[data-publish-view=recovery] .tlf-transfer:not(.desktop-direct-hosting) #transferForm{display:none}
+.step-mode[data-publish-view=review] #publishReview:not([hidden]),.step-mode[data-publish-view=recovery] #publishRecovery:not([hidden]){display:block!important}
+.step-transfer-summary{margin:12px 0}.step-mode[data-publish-view=files] #publishCard{padding-bottom:0}
+@media(max-width:650px){.step-navigation{flex-wrap:wrap}.step-navigation div{order:-1;width:100%}.publish-tabs .button{font-size:13px}}
+.step-mode[data-publish-view=recovery] .step-review-action{display:none}
+.step-publish-result progress{width:100%;height:16px;accent-color:#67bee5}.step-publish-result [hidden]{display:none!important}
+
+.step-mode .workflow-node:focus-visible{outline:2px solid #17628f;outline-offset:6px;border-radius:4px}
+
+/* Keep Restore guidance beside its action, above transfer diagnostics. */
+.step-mode[data-publish-view=recovery] .tlf-transfer:not(.desktop-direct-hosting){display:flex!important;flex-direction:column}
+.step-mode[data-publish-view=recovery] .transfer-recovery{order:-1}
+.step-mode[data-publish-view=recovery] .step-transfer-summary{display:none}
+.step-mode[data-publish-view=recovery] #transferProgress{display:none}
+.step-mode[data-publish-view=recovery] .transfer-recovery>section{margin-top:0}
+
+.step-mode[data-publish-view="package"] #publishCard > .publish-actions { display: flex !important; }

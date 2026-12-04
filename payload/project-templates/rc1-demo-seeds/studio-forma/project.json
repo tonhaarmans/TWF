@@ -1,0 +1,19 @@
+{
+  "project_id": "studio-forma",
+  "name": "Studio Forma",
+  "site_title": "Studio Forma",
+  "site_subtitle": "Photography \u00b7 Art \u00b7 Design",
+  "project_type": "default",
+  "content_source": "native",
+  "theme": "blowfish",
+  "website_language": "en",
+  "preview": {
+    "port": 8787
+  },
+  "theme_settings": {
+    "blowfish": {
+      "site_style": "studio",
+      "color_mode": "dark"
+    }
+  }
+}

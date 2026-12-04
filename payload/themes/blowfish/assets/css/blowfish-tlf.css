@@ -1,0 +1,232 @@
+:root{--bf-accent:#2563eb;--bf-secondary:#06b6d4;--bf-content-width:880px;--bf-bg:#fff;--bf-text:#1e293b;--bf-muted:#64748b;--bf-border:#e2e8f0;--bf-soft:#f8fafc;--bf-nav:#fff;--bf-radius:.75rem;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--bf-text);background:var(--bf-bg)}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;line-height:1.7;background:var(--bf-bg);color:var(--bf-text)}a{color:var(--bf-accent);text-underline-offset:.18em}img{max-width:100%;height:auto}.bf-navbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bf-bg) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--bf-border)}.bf-navbar-inner{max-width:1280px;margin:auto;min-height:68px;padding:.55rem 1.5rem;display:flex;align-items:center;gap:2rem}.bf-brand{font-weight:800;font-size:1.1rem;color:var(--bf-text);text-decoration:none}.bf-top-nav{margin-left:auto}.bf-nav-list{list-style:none;margin:0;padding:0}.bf-nav-top{display:flex;align-items:center;gap:.2rem}.bf-nav-top>li>a,.bf-nav-top>li>span{display:block;padding:.55rem .7rem;border-radius:.55rem;color:var(--bf-text);text-decoration:none}.bf-nav-top a:hover,.bf-nav-top a.active{background:var(--bf-soft);color:var(--bf-accent)}.bf-nav-nested{display:none}.bf-menu-button{display:none;margin-left:auto;border:1px solid var(--bf-border);background:var(--bf-bg);color:var(--bf-text);border-radius:.55rem;padding:.45rem .7rem;cursor:pointer}.bf-mobile-nav,.bf-nav-backdrop{display:none}.bf-shell{display:block;max-width:1280px;margin:auto}.bf-layout-sidebar .bf-shell{display:grid;grid-template-columns:250px minmax(0,1fr)}.bf-sidebar{background:var(--bf-soft);border-inline-end:1px solid var(--bf-border);padding:2rem 1rem;position:sticky;top:68px;height:calc(100vh - 68px);overflow:auto}.bf-sidebar ul{list-style:none;padding:0;margin:0}.bf-sidebar ul ul{padding-inline-start:.85rem;border-inline-start:1px solid var(--bf-border)}.bf-sidebar a,.bf-sidebar span{display:block;padding:.35rem .5rem;text-decoration:none;color:var(--bf-muted);border-radius:.45rem}.bf-sidebar a:hover,.bf-sidebar a.active{color:var(--bf-accent);background:var(--bf-bg)}.bf-shell main{min-width:0}.bf-content{max-width:var(--bf-content-width);margin:0 auto;padding:3.5rem 2rem 5rem}.bf-page-header{margin-bottom:2rem}.bf-page-header h1{font-size:clamp(2.2rem,5vw,3.7rem);letter-spacing:-.035em;line-height:1.05;margin:.1rem 0}.bf-content h2,.bf-content h3{line-height:1.25;letter-spacing:-.015em;margin-top:2em}.bf-content pre{overflow:auto;background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:var(--bf-radius)}.bf-content code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.bf-content table{width:100%;border-collapse:collapse}.bf-content th,.bf-content td{border-bottom:1px solid var(--bf-border);padding:.65rem;text-align:start}.bf-lead-image{margin:0 0 2rem}.bf-lead-image img{border-radius:var(--bf-radius)}.bf-lead-image figcaption{color:var(--bf-muted);font-size:.9rem}.bf-hero{min-height:440px;display:flex;align-items:end;background:linear-gradient(180deg,transparent 25%,#0f172acc),var(--bf-cover);background-size:cover;background-position:center;color:#fff}.bf-hero-inner{width:min(1100px,calc(100% - 3rem));margin:auto;padding:5rem 0}.bf-hero h1{font-size:clamp(3rem,8vw,5.5rem);letter-spacing:-.045em;line-height:.98;margin:.2rem 0 1rem}.bf-hero-subtitle{max-width:720px;font-size:1.2rem;color:#e2e8f0}.bf-home-content{padding-bottom:2rem}.bf-section-grid{max-width:1050px;margin:0 auto;padding:1rem 2rem 5rem}.bf-section-grid h2{font-size:1.5rem}.bf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}.bf-card{border:1px solid var(--bf-border);border-radius:var(--bf-radius);padding:1.2rem;text-decoration:none;color:var(--bf-text);display:flex;flex-direction:column;gap:.45rem;transition:transform .15s ease,box-shadow .15s ease}.bf-card:hover{transform:translateY(-2px);box-shadow:0 10px 30px #0f172a12}.bf-card span{color:var(--bf-accent);font-size:.9rem}.bf-footer{border-top:1px solid var(--bf-border)}.bf-footer-inner{max-width:1050px;margin:auto;padding:2rem;display:flex;justify-content:space-between;gap:1rem}.bf-footer p{margin:0}.bf-footer-meta{color:var(--bf-muted)}.tlf-relations{margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--bf-border)}.tlf-relation-group h2{font-size:.9rem;text-transform:uppercase;letter-spacing:.08em;color:var(--bf-muted);margin:1.5rem 0 .65rem}.tlf-relation-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.65rem}.tlf-relation-card{display:flex;justify-content:space-between;gap:1rem;padding:.75rem .9rem;border:1px solid var(--bf-border);border-radius:var(--bf-radius);text-decoration:none;color:var(--bf-text)}.tlf-relation-card:hover{border-color:var(--bf-accent);color:var(--bf-accent)}.bf-width-narrow{--bf-content-width:720px}.bf-width-standard{--bf-content-width:880px}.bf-width-wide{--bf-content-width:1120px}.bf-spacing-compact{line-height:1.5}.bf-spacing-spacious{line-height:1.85}.bf-spacing-compact h2,.bf-spacing-compact h3{margin-top:1.35em}.bf-spacing-spacious h2,.bf-spacing-spacious h3{margin-top:2.4em}.tlf-panel{margin:1.5rem 0;padding:1.25rem 1.4rem;border-radius:var(--bf-radius)}.tlf-panel>:first-child{margin-top:0}.tlf-panel>:last-child{margin-bottom:0}.bf-panels-flat .tlf-panel{padding-inline:0}.bf-panels-bordered .tlf-panel{border:1px solid var(--bf-border)}.bf-panels-soft .tlf-panel{border:1px solid var(--bf-border);background:var(--bf-soft)}.bf-panels-bordered .tlf-relation-group{border:1px solid var(--bf-border);padding:1rem;border-radius:var(--bf-radius);margin:1rem 0}.bf-panels-soft .tlf-relation-group{background:var(--bf-soft);padding:1rem;border-radius:var(--bf-radius);margin:1rem 0}.bf-links-subtle a{text-decoration-color:#94a3b8}.bf-links-minimal a{text-decoration:none}.bf-type-humanist{font-family:"Trebuchet MS",system-ui,sans-serif}.bf-type-technical{font-family:Arial,Helvetica,sans-serif}.bf-accent-cyan{--bf-accent:#0891b2}.bf-accent-slate{--bf-accent:#475569}.bf-layout-drawer .bf-top-nav{display:none}.bf-layout-drawer .bf-menu-button{display:block}.tlf-mb-reading-tools{position:fixed;right:1rem;bottom:1rem;z-index:30;display:flex;gap:.25rem;background:var(--bf-bg);border:1px solid var(--bf-border);border-radius:.65rem;padding:.35rem;box-shadow:0 8px 30px #0f172a18}.tlf-mb-reading-tools button,.tlf-mb-reading-tools a{min-width:2rem;height:2rem;border:0;background:transparent;color:var(--bf-text);display:grid;place-items:center;text-decoration:none;cursor:pointer}[dir=rtl] .tlf-mb-reading-tools{right:auto;left:1rem}@media(prefers-color-scheme:dark){:root{--bf-bg:#0f172a;--bf-text:#e2e8f0;--bf-muted:#94a3b8;--bf-border:#334155;--bf-soft:#1e293b;--bf-nav:#0f172a}.bf-navbar{background:#0f172ae8}.bf-content pre{background:#020617}.bf-mobile-nav{background:var(--bf-bg)}}@media(max-width:900px){.bf-top-nav{display:none}.bf-menu-button{display:block}.bf-layout-sidebar .bf-shell{display:block}.bf-sidebar{display:none}.bf-content{padding:2rem 1.2rem 4rem}.bf-mobile-nav{position:fixed;z-index:60;top:0;right:0;width:min(390px,90vw);height:100vh;background:var(--bf-bg);padding:5rem 1.25rem 2rem;overflow:auto;transform:translateX(105%);transition:transform .2s ease;display:block}.bf-mobile-nav .bf-nav-list a,.bf-mobile-nav .bf-nav-list span{display:block;padding:.55rem;color:var(--bf-text);text-decoration:none}.bf-mobile-nav .bf-nav-nested{display:block;padding-inline-start:1rem}.bf-nav-backdrop{position:fixed;inset:0;background:#02061799;z-index:50}.bf-menu-open .bf-mobile-nav{transform:none}.bf-menu-open .bf-nav-backdrop{display:block}[dir=rtl] .bf-mobile-nav{right:auto;left:0;transform:translateX(-105%)}[dir=rtl] .bf-menu-open .bf-mobile-nav{transform:none}.bf-footer-inner{flex-direction:column}.bf-hero-inner{width:calc(100% - 2.5rem)}}@media print{.bf-navbar,.bf-sidebar,.tlf-mb-reading-tools,.bf-footer{display:none!important}.bf-shell{display:block}.bf-content{max-width:none;padding:0}}
+/* Blowfish 0.3 fidelity pass: composition is intentionally theme-owned. */
+.bf-home main{padding:2rem 1.25rem 0}.bf-home-hero{position:relative;isolation:isolate;overflow:hidden;max-width:1180px;min-height:520px;margin:0 auto;border-radius:1.75rem;display:grid;place-items:center;text-align:center;background:#111827;box-shadow:0 30px 80px #0f172a24}.bf-home-hero.has-image{background-image:var(--bf-cover);background-size:cover;background-position:center}.bf-home-hero-overlay{position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 20%,#2563eb55,transparent 38%),linear-gradient(180deg,#0f172a30,#020617d9)}.bf-home-hero.no-image .bf-home-hero-overlay{background:radial-gradient(circle at 25% 25%,#0891b288,transparent 35%),radial-gradient(circle at 75% 65%,#7c3aed77,transparent 40%),#0f172a}.bf-home-hero-copy{max-width:850px;padding:5rem 2rem;color:white}.bf-home-hero h1{margin:.35rem 0 1rem;font-size:clamp(3.6rem,9vw,7.6rem);line-height:.9;letter-spacing:-.065em;font-weight:900}.bf-home-tagline{max-width:720px;margin:0 auto;font-size:clamp(1rem,2vw,1.3rem);color:#e2e8f0}.bf-kicker{margin:0 0 .8rem;text-transform:uppercase;letter-spacing:.18em;font-size:.72rem;font-weight:800;color:var(--bf-accent)}.bf-home-hero .bf-kicker{color:#bae6fd}.bf-home .bf-home-content{max-width:760px;padding:5rem 0 3rem}.bf-home .bf-home-content>h1:first-child{display:none}.bf-home-sections{max-width:1180px;margin:0 auto;padding:3rem 0 7rem}.bf-home-sections-head{display:flex;align-items:end;justify-content:space-between;gap:2rem;margin-bottom:1.4rem;border-bottom:1px solid var(--bf-border);padding-bottom:1rem}.bf-home-sections-head h2{font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.04em;margin:0}.bf-article-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2rem}.bf-article-link{display:grid;grid-template-columns:3rem 1fr auto;align-items:center;gap:1rem;padding:1.35rem .2rem;border-bottom:1px solid var(--bf-border);text-decoration:none;color:var(--bf-text);transition:padding .15s ease,color .15s ease}.bf-article-link:hover{padding-inline:.7rem;color:var(--bf-accent)}.bf-article-index{font:700 .72rem ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--bf-muted)}.bf-article-title{font-weight:750;font-size:1.05rem}.bf-article-arrow{font-size:1.15rem}.bf-home-card{max-width:1050px;margin:3rem auto 1rem;padding:3rem;border:1px solid var(--bf-border);border-radius:2rem;display:grid;grid-template-columns:1.2fr .8fr;gap:3rem;align-items:center;background:var(--bf-soft)}.bf-home-card h1,.bf-home-pagehead h1{font-size:clamp(3rem,7vw,6rem);line-height:.95;letter-spacing:-.06em;margin:.2rem 0 1rem}.bf-home-card img{border-radius:1.3rem;aspect-ratio:1/1;object-fit:cover}.bf-home-pagehead{max-width:1000px;margin:5rem auto 0;padding:0 1rem 3rem;border-bottom:1px solid var(--bf-border)}
+@media(max-width:760px){.bf-home main{padding:1rem .75rem 0}.bf-home-hero{min-height:440px;border-radius:1.15rem}.bf-home-hero h1{font-size:clamp(3rem,16vw,5rem)}.bf-home .bf-home-content{padding:3rem .5rem 2rem}.bf-article-grid{grid-template-columns:1fr}.bf-home-sections{padding:2rem .5rem 5rem}.bf-home-sections-head{display:block}.bf-home-card{grid-template-columns:1fr;padding:2rem;margin-top:1rem}}
+
+/* Blowfish 0.4 — restore document scrolling and keep the dark home composition readable. */
+html,body{min-height:100%;height:auto!important;overflow-x:hidden;overflow-y:auto!important}
+body.bf-menu-open{overflow-y:auto!important}
+.bf-home,.bf-home main,.bf-home .bf-shell{height:auto!important;min-height:0;overflow:visible!important}
+@media(prefers-color-scheme:dark){
+  .bf-home .bf-home-content,.bf-home .bf-home-sections{color:#e2e8f0}
+  .bf-home .bf-home-content p,.bf-home .bf-home-content li{color:#cbd5e1}
+  .bf-home .bf-home-content strong,.bf-home .bf-home-content h1,.bf-home .bf-home-content h2,.bf-home .bf-home-content h3,.bf-home .bf-home-sections h2,.bf-home .bf-article-title{color:#f8fafc}
+  .bf-home .bf-article-link{color:#e2e8f0;border-color:#475569}
+  .bf-home .bf-article-index{color:#94a3b8}
+}
+
+/* TLF Blowfish 0.5 — homepage fidelity pass.
+   Keep the image-led hero, but let long-form/index content breathe on a light surface. */
+.bf-home main{
+  background:#fff;
+  color:#1e293b;
+}
+.bf-home .bf-home-content{
+  color:#334155;
+}
+.bf-home .bf-home-content p,
+.bf-home .bf-home-content li{
+  color:#475569;
+}
+.bf-home .bf-home-content h1,
+.bf-home .bf-home-content h2,
+.bf-home .bf-home-content h3,
+.bf-home .bf-home-content strong{
+  color:#0f172a;
+}
+.bf-home .bf-home-content a{color:#2563eb}
+.bf-home .bf-home-sections{
+  color:#1e293b;
+}
+.bf-home .bf-home-sections-head{
+  border-color:#cbd5e1;
+}
+.bf-home .bf-home-sections-head h2{color:#0f172a}
+.bf-home .bf-home-sections .bf-kicker{color:#64748b}
+.bf-home .bf-article-link{
+  color:#1e293b;
+  border-color:#cbd5e1;
+}
+.bf-home .bf-article-link:hover{color:#2563eb}
+.bf-home .bf-article-title{color:inherit}
+.bf-home .bf-article-index{color:#64748b}
+.bf-home .bf-article-arrow{color:#94a3b8}
+
+/* Homepage stays deliberately editorial/light even when the OS prefers dark.
+   The hero remains the high-contrast visual focus. */
+@media(prefers-color-scheme:dark){
+  .bf-home main{background:#fff;color:#1e293b}
+  .bf-home .bf-home-content{color:#334155}
+  .bf-home .bf-home-content p,.bf-home .bf-home-content li{color:#475569}
+  .bf-home .bf-home-content strong,.bf-home .bf-home-content h1,.bf-home .bf-home-content h2,.bf-home .bf-home-content h3,.bf-home .bf-home-sections h2{color:#0f172a}
+  .bf-home .bf-home-content a{color:#2563eb}
+  .bf-home .bf-article-link{color:#1e293b;border-color:#cbd5e1}
+  .bf-home .bf-article-link:hover{color:#2563eb}
+  .bf-home .bf-article-index{color:#64748b}
+  .bf-home .bf-article-arrow{color:#94a3b8}
+  .bf-home .bf-home-sections .bf-kicker{color:#64748b}
+}
+
+
+/* TLF Blowfish 0.6 — restrained editorial homepage.
+   No oversized overlay hero: title and media are separate, breathable elements. */
+.bf-home main{background:var(--bf-bg);color:var(--bf-text);padding-top:0}
+.bf-home-intro{max-width:1040px;margin:0 auto;padding:5.5rem 1.25rem 2.25rem;text-align:center}
+.bf-home-intro-copy{max-width:780px;margin:0 auto}
+.bf-home-intro h1{margin:0;font-size:clamp(2.4rem,5.2vw,4.5rem);line-height:1.02;letter-spacing:-.045em;font-weight:800;color:var(--bf-text)}
+.bf-home-intro .bf-home-tagline{max-width:680px;margin:1rem auto 0;font-size:clamp(1rem,1.6vw,1.2rem);line-height:1.65;color:var(--bf-muted)}
+.bf-home-intro-media{margin:3rem auto 0;max-width:920px}
+.bf-home-intro-media img{display:block;width:100%;max-height:500px;object-fit:cover;border-radius:1rem;box-shadow:0 18px 50px #0f172a14}
+.bf-home .bf-home-content{max-width:760px;padding:3.25rem 1rem 2.5rem;color:var(--bf-text)}
+.bf-home .bf-home-content p,.bf-home .bf-home-content li{color:var(--bf-text)}
+.bf-home .bf-home-content h1,.bf-home .bf-home-content h2,.bf-home .bf-home-content h3,.bf-home .bf-home-content strong{color:var(--bf-text)}
+.bf-home .bf-home-sections{max-width:1040px;background:transparent;color:var(--bf-text);padding:2.5rem 1.25rem 6rem}
+.bf-home .bf-home-sections-head{border-color:var(--bf-border)}
+.bf-home .bf-home-sections-head h2{font-size:clamp(1.8rem,3.4vw,2.7rem);color:var(--bf-text)}
+.bf-home .bf-article-link{color:var(--bf-text);border-color:var(--bf-border)}
+.bf-home .bf-article-title{color:inherit}
+.bf-home .bf-article-index,.bf-home .bf-home-sections .bf-kicker{color:var(--bf-muted)}
+@media(prefers-color-scheme:dark){
+ .bf-home main{background:var(--bf-bg);color:var(--bf-text)}
+ .bf-home .bf-home-content,.bf-home .bf-home-content p,.bf-home .bf-home-content li,.bf-home .bf-home-content strong,.bf-home .bf-home-content h1,.bf-home .bf-home-content h2,.bf-home .bf-home-content h3,.bf-home .bf-home-sections h2{color:var(--bf-text)}
+ .bf-home .bf-article-link{color:var(--bf-text);border-color:var(--bf-border)}
+ .bf-home .bf-article-index,.bf-home .bf-home-sections .bf-kicker{color:var(--bf-muted)}
+}
+@media(max-width:760px){
+ .bf-home-intro{padding:3.25rem .75rem 1.5rem}
+ .bf-home-intro h1{font-size:clamp(2.2rem,11vw,3.4rem)}
+ .bf-home-intro-media{margin-top:2rem}
+ .bf-home-intro-media img{border-radius:.8rem}
+ .bf-home .bf-home-content{padding:2.25rem .75rem 2rem}
+}
+
+/* TLF Blowfish 0.7 — upstream-first port of Blowfish's Profile/Lite composition.
+   Reference: upstream layouts/partials/home/profile.html and the official Blowfish Lite showcase.
+   TLF supplies content; Blowfish owns the composition. */
+.bf-home-profile{background:var(--bf-bg);color:var(--bf-text)}
+.bf-home-profile .bf-lite-main{max-width:880px;margin:0 auto;padding:4.5rem 1.5rem 6rem;overflow:visible}
+.bf-lite-profile{display:flex;flex-direction:column;align-items:center;text-align:center}
+.bf-lite-profile-head{display:flex;flex-direction:column;align-items:center;margin:0 0 1rem;padding:.25rem}
+.bf-lite-avatar{display:block;width:144px;height:144px;margin:0 0 1rem;border-radius:999px;object-fit:cover;box-shadow:none}
+.bf-lite-profile-head h1{margin:0;font-size:clamp(2.25rem,5vw,3rem);font-weight:800;line-height:1.12;letter-spacing:-.035em;color:var(--bf-text)}
+.bf-lite-headline{margin:.45rem 0 0;max-width:700px;font-size:1.2rem;line-height:1.55;color:var(--bf-muted)}
+.bf-lite-content{width:100%;max-width:760px;padding:1.25rem 0 2.75rem;text-align:start;color:var(--bf-text)}
+.bf-lite-content>h1:first-child{display:none}
+.bf-lite-content p,.bf-lite-content li{color:var(--bf-text)}
+.bf-lite-recent{width:100%;max-width:760px;margin:0 auto;padding-top:1rem}
+.bf-lite-recent>h2{margin:0 0 1.5rem;font-size:1.55rem;line-height:1.2;color:var(--bf-text)}
+.bf-lite-recent-list{display:block}
+.bf-lite-recent-item{padding:1.15rem 0 1.35rem;border-bottom:1px solid var(--bf-border)}
+.bf-lite-recent-item:first-child{border-top:1px solid var(--bf-border)}
+.bf-lite-recent-item h3{margin:0;font-size:1.15rem;line-height:1.35}
+.bf-lite-recent-item h3 a{color:var(--bf-text);text-decoration:none}
+.bf-lite-recent-item h3 a:hover{color:var(--bf-accent)}
+.bf-lite-meta{margin:.25rem 0 0;font-size:.82rem;color:var(--bf-muted)}
+@media(max-width:760px){
+ .bf-home-profile .bf-lite-main{padding:3rem 1.15rem 4.5rem}
+ .bf-lite-avatar{width:120px;height:120px}
+ .bf-lite-profile-head h1{font-size:2.2rem}
+ .bf-lite-headline{font-size:1.05rem}
+ .bf-lite-content{padding-top:1rem}
+}
+
+
+/* TLF Blowfish 0.8 — second upstream-inspired homepage family: Lowkey.
+   This is a composition option, not a dark-mode recolour of Lite. */
+.bf-home-lowkey{
+ --bf-bg:#111827;--bf-text:#f3f4f6;--bf-muted:#9ca3af;--bf-border:#273244;--bf-soft:#182233;--bf-nav:#111827;--bf-accent:#7dd3fc;
+ background:var(--bf-bg);color:var(--bf-text)
+}
+.bf-home-lowkey .bf-navbar{background:color-mix(in srgb,#111827 92%,transparent);border-color:var(--bf-border)}
+.bf-home-lowkey .bf-brand,.bf-home-lowkey .bf-nav-top>li>a,.bf-home-lowkey .bf-nav-top>li>span{color:var(--bf-text)}
+.bf-home-lowkey .bf-nav-top a:hover,.bf-home-lowkey .bf-nav-top a.active{background:var(--bf-soft);color:var(--bf-accent)}
+.bf-home-lowkey .bf-lite-main{max-width:980px;padding-top:5.5rem}
+.bf-home-lowkey .bf-lite-profile-head{margin-bottom:1.75rem}
+.bf-home-lowkey .bf-lite-avatar{width:176px;height:176px;margin-bottom:1.4rem;border:1px solid #ffffff18;box-shadow:0 18px 55px #0006}
+.bf-home-lowkey .bf-lite-profile-head h1{font-size:clamp(2.45rem,5vw,3.45rem);color:#f9fafb}
+.bf-home-lowkey .bf-lite-headline{max-width:760px;color:#aeb9c9}
+.bf-home-lowkey .bf-lite-content{max-width:800px;color:#d7dde7}
+.bf-home-lowkey .bf-lite-content p,.bf-home-lowkey .bf-lite-content li{color:#d7dde7}
+.bf-home-lowkey .bf-lite-content h2,.bf-home-lowkey .bf-lite-content h3,.bf-home-lowkey .bf-lite-content strong{color:#f9fafb}
+.bf-home-lowkey .bf-lite-content a{color:var(--bf-accent)}
+.bf-home-lowkey .bf-lite-recent{max-width:800px;padding-top:1.5rem}
+.bf-home-lowkey .bf-lite-recent>h2{font-size:1.7rem;color:#f9fafb}
+.bf-home-lowkey .bf-lite-recent-item{padding:1.35rem 0 1.55rem;border-color:var(--bf-border)}
+.bf-home-lowkey .bf-lite-recent-item h3{font-size:1.2rem}
+.bf-home-lowkey .bf-lite-recent-item h3 a{color:#f3f4f6}
+.bf-home-lowkey .bf-lite-recent-item h3 a:hover{color:var(--bf-accent)}
+.bf-home-lowkey .bf-lite-meta{color:#8793a5}
+.bf-home-lowkey .bf-footer{border-color:var(--bf-border)}
+.bf-home-lowkey .bf-footer,.bf-home-lowkey .bf-footer a,.bf-home-lowkey .bf-footer p{color:#9ca3af}
+.bf-home-lowkey .tlf-mb-reading-tools{background:#182233;border-color:#334155}
+.bf-home-lowkey .tlf-mb-reading-tools button,.bf-home-lowkey .tlf-mb-reading-tools a{color:#e5e7eb}
+@media(max-width:760px){.bf-home-lowkey .bf-lite-main{padding-top:3.5rem}.bf-home-lowkey .bf-lite-avatar{width:136px;height:136px}}
+
+/* TLF Blowfish 0.9 — Lowkey is a layout, not a colour mode.
+   Composition follows the official Lowkey example: profile-led intro + richer Recent feed.
+   Colour mode is an independent setting. */
+.bf-color-dark{--bf-bg:#0f172a;--bf-text:#f1f5f9;--bf-muted:#94a3b8;--bf-border:#263449;--bf-soft:#172033;--bf-nav:#0f172a;--bf-accent:#7dd3fc}
+.bf-color-light{--bf-bg:#fff;--bf-text:#1e293b;--bf-muted:#64748b;--bf-border:#e2e8f0;--bf-soft:#f8fafc;--bf-nav:#fff}
+@media(prefers-color-scheme:dark){.bf-color-auto{--bf-bg:#0f172a;--bf-text:#f1f5f9;--bf-muted:#94a3b8;--bf-border:#263449;--bf-soft:#172033;--bf-nav:#0f172a;--bf-accent:#7dd3fc}}
+.bf-home-lowkey{background:var(--bf-bg);color:var(--bf-text)}
+.bf-home-lowkey .bf-navbar{background:color-mix(in srgb,var(--bf-bg) 92%,transparent);border-color:var(--bf-border)}
+.bf-home-lowkey .bf-brand,.bf-home-lowkey .bf-nav-top>li>a,.bf-home-lowkey .bf-nav-top>li>span{color:var(--bf-text)}
+.bf-lowkey-main{max-width:1120px;margin:0 auto;padding:5rem 1.5rem 7rem;overflow:visible}
+.bf-lowkey-profile{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:clamp(2rem,6vw,6rem);align-items:center;padding:1rem 0 5rem;border-bottom:1px solid var(--bf-border)}
+.bf-lowkey-profile-media{aspect-ratio:1/1;border-radius:1.4rem;overflow:hidden;background:var(--bf-soft)}
+.bf-lowkey-profile-media:empty{display:none}.bf-lowkey-profile-media:empty+.bf-lowkey-profile-copy{grid-column:1/-1;max-width:760px}
+.bf-lowkey-profile-media img{width:100%;height:100%;object-fit:cover;display:block}
+.bf-lowkey-kicker,.bf-lowkey-section-head p{margin:0 0 .65rem;text-transform:uppercase;letter-spacing:.16em;font-size:.72rem;font-weight:800;color:var(--bf-muted)}
+.bf-lowkey-profile-copy h1{margin:0;font-size:clamp(2.6rem,5.6vw,4.8rem);line-height:.98;letter-spacing:-.055em;color:var(--bf-text)}
+.bf-lowkey-headline{max-width:620px;margin:1.35rem 0 0;font-size:clamp(1.1rem,2vw,1.35rem);line-height:1.55;color:var(--bf-muted)}
+.bf-lowkey-content{max-width:780px;margin:0;padding:4.5rem 0 3rem;color:var(--bf-text)}
+.bf-lowkey-content>h1:first-child{display:none}.bf-lowkey-content p,.bf-lowkey-content li{color:var(--bf-text)}
+.bf-lowkey-recent{padding-top:2rem}.bf-lowkey-section-head{display:flex;align-items:end;justify-content:space-between;gap:2rem;margin-bottom:1.5rem}
+.bf-lowkey-section-head h2{margin:0;font-size:clamp(1.65rem,3vw,2.35rem);line-height:1.1;letter-spacing:-.045em;color:var(--bf-text)}
+.bf-lowkey-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--bf-border);border-left:1px solid var(--bf-border)}
+.bf-lowkey-card{min-width:0;border-right:1px solid var(--bf-border);border-bottom:1px solid var(--bf-border)}
+.bf-lowkey-card-link{min-height:150px;padding:1.4rem;display:grid;grid-template-columns:2.4rem 1fr auto;gap:1rem;align-items:start;color:var(--bf-text);text-decoration:none;background:transparent;transition:background .15s ease}
+.bf-lowkey-card-link:hover{background:var(--bf-soft)}.bf-lowkey-card-no{font-size:.72rem;color:var(--bf-muted);font-variant-numeric:tabular-nums}
+.bf-lowkey-card-body{display:flex;flex-direction:column;gap:.6rem}.bf-lowkey-card-body strong{font-size:1.15rem;line-height:1.25;color:var(--bf-text)}.bf-lowkey-card-body small{color:var(--bf-muted)}
+.bf-lowkey-card-arrow{color:var(--bf-muted)}
+.bf-home-lowkey .bf-footer{border-color:var(--bf-border)}.bf-home-lowkey .bf-footer,.bf-home-lowkey .bf-footer a,.bf-home-lowkey .bf-footer p{color:var(--bf-muted)}
+.bf-home-lowkey .tlf-mb-reading-tools{background:var(--bf-soft);border-color:var(--bf-border)}.bf-home-lowkey .tlf-mb-reading-tools button,.bf-home-lowkey .tlf-mb-reading-tools a{color:var(--bf-text)}
+@media(max-width:760px){.bf-lowkey-main{padding:3rem 1.1rem 5rem}.bf-lowkey-profile{grid-template-columns:1fr;gap:2rem;padding-bottom:3rem}.bf-lowkey-profile-media{max-width:300px}.bf-lowkey-profile-copy h1{font-size:clamp(2.35rem,11vw,3.7rem)}.bf-lowkey-content{padding:3rem 0 2rem}.bf-lowkey-grid{grid-template-columns:1fr}.bf-lowkey-section-head{display:block}.bf-lowkey-section-head h2{margin-top:.4rem}}
+
+/* 0.9.3: site-wide Lowkey composition. Layout style and colour mode are independent. */
+.bf-site-lowkey{background:var(--bf-bg);color:var(--bf-text)}
+.bf-site-lowkey .bf-navbar{background:color-mix(in srgb,var(--bf-bg) 94%,transparent);border-color:var(--bf-border)}
+.bf-site-lowkey .bf-lowkey-page-shell{max-width:1120px;display:block;margin:0 auto}
+.bf-site-lowkey .bf-sidebar{display:none}
+.bf-site-lowkey .bf-lowkey-page-content{max-width:920px;margin:0;padding:4.5rem 1.5rem 6rem;color:var(--bf-text)}
+.bf-site-lowkey .bf-lowkey-page-header{padding:0 0 2.5rem;margin:0 0 3rem;border-bottom:1px solid var(--bf-border)}
+.bf-site-lowkey .bf-lowkey-page-header h1{font-size:clamp(2.5rem,5vw,4.2rem);line-height:1;letter-spacing:-.05em;color:var(--bf-text)}
+.bf-site-lowkey .bf-lowkey-page-content>h1:first-of-type{display:none}
+.bf-site-lowkey .bf-lowkey-page-content p,.bf-site-lowkey .bf-lowkey-page-content li,.bf-site-lowkey .bf-lowkey-page-content h2,.bf-site-lowkey .bf-lowkey-page-content h3{color:var(--bf-text)}
+.bf-site-lowkey .tlf-relations{margin-top:4rem;border-color:var(--bf-border)}
+.bf-site-lowkey .tlf-relation-group h2{color:var(--bf-muted);font-size:.72rem;letter-spacing:.14em}
+.bf-site-lowkey .tlf-relation-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--bf-border);border-left:1px solid var(--bf-border)}
+.bf-site-lowkey .tlf-relation-card{min-height:72px;border-radius:0;border-width:0 1px 1px 0;border-style:solid;border-color:var(--bf-border);padding:1rem 1.15rem;background:transparent;color:var(--bf-text);align-items:center}
+.bf-site-lowkey .tlf-relation-card:hover{background:var(--bf-soft);color:var(--bf-accent);border-color:var(--bf-border)}
+.bf-site-lowkey .bf-footer{border-color:var(--bf-border)}
+@media(max-width:760px){.bf-site-lowkey .bf-lowkey-page-content{padding:3rem 1.1rem 5rem}.bf-site-lowkey .tlf-relation-cards{grid-template-columns:1fr}}
+
+/* Blowfish 0.9.4 — explicit site-style routing + theme fallback visual.
+   Project/page media always wins. The bundled visual exists so image-less sources
+   can still demonstrate Blowfish's visual language in Preview. */
+.bf-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.bf-theme-fallback{background-image:linear-gradient(135deg,rgba(15,23,42,.08),rgba(15,23,42,.22)),url('../images/blowfish-preview.jpg');background-size:cover;background-position:center}
+.bf-home-lowkey .bf-lowkey-profile-media:empty{display:block}
+.bf-home-lowkey .bf-lowkey-profile-media.bf-theme-fallback{display:block;min-height:340px}
+.bf-site-lowkey .bf-lowkey-page-content{max-width:1120px;padding-top:2.75rem}
+.bf-lowkey-page-intro{display:grid;grid-template-columns:minmax(220px,340px) minmax(0,1fr);gap:clamp(2rem,5vw,4rem);align-items:center;margin:0 0 3rem;padding:0 0 3rem;border-bottom:1px solid var(--bf-border)}
+.bf-lowkey-page-visual{aspect-ratio:4/3;border-radius:1.25rem;overflow:hidden;background-color:var(--bf-soft);box-shadow:0 18px 55px rgba(2,6,23,.16)}
+.bf-lowkey-page-visual img{display:block;width:100%;height:100%;object-fit:cover}
+.bf-lowkey-page-title h1{margin:0;font-size:clamp(2.2rem,4.4vw,3.55rem);line-height:1;letter-spacing:-.05em;color:var(--bf-text)}
+.bf-lowkey-reading-body{max-width:800px;color:var(--bf-text)}
+.bf-lowkey-reading-body>h1:first-child{display:none}
+.bf-lowkey-reading-body p,.bf-lowkey-reading-body li,.bf-lowkey-reading-body h2,.bf-lowkey-reading-body h3{color:var(--bf-text)}
+.bf-site-lowkey .tlf-relations{max-width:920px}
+@media(max-width:760px){.bf-lowkey-page-intro{grid-template-columns:1fr;gap:1.75rem;margin-bottom:3rem;padding-bottom:3rem}.bf-lowkey-page-visual{max-width:100%;aspect-ratio:16/9}.bf-lowkey-page-title h1{font-size:clamp(2.25rem,11vw,3.3rem)}}
+
+/* 0.9.5: Site style and Color mode are presented together as Appearance settings. */

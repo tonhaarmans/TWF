@@ -1,0 +1,137 @@
+:root{--tlf-mb-content-width:1140px}.container{max-width:var(--tlf-mb-content-width)}.tlf-mb-content{font-size:1.075rem;line-height:1.75}.tlf-mb-content img{max-width:100%;height:auto}.tlf-mb-content table{width:100%;margin-bottom:1rem;border-collapse:collapse}.tlf-mb-content th,.tlf-mb-content td{padding:.5rem;border:1px solid #dee2e6}.navbar .nav-item{position:relative}.tlf-mb-subnav{display:none;position:absolute;z-index:1000;min-width:14rem;padding:.5rem 0;background:#fff;border:1px solid rgba(0,0,0,.15);border-radius:.25rem;box-shadow:0 .5rem 1rem rgba(0,0,0,.15)}.nav-item:hover>.tlf-mb-subnav,.nav-item:focus-within>.tlf-mb-subnav{display:block}.tlf-mb-subnav .navbar-nav{display:block}.tlf-mb-subnav .nav-link{color:#212529;padding:.4rem 1rem}.tlf-mb-subnav .tlf-mb-subnav{left:100%;top:0}@media(max-width:991.98px){.tlf-mb-subnav{display:block;position:static;background:transparent;border:0;box-shadow:none;padding-left:1rem}.tlf-mb-subnav .nav-link{color:rgba(255,255,255,.7)}}
+
+/* TLF adaptation 0.2 — make the upstream Modern Business visual language explicit. */
+.tlf-mb-hero{border-top:1px solid rgba(255,255,255,.06);background-image:radial-gradient(circle at 82% 30%,rgba(13,110,253,.18),transparent 28%)}
+.tlf-mb-page-head{background-image:linear-gradient(110deg,#212529 0%,#212529 64%,#2b3f5c 100%)}
+.tlf-mb-kicker,.tlf-mb-section-label{font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--bs-primary)}
+.tlf-mb-hero .tlf-mb-kicker{color:#8bb9ff}.tlf-mb-hero-image{padding:1rem}.tlf-mb-card-accent{width:3rem;height:.3rem;border-radius:50rem;background:var(--bs-primary)}
+.tlf-mb-content>h2{margin-top:2.5rem;font-weight:700}.tlf-mb-content>h3{margin-top:2rem;font-weight:600}.tlf-mb-content>p:first-child{font-size:1.18rem}.tlf-mb-content blockquote{padding:1.5rem 1.75rem;margin:2rem 0;background:var(--bs-light);border-left:.3rem solid var(--bs-primary);border-radius:.375rem}.tlf-mb-content pre{padding:1.25rem;background:#212529;color:#f8f9fa;border-radius:.5rem;overflow:auto}.tlf-mb-content code{overflow-wrap:anywhere}.tlf-mb-content table{border-color:var(--bs-border-color)}.tlf-mb-content th{background:var(--bs-light)}
+[dir=rtl] .tlf-mb-content blockquote{border-left:0;border-right:.3rem solid var(--bs-primary)}
+[dir=rtl] .navbar-nav{padding-right:0}[dir=rtl] .ms-auto{margin-left:0!important;margin-right:auto!important}
+@media(max-width:991.98px){.tlf-mb-section-label{margin-top:.25rem}.tlf-mb-hero{background-image:none}}
+
+/* 0.3: faithful Start Bootstrap Modern Business adaptation. */
+.tlf-mb-content{font-size:1rem;line-height:1.65}
+.tlf-mb-content>p:first-child{font-size:1rem}
+.feature{display:inline-flex;align-items:center;justify-content:center;width:3rem;height:3rem;font-size:1.25rem;font-weight:700}
+.card{transition:transform .16s ease,box-shadow .16s ease}.card:hover{transform:translateY(-2px)}
+header.bg-dark .img-fluid{max-height:360px;width:100%;object-fit:cover}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+
+
+/* 0.3.1 — TLF Reading Aids, presented in the Modern Business visual language. */
+.tlf-mb-reading-tools{position:fixed;right:1.25rem;bottom:1.25rem;z-index:1055;display:flex;align-items:center;gap:.25rem;padding:.45rem .5rem;border:1px solid rgba(255,255,255,.14);border-radius:.65rem;background:rgba(33,37,41,.96);color:#fff;box-shadow:0 .5rem 1.5rem rgba(0,0,0,.24);font:500 .875rem/1 system-ui,-apple-system,"Segoe UI",sans-serif;backdrop-filter:blur(8px)}
+.tlf-mb-reading-tools button,.tlf-mb-reading-tools a{display:inline-flex;align-items:center;justify-content:center;min-width:2.25rem;height:2.25rem;padding:0 .5rem;border:1px solid transparent;border-radius:.375rem;background:transparent;color:#fff;font:inherit;text-decoration:none;cursor:pointer}
+.tlf-mb-reading-tools button:hover,.tlf-mb-reading-tools a:hover{background:#495057;color:#fff}.tlf-mb-reading-tools button:focus-visible,.tlf-mb-reading-tools a:focus-visible{outline:3px solid rgba(13,110,253,.45);outline-offset:2px}.tlf-mb-reading-tools button:disabled{opacity:.35;cursor:default}.tlf-mb-reading-time{padding:0 .45rem;color:rgba(255,255,255,.72);white-space:nowrap}
+[dir=rtl] .tlf-mb-reading-tools{right:auto;left:1.25rem}
+@media(max-width:640px){.tlf-mb-reading-tools{right:.75rem;bottom:.75rem;max-width:calc(100vw - 1.5rem);gap:.1rem;padding:.35rem}.tlf-mb-reading-time{display:none}[dir=rtl] .tlf-mb-reading-tools{right:auto;left:.75rem}.tlf-mb-reading-tools button,.tlf-mb-reading-tools a{min-width:2rem;height:2rem;padding:0 .35rem}}
+@media print{.tlf-mb-reading-tools{display:none!important}}
+\n\n/* 0.3.2 — responsive Modern Business navigation. */
+.tlf-mb-navbar .navbar-brand{flex:0 0 auto;margin-right:2rem;font-weight:600;white-space:nowrap}
+.tlf-mb-mainnav{align-items:center;gap:.1rem;flex-wrap:nowrap}
+.tlf-mb-mainnav>.nav-item>.nav-link{padding:.75rem .65rem;white-space:nowrap;font-size:.95rem}
+.tlf-mb-mainnav>.nav-item>.nav-link.active{color:#fff;font-weight:600}
+.tlf-mb-navbar .navbar-toggler{margin-left:auto}
+@media(max-width:1399.98px){
+ .tlf-mb-navbar .navbar-collapse{padding-top:.75rem;padding-bottom:.75rem}
+ .tlf-mb-mainnav{align-items:stretch;gap:0}
+ .tlf-mb-mainnav>.nav-item>.nav-link{padding:.6rem 0;font-size:1rem;white-space:normal}
+ .tlf-mb-subnav{display:block;position:static;min-width:0;padding:.1rem 0 .4rem 1rem;background:transparent;border:0;box-shadow:none}
+ .tlf-mb-subnav .nav-link{padding:.35rem 0;color:rgba(255,255,255,.68)}
+}
+@media(min-width:1400px){
+ .tlf-mb-navbar .container{max-width:1320px}
+}
+[dir=rtl] .tlf-mb-navbar .navbar-brand{margin-right:0;margin-left:2rem}
+[dir=rtl] .tlf-mb-navbar .navbar-toggler{margin-left:0;margin-right:auto}
+@media(max-width:1399.98px){[dir=rtl] .tlf-mb-subnav{padding-left:0;padding-right:1rem}}
+
+/* 0.3.3 — deterministic responsive navigation and shared reading tools. */
+/* Do not rely on Bootstrap's stock navbar breakpoint: TLF labels can be much longer. */
+.tlf-mb-navbar .navbar-toggler{display:block}
+.tlf-mb-navbar .navbar-collapse{display:none!important;width:100%}
+.tlf-mb-navbar .navbar-collapse.show{display:block!important}
+.tlf-mb-navbar .container{flex-wrap:wrap}
+.tlf-mb-mainnav{width:100%;align-items:stretch;gap:0;padding:.75rem 0}
+.tlf-mb-mainnav>.nav-item>.nav-link{padding:.6rem 0;font-size:1rem;white-space:normal}
+.tlf-mb-subnav{display:block;position:static;min-width:0;padding:.1rem 0 .4rem 1rem;background:transparent;border:0;box-shadow:none}
+.tlf-mb-subnav .nav-link{padding:.35rem 0;color:rgba(255,255,255,.68)}
+@media(min-width:1700px){
+ .tlf-mb-navbar .container{max-width:1640px;flex-wrap:nowrap}
+ .tlf-mb-navbar .navbar-toggler{display:none}
+ .tlf-mb-navbar .navbar-collapse{display:flex!important;width:auto;flex-basis:auto}
+ .tlf-mb-mainnav{width:auto;align-items:center;gap:.1rem;padding:0;flex-wrap:nowrap}
+ .tlf-mb-mainnav>.nav-item>.nav-link{padding:.75rem .62rem;font-size:.92rem;white-space:nowrap}
+ .tlf-mb-subnav{display:none;position:absolute;min-width:14rem;padding:.5rem 0;background:#fff;border:1px solid rgba(0,0,0,.15);box-shadow:0 .5rem 1rem rgba(0,0,0,.15)}
+ .nav-item:hover>.tlf-mb-subnav,.nav-item:focus-within>.tlf-mb-subnav{display:block}
+ .tlf-mb-subnav .nav-link{color:#212529;padding:.4rem 1rem}
+}
+[dir=rtl] .tlf-mb-subnav{padding-left:0;padding-right:1rem}
+@media(min-width:1700px){[dir=rtl] .tlf-mb-subnav{padding:.5rem 0}}
+
+
+/* 0.3.4 — collapsed navigation is an overlay panel, not part of the hero flow. */
+.tlf-mb-navbar{position:relative;z-index:1040}
+@media(max-width:1699.98px){
+ .tlf-mb-navbar .container{position:relative;flex-wrap:nowrap}
+ .tlf-mb-navbar .navbar-collapse{position:absolute;top:calc(100% + .5rem);right:1.5rem;left:auto;width:min(25rem,calc(100vw - 3rem));padding:.65rem 1rem;background:#212529;border:1px solid rgba(255,255,255,.14);border-radius:.5rem;box-shadow:0 .75rem 2rem rgba(0,0,0,.3)}
+ .tlf-mb-mainnav{padding:.15rem 0}
+ .tlf-mb-mainnav>.nav-item>.nav-link{padding:.55rem .25rem}
+ .tlf-mb-subnav{padding-left:1rem}
+ [dir=rtl] .tlf-mb-navbar .navbar-collapse{right:auto;left:1.5rem}
+ [dir=rtl] .tlf-mb-subnav{padding-left:0;padding-right:1rem}
+}
+@media(max-width:575.98px){
+ .tlf-mb-navbar .navbar-collapse{right:.75rem;width:calc(100vw - 1.5rem)}
+ [dir=rtl] .tlf-mb-navbar .navbar-collapse{right:auto;left:.75rem}
+}
+
+/* 0.3.6 — content-aware navbar: use horizontal navigation whenever it actually fits. */
+.tlf-mb-navbar.tlf-mb-nav-wide .container{max-width:1320px;flex-wrap:nowrap}
+.tlf-mb-navbar.tlf-mb-nav-wide .navbar-toggler{display:none}
+.tlf-mb-navbar.tlf-mb-nav-wide .navbar-collapse{display:flex!important;position:static;width:auto;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;flex:1 1 auto;min-width:0}
+.tlf-mb-navbar.tlf-mb-nav-wide .tlf-mb-mainnav{width:auto;margin-left:auto!important;padding:0;align-items:center;gap:.1rem;flex-wrap:nowrap}
+.tlf-mb-navbar.tlf-mb-nav-wide .tlf-mb-mainnav>.nav-item>.nav-link{padding:.75rem .65rem;font-size:.95rem;white-space:nowrap}
+.tlf-mb-navbar.tlf-mb-nav-wide .tlf-mb-subnav{display:none;position:absolute;min-width:14rem;padding:.5rem 0;background:#fff;border:1px solid rgba(0,0,0,.15);border-radius:.25rem;box-shadow:0 .5rem 1rem rgba(0,0,0,.15)}
+.tlf-mb-navbar.tlf-mb-nav-wide .nav-item:hover>.tlf-mb-subnav,.tlf-mb-navbar.tlf-mb-nav-wide .nav-item:focus-within>.tlf-mb-subnav{display:block}
+.tlf-mb-navbar.tlf-mb-nav-wide .tlf-mb-subnav .nav-link{color:#212529;padding:.4rem 1rem;white-space:nowrap}
+[dir=rtl] .tlf-mb-navbar.tlf-mb-nav-wide .tlf-mb-mainnav{margin-left:0!important;margin-right:auto!important}
+
+/* 0.3.7 — two explicit navigation states. JS only chooses which state fits. */
+.tlf-mb-nav-container{position:relative;display:flex;align-items:center;flex-wrap:nowrap}
+.tlf-mb-desktop-nav{display:flex;align-items:center;margin-left:auto;min-width:0}
+.tlf-mb-desktop-nav .tlf-mb-mainnav{display:flex;flex-direction:row;width:auto;margin:0;padding:0;align-items:center;gap:.1rem;flex-wrap:nowrap}
+.tlf-mb-desktop-nav .tlf-mb-mainnav>.nav-item>.nav-link{padding:.75rem .65rem;font-size:.95rem;white-space:nowrap}
+.tlf-mb-mobile-toggle,.tlf-mb-mobile-nav{display:none}
+.tlf-mb-navbar.tlf-mb-use-mobile .tlf-mb-desktop-nav{position:absolute;visibility:hidden;pointer-events:none;display:flex}
+.tlf-mb-navbar.tlf-mb-use-mobile .tlf-mb-mobile-toggle{display:block;margin-left:auto}
+.tlf-mb-navbar.tlf-mb-use-mobile .tlf-mb-mobile-nav{display:none;position:absolute;z-index:1050;top:calc(100% + .5rem);right:1.5rem;width:min(25rem,calc(100vw - 3rem));padding:.65rem 1rem;background:#212529;border:1px solid rgba(255,255,255,.14);border-radius:.5rem;box-shadow:0 .75rem 2rem rgba(0,0,0,.3)}
+.tlf-mb-navbar.tlf-mb-use-mobile .tlf-mb-mobile-nav.show{display:block}
+.tlf-mb-mobile-nav .tlf-mb-mainnav{display:flex;flex-direction:column;width:100%;margin:0;padding:.15rem 0;align-items:stretch}
+.tlf-mb-mobile-nav .tlf-mb-mainnav>.nav-item>.nav-link{padding:.55rem .25rem;font-size:1rem;white-space:normal}
+[dir=rtl] .tlf-mb-desktop-nav{margin-left:0;margin-right:auto}
+[dir=rtl] .tlf-mb-navbar.tlf-mb-use-mobile .tlf-mb-mobile-toggle{margin-left:0;margin-right:auto}
+[dir=rtl] .tlf-mb-navbar.tlf-mb-use-mobile .tlf-mb-mobile-nav{right:auto;left:1.5rem}
+@media(max-width:575.98px){.tlf-mb-navbar.tlf-mb-use-mobile .tlf-mb-mobile-nav{right:.75rem;width:calc(100vw - 1.5rem)}[dir=rtl] .tlf-mb-navbar.tlf-mb-use-mobile .tlf-mb-mobile-nav{right:auto;left:.75rem}}
+
+/* TLF 0.3.8: explicit two-state navigation. Bootstrap must not expose the
+   mobile toggle while the desktop navigation fits. */
+.tlf-mb-navbar .tlf-mb-mobile-toggle,
+.tlf-mb-navbar .tlf-mb-mobile-nav{display:none!important}
+.tlf-mb-navbar:not(.tlf-mb-use-mobile) .tlf-mb-desktop-nav{display:flex!important;position:static!important;visibility:visible!important;pointer-events:auto!important}
+.tlf-mb-navbar.tlf-mb-use-mobile .tlf-mb-desktop-nav{display:none!important}
+.tlf-mb-navbar.tlf-mb-use-mobile .tlf-mb-mobile-toggle{display:block!important;margin-left:auto}
+.tlf-mb-navbar.tlf-mb-use-mobile .tlf-mb-mobile-nav.show{display:block!important}
+.tlf-mb-navbar .navbar-brand{display:block;flex:0 0 auto;margin-right:1.25rem;white-space:nowrap}
+
+
+/* TLF Modern Business 0.2.0 — fidelity pass. */
+.tlf-mb-fallback-visual{
+  width:100%;height:300px;
+  background:#dfe8ed url('../images/modern-business-fallback.svg') center/cover no-repeat;
+  box-shadow:0 .25rem .75rem rgba(0,0,0,.18);
+}
+.tlf-mb-hero-visual{box-shadow:0 .25rem .75rem rgba(0,0,0,.18)}
+@media(max-width:1199.98px){.tlf-mb-fallback-visual{height:250px}}
+
+.tlf-mb-content,.tlf-mb-content>p:first-child{font-size:calc(1rem * var(--rp-reading-scale,1));line-height:var(--rp-reading-line-height,1.6)}.tlf-mb-content p,.tlf-mb-content li{line-height:var(--rp-reading-line-height,1.6)}

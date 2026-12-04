@@ -1,0 +1,419 @@
+{
+  "nodes": [
+    {
+      "id": "home",
+      "title": "Considered objects. Quiet editions.",
+      "url": "/",
+      "pageDefined": true,
+      "published": true,
+      "home": true,
+      "status": "published",
+      "type": "page",
+      "content": "<p>A small collection of books, prints and everyday objects, chosen for a slower, more attentive life.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 0,
+      "navigation": "yes",
+      "factory_text": "",
+      "summary": "",
+      "meta": {
+        "navigation": "yes"
+      },
+      "shop": {
+        "kind": "home"
+      },
+      "image": "images/storefront.svg",
+      "imageAlt": "Illustrated arrangement of a notebook, art print and ceramic cup"
+    },
+    {
+      "id": "editions",
+      "title": "Digital editions",
+      "url": "/editions",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Downloadable publications and practical field resources.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 10,
+      "navigation": "yes",
+      "factory_text": "",
+      "summary": "",
+      "meta": {
+        "navigation": "yes"
+      },
+      "shop": {
+        "kind": "collection"
+      }
+    },
+    {
+      "id": "objects",
+      "title": "Everyday objects",
+      "url": "/objects",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Thoughtful objects for work, home and the outdoors.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 20,
+      "navigation": "yes",
+      "factory_text": "",
+      "summary": "",
+      "meta": {
+        "navigation": "yes"
+      },
+      "shop": {
+        "kind": "collection"
+      }
+    },
+    {
+      "id": "field-notebook",
+      "title": "Field notebook",
+      "url": "/field-notebook",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Field notebook \u2014 a fictional sample product from Forma &amp; Field. Designed to demonstrate a product page and catalog in TWF.</p><p>Example pricing only. No checkout is connected.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "objects",
+      "order": 30,
+      "navigation": "no",
+      "factory_text": "",
+      "summary": "",
+      "meta": {
+        "navigation": "no"
+      },
+      "shop": {
+        "kind": "product"
+      },
+      "product": {
+        "enabled": true,
+        "productType": "physical",
+        "sku": "FIELD-NOTEBOOK",
+        "price": {
+          "amountMinor": 1850,
+          "currency": "EUR"
+        },
+        "formats": "Stationery",
+        "images": [
+          {
+            "src": "images/field-notebook.svg",
+            "alt": "Original illustration of Field notebook"
+          }
+        ],
+        "availability": "preview",
+        "purchase": {
+          "provider": "none",
+          "url": ""
+        }
+      }
+    },
+    {
+      "id": "slow-mornings",
+      "title": "Slow mornings",
+      "url": "/slow-mornings",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Slow mornings \u2014 a fictional sample product from Forma &amp; Field. Designed to demonstrate a product page and catalog in TWF.</p><p>Example pricing only. No checkout is connected.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "editions",
+      "order": 40,
+      "navigation": "no",
+      "factory_text": "",
+      "summary": "",
+      "meta": {
+        "navigation": "no"
+      },
+      "shop": {
+        "kind": "product"
+      },
+      "product": {
+        "enabled": true,
+        "productType": "digital",
+        "sku": "SLOW-MORNINGS",
+        "price": {
+          "amountMinor": 950,
+          "currency": "EUR"
+        },
+        "formats": "PDF edition",
+        "images": [
+          {
+            "src": "images/slow-mornings.svg",
+            "alt": "Original illustration of Slow mornings"
+          }
+        ],
+        "availability": "preview",
+        "purchase": {
+          "provider": "none",
+          "url": ""
+        }
+      }
+    },
+    {
+      "id": "contour-print",
+      "title": "Contour study",
+      "url": "/contour-print",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Contour study \u2014 a fictional sample product from Forma &amp; Field. Designed to demonstrate a product page and catalog in TWF.</p><p>Example pricing only. No checkout is connected.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "objects",
+      "order": 50,
+      "navigation": "no",
+      "factory_text": "",
+      "summary": "",
+      "meta": {
+        "navigation": "no"
+      },
+      "shop": {
+        "kind": "product"
+      },
+      "product": {
+        "enabled": true,
+        "productType": "physical",
+        "sku": "CONTOUR-PRINT",
+        "price": {
+          "amountMinor": 2800,
+          "currency": "EUR"
+        },
+        "formats": "Art print",
+        "images": [
+          {
+            "src": "images/contour-print.svg",
+            "alt": "Original illustration of Contour study"
+          }
+        ],
+        "availability": "preview",
+        "purchase": {
+          "provider": "none",
+          "url": ""
+        }
+      }
+    },
+    {
+      "id": "observation-kit",
+      "title": "Observation kit",
+      "url": "/observation-kit",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Observation kit \u2014 a fictional sample product from Forma &amp; Field. Designed to demonstrate a product page and catalog in TWF.</p><p>Example pricing only. No checkout is connected.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "editions",
+      "order": 60,
+      "navigation": "no",
+      "factory_text": "",
+      "summary": "",
+      "meta": {
+        "navigation": "no"
+      },
+      "shop": {
+        "kind": "product"
+      },
+      "product": {
+        "enabled": true,
+        "productType": "digital",
+        "sku": "OBSERVATION-KIT",
+        "price": {
+          "amountMinor": 1200,
+          "currency": "EUR"
+        },
+        "formats": "PDF templates",
+        "images": [
+          {
+            "src": "images/observation-kit.svg",
+            "alt": "Original illustration of Observation kit"
+          }
+        ],
+        "availability": "preview",
+        "purchase": {
+          "provider": "none",
+          "url": ""
+        }
+      }
+    },
+    {
+      "id": "ceramic-cup",
+      "title": "Everyday cup",
+      "url": "/ceramic-cup",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Everyday cup \u2014 a fictional sample product from Forma &amp; Field. Designed to demonstrate a product page and catalog in TWF.</p><p>Example pricing only. No checkout is connected.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "objects",
+      "order": 70,
+      "navigation": "no",
+      "factory_text": "",
+      "summary": "",
+      "meta": {
+        "navigation": "no"
+      },
+      "shop": {
+        "kind": "product"
+      },
+      "product": {
+        "enabled": true,
+        "productType": "physical",
+        "sku": "CERAMIC-CUP",
+        "price": {
+          "amountMinor": 2400,
+          "currency": "EUR"
+        },
+        "formats": "Ceramics",
+        "images": [
+          {
+            "src": "images/ceramic-cup.svg",
+            "alt": "Original illustration of Everyday cup"
+          }
+        ],
+        "availability": "preview",
+        "purchase": {
+          "provider": "none",
+          "url": ""
+        }
+      }
+    },
+    {
+      "id": "small-atlas",
+      "title": "A small atlas",
+      "url": "/small-atlas",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>A small atlas \u2014 a fictional sample product from Forma &amp; Field. Designed to demonstrate a product page and catalog in TWF.</p><p>Example pricing only. No checkout is connected.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "editions",
+      "order": 80,
+      "navigation": "no",
+      "factory_text": "",
+      "summary": "",
+      "meta": {
+        "navigation": "no"
+      },
+      "shop": {
+        "kind": "product"
+      },
+      "product": {
+        "enabled": true,
+        "productType": "digital",
+        "sku": "SMALL-ATLAS",
+        "price": {
+          "amountMinor": 1450,
+          "currency": "EUR"
+        },
+        "formats": "EPUB / PDF",
+        "images": [
+          {
+            "src": "images/small-atlas.svg",
+            "alt": "Original illustration of A small atlas"
+          }
+        ],
+        "availability": "preview",
+        "purchase": {
+          "provider": "none",
+          "url": ""
+        }
+      }
+    },
+    {
+      "id": "about",
+      "title": "About",
+      "url": "/about",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Forma &amp; Field is a fictional demonstration store for TransLucid Web Factory. All products, prices and artwork are examples; purchases are disabled.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 90,
+      "navigation": "yes",
+      "factory_text": "",
+      "summary": "",
+      "meta": {
+        "navigation": "yes"
+      },
+      "shop": {
+        "kind": "page"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "home",
+      "to": "editions",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "objects",
+      "type": "child"
+    },
+    {
+      "from": "objects",
+      "to": "field-notebook",
+      "type": "child"
+    },
+    {
+      "from": "editions",
+      "to": "slow-mornings",
+      "type": "child"
+    },
+    {
+      "from": "objects",
+      "to": "contour-print",
+      "type": "child"
+    },
+    {
+      "from": "editions",
+      "to": "observation-kit",
+      "type": "child"
+    },
+    {
+      "from": "objects",
+      "to": "ceramic-cup",
+      "type": "child"
+    },
+    {
+      "from": "editions",
+      "to": "small-atlas",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "about",
+      "type": "child"
+    }
+  ]
+}

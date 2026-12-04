@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html id="top" lang="nl"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Fotogalerijen en slideshows · TransLucid Web Factory User Guide</title><link href="http://localhost/nl/galleries/" rel="canonical"/><meta content="website" property="og:type"/><meta content="Fotogalerijen en slideshows" property="og:title"/><meta content="http://localhost/nl/galleries/" property="og:url"/><meta content="http://localhost/themes/default-light/assets/images/social-default.png" property="og:image"/><meta content="summary_large_image" name="twitter:card"/><meta content="Fotogalerijen en slideshows" name="twitter:title"/><meta content="http://localhost/themes/default-light/assets/images/social-default.png" name="twitter:image"/><link href="../../_bwp/assets/accessibility.css" rel="stylesheet"/><link href="../../themes/default-light/assets/css/site.css" rel="stylesheet"/><link href="../../_bwp/assets/css/reading-help.css" rel="stylesheet"/><link href="../../_bwp/assets/navigation-collapse.css" rel="stylesheet"/><link href="http://localhost/feed/" rel="alternate" title="TransLucid Web Factory User Guide RSS" type="application/rss+xml"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TransLucid Web Factory User Guide","url":"http://localhost/"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Fotogalerijen en slideshows","url":"http://localhost/nl/galleries/","isPartOf":{"@type":"WebSite","name":"TransLucid Web Factory User Guide","url":"http://localhost/"}}</script>
+<meta content="TransLucid Web Factory" name="generator"/><style>.tlf-language-switch{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.75rem 1rem;margin:0 0 1.5rem;border:1px solid currentColor;border-radius:.4rem}.tlf-language-switch a[aria-current=page]{font-weight:700;text-decoration:none}.tlf-language-switch a:focus-visible{outline:2px solid currentColor;outline-offset:3px}</style><link href="http://localhost/nl/galleries/" hreflang="nl" rel="alternate"/><link href="http://localhost/en/galleries/" hreflang="en" rel="alternate"/><link href="http://localhost/" hreflang="x-default" rel="alternate"/></head>
+<body class="dl-body nav-sidebar layout-reading header-full footer-normal" data-page-type="content" style="--publisher-content-width:820px;--publisher-text-scale:1.05rem">
+<a class="bwp-skip-link" href="#main-content">Skip to main content</a>
+<div class="dl-layout">
+<button aria-controls="paper-drawer" aria-expanded="false" aria-label="Open navigation" class="paper-menu-toggle" type="button">
+<span></span><span></span><span></span>
+</button>
+<nav aria-label="Main navigation" class="paper-drawer" id="paper-drawer" style="--paper-drawer-width:352px">
+<div class="paper-drawer-inner">
+<p class="paper-drawer-title">Navigation</p>
+<ul class="paper-nav-level paper-nav-level-0" data-bwp-nav-collapse="" data-bwp-nav-limit="8" data-bwp-nav-nested-limit="5"><li class="paper-nav-item is-home"><div class="paper-nav-row"><a class="paper-nav-link" href="../">TransLucid Web Factory gebruikershandleiding</a></div></li><li class="paper-nav-item"><div class="paper-nav-row"><a class="paper-nav-link" href="../workspace/">Projecten en Project Workspace</a></div></li><li class="paper-nav-item"><div class="paper-nav-row"><a class="paper-nav-link" href="../pages/">Bronnen bijwerken en pagina’s beheren</a></div></li><li class="paper-nav-item"><div class="paper-nav-row"><a class="paper-nav-link" href="../media/">Afbeeldingen en de mediabibliotheek</a></div></li><li class="paper-nav-item is-current"><div class="paper-nav-row"><a aria-current="page" class="paper-nav-link" href="./">Fotogalerijen en slideshows</a></div></li><li class="paper-nav-item"><div class="paper-nav-row"><a class="paper-nav-link" href="../publishing/">Bouwen publiceren en herstel</a></div></li></ul> </div>
+</nav>
+<script>
+/* RP v0.9q — Paper drawer accordion
+ *
+ * At each navigation level, only one branch may be open at a time.
+ * The branch containing the current page is opened automatically.
+ *
+ * This handler runs in the capture phase and takes ownership only of
+ * .paper-parent-toggle clicks, so the existing drawer.js can continue to
+ * handle opening/closing the drawer itself on smaller screens.
+ */
+(function () {
+    'use strict';
+
+    function directChildItems(level) {
+        return Array.from(level.children).filter(function (child) {
+            return child.classList && child.classList.contains('paper-nav-item');
+        });
+    }
+
+    function setOpen(item, open) {
+        if (!item || !item.classList.contains('has-children')) return;
+
+        item.classList.toggle('submenu-open', open);
+
+        var button = item.querySelector(':scope > .paper-nav-row > .paper-parent-toggle');
+        if (button) button.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+        if (!open) {
+            item.querySelectorAll('.paper-nav-item.submenu-open').forEach(function (descendant) {
+                descendant.classList.remove('submenu-open');
+                var descendantButton = descendant.querySelector(':scope > .paper-nav-row > .paper-parent-toggle');
+                if (descendantButton) descendantButton.setAttribute('aria-expanded', 'false');
+            });
+        }
+    }
+
+    function closeSiblings(item) {
+        var level = item.parentElement;
+        if (!level || !level.classList.contains('paper-nav-level')) return;
+
+        directChildItems(level).forEach(function (sibling) {
+            if (sibling !== item && sibling.classList.contains('submenu-open')) {
+                setOpen(sibling, false);
+            }
+        });
+    }
+
+    function openCurrentPath(drawer) {
+        var current = drawer.querySelector('.paper-nav-item.is-current');
+        if (!current) return;
+
+        var child = current;
+        var level = child.parentElement;
+
+        while (level && level.closest('#paper-drawer') === drawer) {
+            var parentItem = level.parentElement && level.parentElement.closest('.paper-nav-item.has-children');
+            if (!parentItem) break;
+
+            closeSiblings(parentItem);
+            setOpen(parentItem, true);
+
+            child = parentItem;
+            level = parentItem.parentElement;
+        }
+    }
+
+    function init() {
+        var drawer = document.getElementById('paper-drawer');
+        if (!drawer || drawer.dataset.rpAccordionReady === '1') return;
+
+        drawer.dataset.rpAccordionReady = '1';
+
+        // First establish one clean branch at every level, then open the
+        // navigation path to the current page.
+        drawer.querySelectorAll('.paper-nav-level').forEach(function (level) {
+            var openItems = directChildItems(level).filter(function (item) {
+                return item.classList.contains('submenu-open');
+            });
+
+            openItems.slice(1).forEach(function (item) {
+                setOpen(item, false);
+            });
+        });
+
+        openCurrentPath(drawer);
+
+        drawer.addEventListener('click', function (event) {
+            var button = event.target.closest('.paper-parent-toggle');
+            if (!button || !drawer.contains(button)) return;
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            var item = button.closest('.paper-nav-item.has-children');
+            if (!item) return;
+
+            var willOpen = !item.classList.contains('submenu-open');
+
+            if (willOpen) {
+                closeSiblings(item);
+            }
+
+            setOpen(item, willOpen);
+        }, true);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init, { once: true });
+    } else {
+        init();
+    }
+})();
+</script>
+<main class="dl-main site-content" id="main-content" tabindex="-1">
+<article class="dl-article default-light-reading-content" data-reading-content="">
+<nav aria-label="Breadcrumb" class="breadcrumbs">
+<ol>
+<li>
+<a href="../">TransLucid Web Factory gebruikershandleiding</a>
+</li>
+<li class="is-current">
+<span aria-current="page">Fotogalerijen en slideshows</span>
+</li>
+</ol>
+</nav>
+<p class="dl-home-kicker">TransLucid Web Factory User Guide</p> <h1>Fotogalerijen en slideshows</h1>
+<p class="dl-reading-time" hidden="" id="reading-time"></p>
+<nav aria-label="Taal" class="tlf-language-switch"><strong>Taal: </strong><a aria-current="page" href="./" hreflang="nl" lang="nl">Nederlands</a> <a href="../../en/galleries/" hreflang="en" lang="en">English</a> </nav><p><strong>Beelden kiezen </strong>Open Photo gallery onder Media. Voeg beelden toe met Add to gallery op bibliotheekkaarten, via Add photos of via de lijst met geïmporteerde documentbeelden. De bibliotheek is de handigste keuze als je dezelfde foto later wilt hergebruiken.</p>
+<p><strong>Plaats bepalen </strong>Kies bij Page een bestaande pagina of klik New page. Geef de nieuwe pagina een naam en kies de menulocatie en het volgordenummer. De paginanaam bepaalt de menu-entry; Gallery title is een apart, optioneel opschrift boven de foto’s. Klik na de paginacreatie nog op Save gallery.</p>
+<p><strong>De drie layouts </strong>Grid geeft regelmatige miniaturen. Masonry bewaart de verschillende beeldverhoudingen in kolommen. Slideshow toont de beelden na elkaar met bediening voor vorige, volgende en afspelen of pauzeren. Welke uitstraling je krijgt, hangt ook af van het thema en de schermbreedte.</p>
+<p><strong>Bewerken </strong>Vul per foto de beschrijving en eventueel een bijschrift in. Verplaats foto’s met Move up en Move down of haal ze uit de galerij met Remove. Dat laatste verwijdert geen onafhankelijke bibliotheekkopie.</p>
+<p><strong>Opslaan en controleren </strong>Save gallery wordt prominent zodra de galerij gewijzigd is. Tijdens opslag kan voortgang verschijnen. Wacht op de succesmelding en doorloop Check website, Build en Preview. Controleer de gekozen URL en menu-entry en open een foto om de volledige weergave en bediening te testen.</p>
+<p><strong>Grenzen </strong>Er is momenteel één galerij per project op één toegewezen pagina, met maximaal 200 foto’s en 100 MB galerijinhoud. Een nieuwe losse upload mag maximaal 8 MB zijn. Een galerijbibliotheek met meerdere afzonderlijke galerijen is nog niet geïmplementeerd.</p>
+<p><strong>Pagina verwijderen </strong>Een pagina met een gekoppelde galerij kan niet worden verwijderd. Kies eerst een andere galerijpagina en klik Save gallery. Daarna kun je de oude TWF-pagina verwijderen.</p>
+<section aria-label="Aanbevolen screenshots" class="twf-screenshot-plan"><h2>Hier komt een screenshot</h2><p>Maak deze screenshots met de definitieve 1.0-interface. Verberg persoonlijke gegevens, wachtwoorden en serveradressen.</p><ul><li><strong>Screenshot 08</strong>: Galerijeditor met Grid, Masonry en Slideshow.</li></ul></section></article>
+</main>
+</div>
+<footer class="paper-footer paper-footer-normal"><div class="paper-footer-content"><span>© 2026</span><span aria-hidden="true" class="paper-footer-separator">|</span><a href="../../">Home</a></div></footer>
+<script defer="" src="../../_bwp/assets/accessibility.js"></script>
+<script defer="" src="../../themes/default-light/assets/js/drawer.js"></script><script defer="" src="../../_bwp/assets/js/reading-help.js"></script><script defer="" src="../../_bwp/assets/navigation-collapse.js"></script><script defer="" src="../../_bwp/assets/gallery.js"></script>
+<script defer="" src="../../_bwp/assets/tables.js"></script>
+<script defer="" src="../../_bwp/assets/forms.js"></script>
+<aside aria-label="Reading help" class="dl-reading-tools" data-rp-reading-tools="">
+<button aria-label="Make text smaller" id="reading-font-smaller" title="Smaller text" type="button">A−</button>
+<button aria-label="Make text larger" id="reading-font-larger" title="Larger text" type="button">A+</button>
+<button aria-label="Change line spacing" id="reading-spacing-btn" title="Line spacing" type="button">↕</button>
+<button aria-label="Reset reading settings" id="reading-reset-btn" title="Reset" type="button">↺</button>
+<a aria-label="Back to top" href="#top" title="Back to top">↑</a>
+</aside>
+</body></html>

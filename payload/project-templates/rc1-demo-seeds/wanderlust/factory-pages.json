@@ -1,0 +1,177 @@
+{
+  "nodes": [
+    {
+      "id": "home",
+      "title": "Journeys Through Wild Places",
+      "url": "/",
+      "pageDefined": true,
+      "published": true,
+      "home": true,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Stories, photographs and practical tips from travels across mountains, coasts and forgotten trails.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 0,
+      "navigation": "yes",
+      "factory_text": "Stories, photographs and practical tips from travels across mountains, coasts and forgotten trails.",
+      "summary": "Stories, photographs and practical tips from travels across mountains, coasts and forgotten trails.",
+      "meta": {
+        "navigation": "yes",
+        "bj-role": "home",
+        "bj-label": "Home"
+      },
+      "image": "images/coast.jpg",
+      "imageAlt": "Journeys Through Wild Places"
+    },
+    {
+      "id": "villages",
+      "title": "Hidden Villages of Valencia",
+      "url": "/villages",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Authentic places, local food and slow travel.</p><h2>Beyond the main road</h2><p>A village is best approached slowly. Leave the busiest streets behind and follow the lanes where stone walls, shaded doorways and small gardens shape the rhythm of everyday life. In the hills of inland Valencia, the landscape changes with the light: orchards give way to pine woods and terraces climb the slopes.</p><h2>Time to notice</h2><p>Pause in a square, listen to the sounds of the village and take time for a simple meal. The pleasure of a walk need not depend on reaching a famous viewpoint. A quiet corner, an old door or the scent of rosemary can be enough.</p><h2>Before setting out</h2><p>Check a current local map, weather and access restrictions. Carry water and choose a route that suits the season and your own pace.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 10,
+      "navigation": "yes",
+      "factory_text": "Authentic places, local food and slow travel.\n\nBeyond the main road\nA village is best approached slowly. Leave the busiest streets behind and follow the lanes where stone walls, shaded doorways and small gardens shape the rhythm of everyday life. In the hills of inland Valencia, the landscape changes with the light: orchards give way to pine woods and terraces climb the slopes.\n\nTime to notice\nPause in a square, listen to the sounds of the village and take time for a simple meal. The pleasure of a walk need not depend on reaching a famous viewpoint. A quiet corner, an old door or the scent of rosemary can be enough.\n\nBefore setting out\nCheck a current local map, weather and access restrictions. Carry water and choose a route that suits the season and your own pace.",
+      "summary": "Authentic places, local food and slow travel.",
+      "meta": {
+        "navigation": "yes",
+        "bj-role": "destination",
+        "bj-label": "Destinations"
+      },
+      "image": "images/village.jpg",
+      "imageAlt": "Hidden Villages of Valencia"
+    },
+    {
+      "id": "coast",
+      "title": "The Wild Atlantic Coast",
+      "url": "/coast",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Cliffs, ocean winds and endless horizons.</p><h2>Along the edge</h2><p>The Atlantic coast invites a different pace. Waves and wind set the rhythm, and the view changes with every headland. Follow established paths and keep well back from exposed cliff edges.</p><h2>A changing landscape</h2><p>Light moves across the water and cloud shadows drift across the cliffs. A short walk with frequent pauses can reveal more than a long itinerary.</p><h2>Plan for the weather</h2><p>Check local forecasts and tide information before leaving. This journal is illustrative rather than a verified walking route.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 20,
+      "navigation": "yes",
+      "factory_text": "Cliffs, ocean winds and endless horizons.\n\nAlong the edge\nThe Atlantic coast invites a different pace. Waves and wind set the rhythm, and the view changes with every headland. Follow established paths and keep well back from exposed cliff edges.\n\nA changing landscape\nLight moves across the water and cloud shadows drift across the cliffs. A short walk with frequent pauses can reveal more than a long itinerary.\n\nPlan for the weather\nCheck local forecasts and tide information before leaving. This journal is illustrative rather than a verified walking route.",
+      "summary": "Cliffs, ocean winds and endless horizons.",
+      "meta": {
+        "navigation": "yes",
+        "bj-role": "destination",
+        "bj-label": "Atlantic Coast"
+      },
+      "image": "images/coast.jpg",
+      "imageAlt": "The Wild Atlantic Coast"
+    },
+    {
+      "id": "journal",
+      "title": "A slower way to travel",
+      "url": "/journal",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Leave room for unexpected encounters and quiet moments.</p><h2>Walking without a timetable</h2><p>Travel does not need to be a collection of destinations. Leave room for detours, unhurried conversations and the unexpected details that make a place memorable.</p><h2>A smaller itinerary</h2><p>Choose fewer stops and stay longer. A familiar lane can look entirely different in morning light. Carry a notebook and record what catches your attention rather than what a guidebook tells you to see.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 30,
+      "navigation": "yes",
+      "factory_text": "Leave room for unexpected encounters and quiet moments.\n\nWalking without a timetable\nTravel does not need to be a collection of destinations. Leave room for detours, unhurried conversations and the unexpected details that make a place memorable.\n\nA smaller itinerary\nChoose fewer stops and stay longer. A familiar lane can look entirely different in morning light. Carry a notebook and record what catches your attention rather than what a guidebook tells you to see.",
+      "summary": "Leave room for unexpected encounters and quiet moments.",
+      "meta": {
+        "navigation": "yes",
+        "bj-role": "journal",
+        "bj-label": "Travel Journal"
+      },
+      "image": "images/trail.jpg",
+      "imageAlt": "A quiet woodland footpath with a trail marker"
+    },
+    {
+      "id": "guides",
+      "title": "Travel lightly",
+      "url": "/guides",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Pack less, walk more and make time for the places in between.</p><h2>Pack for the walk</h2><p>Water, suitable footwear, a layer for changing weather and an offline map are a useful starting point. Adjust your equipment to the terrain and season.</p><h2>Leave room for discovery</h2><p>Plan enough to walk safely, but allow time for rest and unexpected encounters. Respect private land, local rules and the landscape.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 40,
+      "navigation": "yes",
+      "factory_text": "Pack less, walk more and make time for the places in between.\n\nPack for the walk\nWater, suitable footwear, a layer for changing weather and an offline map are a useful starting point. Adjust your equipment to the terrain and season.\n\nLeave room for discovery\nPlan enough to walk safely, but allow time for rest and unexpected encounters. Respect private land, local rules and the landscape.",
+      "summary": "Pack less, walk more and make time for the places in between.",
+      "meta": {
+        "navigation": "yes",
+        "bj-role": "guide",
+        "bj-label": "Guides"
+      }
+    },
+    {
+      "id": "about",
+      "title": "About the Journey",
+      "url": "/about",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Wanderlust is a fictional travel journal for curious minds, nature lovers and cultural explorers.</p><h2>A journal for curious walkers</h2><p>Wanderlust is a fictional starter website for people who enjoy landscapes, walking and thoughtful travel. It demonstrates how a personal journal can combine stories, photographs and practical notes.</p><h2>Make it yours</h2><p>Replace these sample articles with your own experiences and photographs. The decorative map is fictional and must not be used for navigation.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 50,
+      "navigation": "yes",
+      "factory_text": "Wanderlust is a fictional travel journal for curious minds, nature lovers and cultural explorers.\n\nA journal for curious walkers\nWanderlust is a fictional starter website for people who enjoy landscapes, walking and thoughtful travel. It demonstrates how a personal journal can combine stories, photographs and practical notes.\n\nMake it yours\nReplace these sample articles with your own experiences and photographs. The decorative map is fictional and must not be used for navigation.",
+      "summary": "Wanderlust is a fictional travel journal for curious minds, nature lovers and cultural explorers.",
+      "meta": {
+        "navigation": "yes",
+        "bj-role": "about",
+        "bj-label": "About"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "home",
+      "to": "villages",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "coast",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "journal",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "guides",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "about",
+      "type": "child"
+    }
+  ]
+}

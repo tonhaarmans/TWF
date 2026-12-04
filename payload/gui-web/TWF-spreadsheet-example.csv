@@ -1,0 +1,6 @@
+id,title,url,content,summary,status,home,parent,jumps,sort,navigation,image
+home,Welcome,/,Welcome to your new TransLucid Web Factory website.,An introduction,published,yes,,,0,yes,
+about,About,/about/,Tell visitors about your organisation.,About us,published,no,home,,10,yes,
+services,Services,/services/,Explore our services.,Services overview,published,no,home,,20,yes,
+consulting,Consulting,/services/consulting/,Find out how we can help.,Consulting,published,no,services,about,10,yes,
+future,Future,/future/,This draft is not published.,Coming soon,draft,no,home,,30,no,

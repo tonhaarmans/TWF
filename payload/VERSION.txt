@@ -1,0 +1,4 @@
+TransLucid Web Factory 1.0.0
+Windows build 1.0.0
+Stable channel
+Revision 29

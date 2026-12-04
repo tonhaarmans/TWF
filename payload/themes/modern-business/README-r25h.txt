@@ -1,0 +1,1 @@
+r25h: project layout activated by mb-section=project. Optional metadata: mb-location, mb-client, mb-type, mb-surface, mb-year, mb-gallery (pipe-separated images/ filenames). Related cards use other project-role pages in navigation. Contact details optional theme setting. Mobile menu uses local JS. Demo content fictional.

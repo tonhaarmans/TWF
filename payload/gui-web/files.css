@@ -1,0 +1,51 @@
+.tlf-files{margin-top:24px;border-top:1px solid var(--line,#ddd);padding-top:20px}.files-panels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.files-pane{min-width:0;border:1px solid #ccc;border-radius:8px;padding:12px}.files-pane h4{margin:0 0 10px}.files-navigation,.files-tools,.files-transfer{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.files-navigation input{flex:1;min-width:100px}.tlf-files button{padding:7px 10px;border:1px solid #aaa;border-radius:5px;background:#f7f7f7;color:#222;cursor:pointer}.tlf-files button:disabled{opacity:.5;cursor:default}.files-scroll{height:320px;overflow:auto}.files-scroll table{border-collapse:collapse;width:100%;font-size:12px}.files-scroll th{position:sticky;top:0;background:#eee;text-align:left}.files-scroll td,.files-scroll th{padding:6px;border-bottom:1px solid #ddd;white-space:nowrap}.files-scroll tbody tr:hover{background:#eef5ff}.files-editor{width:min(900px,90vw);border:1px solid #aaa;border-radius:8px}.files-editor::backdrop{background:#0007}.files-editor textarea{width:100%;height:55vh;font-family:monospace;box-sizing:border-box;white-space:pre}.files-editor p{overflow-wrap:anywhere}.files-status{overflow-wrap:anywhere}.files-bookmarks{max-width:100%}@media(max-width:850px){.files-panels{grid-template-columns:1fr}}
+.tlf-files{width:100%;flex:1 1 100%;min-width:0}.tlf-files[hidden]{display:none!important}.files-scroll th{color:#222}.files-scroll tbody tr:hover{color:#222}.files-editor{color:#222;background:#fff}.files-navigation input,.files-bookmarks{padding:7px;border:1px solid #aaa;border-radius:4px}.files-transfer label{display:flex;align-items:center;gap:5px}
+
+/* Shared rows keep both lists aligned, including wrapped navigation controls. */
+.files-panels{grid-template-rows:auto auto auto auto 320px auto}
+.files-pane{display:grid;grid-row:span 6;grid-template-rows:subgrid;row-gap:8px}
+.files-pane h4,.files-pane .files-navigation,.files-pane .files-tools{margin:0}
+.files-shortcut-row{min-height:34px;display:flex;align-items:center}
+.files-scroll{height:100%;min-height:0}
+@media(max-width:850px){.files-panels{grid-template-rows:none}.files-pane{grid-row:auto;grid-template-rows:auto auto auto auto 320px auto}.files-shortcut-spacer{display:none}}
+
+/* File manager spans the whole Publish work area. */
+.tlf-files{grid-column:1 / -1;box-sizing:border-box}
+.files-navigation{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
+.files-navigation .files-path{width:100%;min-width:0;box-sizing:border-box}
+.files-navigation [data-op="list"]{grid-column:2;justify-self:end}
+.files-panels{grid-template-rows:auto auto auto auto 420px auto}
+@media(max-width:850px){.files-panels{grid-template-rows:none}.files-pane{grid-template-rows:auto auto auto auto 420px auto}}
+
+/* Publish UX: the transfer bar must never be hidden inside Manage files. */
+.files-quick-publish{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px;margin:0 0 16px;border:1px solid #bed1e3;border-radius:10px;background:#edf5fc}
+.files-quick-publish h3{margin:0 0 6px;color:#163d5d}.files-quick-publish p{margin:0;color:#365671;line-height:1.45}
+.tlf-files .files-quick-publish button{flex-shrink:0;background:#225d87;color:#fff;border-color:#225d87;padding:13px 18px;font-weight:700}
+.files-manager-intro h3{margin:0 0 5px}.files-manager-intro h3 small{font-size:.7em;font-weight:400;color:#526a7b}.files-manager-intro p{margin:0 0 10px}
+.tlf-files .files-transfer{display:flex!important;justify-content:center;align-items:center;gap:10px;padding:12px;border:1px solid #bac9d6;border-radius:8px;background:#f4f7fa;margin:12px 0}
+.tlf-files .files-transfer button{background:#fff;color:#173d5a;border-color:#8baec5;font-weight:650;padding:10px 14px}
+.tlf-files .files-management{margin:4px 0 12px}.tlf-files .files-management summary{font-size:.88rem;color:#375c76}
+.files-pane.files-drop-target{outline:3px dashed #277db1;outline-offset:3px;background:#eaf5ff}.files-scroll tbody tr[draggable="true"]{cursor:grab}
+@media(max-width:850px){.files-quick-publish{align-items:stretch;flex-direction:column}.tlf-files .files-quick-publish button{width:100%}}
+
+/* TWF 1.0 - compact, accessible file manager (fix overly tall action buttons). */
+.tlf-files .files-management{display:none!important}
+.tlf-files .files-panels{grid-template-rows:none!important;align-items:stretch}
+.tlf-files .files-pane{display:flex!important;flex-direction:column;gap:8px;grid-row:auto!important;min-height:0}
+.tlf-files .files-pane h4{flex:none}
+.tlf-files .files-shortcut-row{flex:none}
+.tlf-files .files-full-path{min-height:2.3em;flex:none}
+.tlf-files .files-navigation{flex:none}
+.tlf-files .files-tools{display:flex!important;align-items:center;align-content:center;flex-wrap:wrap;gap:6px;min-height:36px;flex:none;margin:0!important}
+.tlf-files .files-tools button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:34px;height:34px;width:auto;max-width:100%;padding:5px 10px;line-height:1.15;font-size:.87rem;white-space:nowrap}
+.tlf-files .files-tools button[data-op="delete"]{color:#9d3030;border-color:#e2b5b5;background:#fff6f6}
+.tlf-files .files-scroll{height:420px;min-height:220px;flex:none}
+.tlf-files .files-selection{flex:none}
+.tlf-files .files-transfer{margin-top:12px!important;margin-bottom:12px!important;display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center}
+.tlf-files .files-scroll tbody tr{cursor:default}
+.tlf-files .files-scroll tbody tr.is-selected{background:#d7eaff;color:#17384f}
+.tlf-files .files-scroll tbody tr:focus-visible{outline:2px solid #277db1;outline-offset:-2px}
+@media(max-width:850px){.tlf-files .files-scroll{height:330px}}
+
+/* RC1: explicit private-folder labels, independent of colour mode. */
+.tlf-files .files-private-label{display:inline-block;font-size:.75rem;font-weight:600;line-height:1.4;padding:1px 5px;border:1px solid currentColor;border-radius:4px;vertical-align:middle;white-space:nowrap;color:inherit}

@@ -1,0 +1,2 @@
+<?php declare(strict_types=1);$f=is_array($site['footer']??null)?$site['footer']:[];$owner=trim((string)($f['owner']??''));$copy=trim((string)($f['copyright']??''));if($copy==='')$copy=date('Y');$custom=trim((string)($themeSettings['footer_text']??''));$siteName=trim((string)($site['name']??''));?>
+<footer class="td-footer"><div class="td-footer-inner"><p><?=htmlspecialchars($custom!==''?$custom:($siteName!==''?$siteName:' '),ENT_QUOTES,'UTF-8')?></p><p class="td-footer-meta"><?=htmlspecialchars('© '.$copy.($owner!==''?' '.$owner:''),ENT_QUOTES,'UTF-8')?></p></div></footer>

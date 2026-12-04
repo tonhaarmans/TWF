@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html id="top" lang="nl"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Bouwen publiceren en herstel · TransLucid Web Factory User Guide</title><link href="http://localhost/nl/publishing/" rel="canonical"/><meta content="website" property="og:type"/><meta content="Bouwen publiceren en herstel" property="og:title"/><meta content="http://localhost/nl/publishing/" property="og:url"/><meta content="http://localhost/themes/default-light/assets/images/social-default.png" property="og:image"/><meta content="summary_large_image" name="twitter:card"/><meta content="Bouwen publiceren en herstel" name="twitter:title"/><meta content="http://localhost/themes/default-light/assets/images/social-default.png" name="twitter:image"/><link href="../../_bwp/assets/accessibility.css" rel="stylesheet"/><link href="../../themes/default-light/assets/css/site.css" rel="stylesheet"/><link href="../../_bwp/assets/css/reading-help.css" rel="stylesheet"/><link href="../../_bwp/assets/navigation-collapse.css" rel="stylesheet"/><link href="http://localhost/feed/" rel="alternate" title="TransLucid Web Factory User Guide RSS" type="application/rss+xml"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TransLucid Web Factory User Guide","url":"http://localhost/"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Bouwen publiceren en herstel","url":"http://localhost/nl/publishing/","isPartOf":{"@type":"WebSite","name":"TransLucid Web Factory User Guide","url":"http://localhost/"}}</script>
+<meta content="TransLucid Web Factory" name="generator"/><style>.tlf-language-switch{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.75rem 1rem;margin:0 0 1.5rem;border:1px solid currentColor;border-radius:.4rem}.tlf-language-switch a[aria-current=page]{font-weight:700;text-decoration:none}.tlf-language-switch a:focus-visible{outline:2px solid currentColor;outline-offset:3px}</style><link href="http://localhost/nl/publishing/" hreflang="nl" rel="alternate"/><link href="http://localhost/en/publishing/" hreflang="en" rel="alternate"/><link href="http://localhost/" hreflang="x-default" rel="alternate"/></head>
+<body class="dl-body nav-sidebar layout-reading header-full footer-normal" data-page-type="content" style="--publisher-content-width:820px;--publisher-text-scale:1.05rem">
+<a class="bwp-skip-link" href="#main-content">Skip to main content</a>
+<div class="dl-layout">
+<button aria-controls="paper-drawer" aria-expanded="false" aria-label="Open navigation" class="paper-menu-toggle" type="button">
+<span></span><span></span><span></span>
+</button>
+<nav aria-label="Main navigation" class="paper-drawer" id="paper-drawer" style="--paper-drawer-width:352px">
+<div class="paper-drawer-inner">
+<p class="paper-drawer-title">Navigation</p>
+<ul class="paper-nav-level paper-nav-level-0" data-bwp-nav-collapse="" data-bwp-nav-limit="8" data-bwp-nav-nested-limit="5"><li class="paper-nav-item is-home"><div class="paper-nav-row"><a class="paper-nav-link" href="../">TransLucid Web Factory gebruikershandleiding</a></div></li><li class="paper-nav-item"><div class="paper-nav-row"><a class="paper-nav-link" href="../workspace/">Projecten en Project Workspace</a></div></li><li class="paper-nav-item"><div class="paper-nav-row"><a class="paper-nav-link" href="../pages/">Bronnen bijwerken en pagina’s beheren</a></div></li><li class="paper-nav-item"><div class="paper-nav-row"><a class="paper-nav-link" href="../media/">Afbeeldingen en de mediabibliotheek</a></div></li><li class="paper-nav-item"><div class="paper-nav-row"><a class="paper-nav-link" href="../galleries/">Fotogalerijen en slideshows</a></div></li><li class="paper-nav-item is-current"><div class="paper-nav-row"><a aria-current="page" class="paper-nav-link" href="./">Bouwen publiceren en herstel</a></div></li></ul> </div>
+</nav>
+<script>
+/* RP v0.9q — Paper drawer accordion
+ *
+ * At each navigation level, only one branch may be open at a time.
+ * The branch containing the current page is opened automatically.
+ *
+ * This handler runs in the capture phase and takes ownership only of
+ * .paper-parent-toggle clicks, so the existing drawer.js can continue to
+ * handle opening/closing the drawer itself on smaller screens.
+ */
+(function () {
+    'use strict';
+
+    function directChildItems(level) {
+        return Array.from(level.children).filter(function (child) {
+            return child.classList && child.classList.contains('paper-nav-item');
+        });
+    }
+
+    function setOpen(item, open) {
+        if (!item || !item.classList.contains('has-children')) return;
+
+        item.classList.toggle('submenu-open', open);
+
+        var button = item.querySelector(':scope > .paper-nav-row > .paper-parent-toggle');
+        if (button) button.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+        if (!open) {
+            item.querySelectorAll('.paper-nav-item.submenu-open').forEach(function (descendant) {
+                descendant.classList.remove('submenu-open');
+                var descendantButton = descendant.querySelector(':scope > .paper-nav-row > .paper-parent-toggle');
+                if (descendantButton) descendantButton.setAttribute('aria-expanded', 'false');
+            });
+        }
+    }
+
+    function closeSiblings(item) {
+        var level = item.parentElement;
+        if (!level || !level.classList.contains('paper-nav-level')) return;
+
+        directChildItems(level).forEach(function (sibling) {
+            if (sibling !== item && sibling.classList.contains('submenu-open')) {
+                setOpen(sibling, false);
+            }
+        });
+    }
+
+    function openCurrentPath(drawer) {
+        var current = drawer.querySelector('.paper-nav-item.is-current');
+        if (!current) return;
+
+        var child = current;
+        var level = child.parentElement;
+
+        while (level && level.closest('#paper-drawer') === drawer) {
+            var parentItem = level.parentElement && level.parentElement.closest('.paper-nav-item.has-children');
+            if (!parentItem) break;
+
+            closeSiblings(parentItem);
+            setOpen(parentItem, true);
+
+            child = parentItem;
+            level = parentItem.parentElement;
+        }
+    }
+
+    function init() {
+        var drawer = document.getElementById('paper-drawer');
+        if (!drawer || drawer.dataset.rpAccordionReady === '1') return;
+
+        drawer.dataset.rpAccordionReady = '1';
+
+        // First establish one clean branch at every level, then open the
+        // navigation path to the current page.
+        drawer.querySelectorAll('.paper-nav-level').forEach(function (level) {
+            var openItems = directChildItems(level).filter(function (item) {
+                return item.classList.contains('submenu-open');
+            });
+
+            openItems.slice(1).forEach(function (item) {
+                setOpen(item, false);
+            });
+        });
+
+        openCurrentPath(drawer);
+
+        drawer.addEventListener('click', function (event) {
+            var button = event.target.closest('.paper-parent-toggle');
+            if (!button || !drawer.contains(button)) return;
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            var item = button.closest('.paper-nav-item.has-children');
+            if (!item) return;
+
+            var willOpen = !item.classList.contains('submenu-open');
+
+            if (willOpen) {
+                closeSiblings(item);
+            }
+
+            setOpen(item, willOpen);
+        }, true);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init, { once: true });
+    } else {
+        init();
+    }
+})();
+</script>
+<main class="dl-main site-content" id="main-content" tabindex="-1">
+<article class="dl-article default-light-reading-content" data-reading-content="">
+<h2>Huidige publicatieworkflow (1.0)</h2><ol><li><strong>Check website:</strong> controleer de website en los meldingen op waar nodig.</li><li><strong>Build:</strong> maak de actuele websitebestanden.</li><li><strong>Preview:</strong> controleer menu, afbeeldingen, inhoud, taal en links in de lokale preview.</li><li><strong>Publish:</strong> maak het publicatiepakket en controleer of het alleen bedoelde openbare bestanden bevat. Upload het pakket volgens je hostinginstellingen. Controleer daarna de live website.</li></ol><p><strong>Let op:</strong> een geslaagde Build betekent niet dat de bestanden al op de webserver staan. Als je hostinginstellingen of bestemmings-URL nog niet hebt ingevuld, doe dat bij publicatie. Een volledig automatische upload mag niet worden verondersteld.</p><h2>De handleiding bijwerken</h2><p>Deze meegeleverde handleiding is tweetalig (Nederlands en Engels). De gepubliceerde HTML is een gebouwde uitvoer, geen primaire bewerkbron. Werk bij een volgende release de broninhoud bij en regenereer zowel deze pagina’s als de ingebouwde documentatiebundel.</p><nav aria-label="Breadcrumb" class="breadcrumbs">
+<ol>
+<li>
+<a href="../">TransLucid Web Factory gebruikershandleiding</a>
+</li>
+<li class="is-current">
+<span aria-current="page">Bouwen publiceren en herstel</span>
+</li>
+</ol>
+</nav>
+<p class="dl-home-kicker">TransLucid Web Factory User Guide</p> <h1>Bouwen publiceren en herstel</h1>
+<p class="dl-reading-time" hidden="" id="reading-time"></p>
+<nav aria-label="Taal" class="tlf-language-switch"><strong>Taal: </strong><a aria-current="page" href="./" hreflang="nl" lang="nl">Nederlands</a> <a href="../../en/publishing/" hreflang="en" lang="en">English</a> </nav>
+<p><strong>Publicatiepakket </strong>Create Publish Package maakt het pakket voor handmatige upload. Volg de meegeleverde uploadinstructies en controleer welke bestanden publiek en welke privé moeten blijven. Bronbestanden, wachtwoorden en private gegevens horen niet in de publieke website. Een volledige automatische publicatieketen blijft onderdeel van de releaseacceptatie.</p>
+<p><strong>Project reset </strong>Open Settings → Reset project → Review reset. Lees welke onderdelen verdwijnen en typ de exacte projectnaam. Reset bewaart bron en projectnaam, zet thema en instellingen terug naar defaults en verwijdert eigen pagina’s, galerij, mediabibliotheek en gegenereerde uitvoer. Voor een standaardsite blijft een lege homepage over. Reset is niet hetzelfde als verwijderen.</p>
+<p><strong>Herstelkopieën </strong>Reset maakt een map onder storage/rp/project-reset-backups. Die bevat de oorspronkelijke project.json en graph.json en de verwijderde onderdelen onder removed. Sluit lopende builds en previews voordat je handmatig herstelt. Kopieer de bewaarde JSON-bestanden terug naar de projectroot en zet de inhoud van removed terug op dezelfde relatieve paden. Maak eerst een kopie van de huidige projectmap en bouw na herstel opnieuw. Er is nog geen Restore-knop.</p>
+<p><strong>Project verwijderen </strong>Delete Project verwijdert het volledige project en de beheerde bronkopieën binnen de projectmap. Externe oorspronkelijke bronnen vallen buiten deze actie. Bewaar zelf een reservekopie voordat je een project definitief verwijdert.</p>
+
+<p><strong>Talen </strong>De handleiding heeft een taalkeuzepagina en aparte secties /nl/ en /en/. De taalkiezer opent hetzelfde hoofdstuk in de andere taal. Voeg later een taal toe in project.json met een eigen Word-bron en dezelfde hoofdstukvolgorde. Build neemt alle ingestelde talen mee. Zie de meegeleverde instructies voor een configuratievoorbeeld.</p>
+<p><strong>Hulp bij problemen </strong>Als de preview achterloopt, controleer opslag en bouw opnieuw. Als een galerij verkeerd staat, controleer Page en Save gallery. Als een bronpagina niet bewerkbaar is, wijzig de bron. Als een upload faalt, kijk naar grootte, formaat en de melding bij de upload. Bewaar bij een fout de melding, bronsoort, thema en stappen waarmee het probleem ontstaat.</p>
+<section aria-label="Aanbevolen screenshots" class="twf-screenshot-plan"><h2>Hier komt een screenshot</h2><p>Maak deze screenshots met de definitieve 1.0-interface. Verberg persoonlijke gegevens, wachtwoorden en serveradressen.</p><ul><li><strong>Screenshot 09</strong>: Check website met eventuele meldingen.</li><li><strong>Screenshot 10</strong>: Geslaagde Build met de Next-knop.</li><li><strong>Screenshot 11</strong>: Preview in de browser.</li><li><strong>Screenshot 12</strong>: Publish en de map met uploadpakket.</li></ul></section></article>
+</main>
+</div>
+<footer class="paper-footer paper-footer-normal"><div class="paper-footer-content"><span>© 2026</span><span aria-hidden="true" class="paper-footer-separator">|</span><a href="../../">Home</a></div></footer>
+<script defer="" src="../../_bwp/assets/accessibility.js"></script>
+<script defer="" src="../../themes/default-light/assets/js/drawer.js"></script><script defer="" src="../../_bwp/assets/js/reading-help.js"></script><script defer="" src="../../_bwp/assets/navigation-collapse.js"></script><script defer="" src="../../_bwp/assets/gallery.js"></script>
+<script defer="" src="../../_bwp/assets/tables.js"></script>
+<script defer="" src="../../_bwp/assets/forms.js"></script>
+<aside aria-label="Reading help" class="dl-reading-tools" data-rp-reading-tools="">
+<button aria-label="Make text smaller" id="reading-font-smaller" title="Smaller text" type="button">A−</button>
+<button aria-label="Make text larger" id="reading-font-larger" title="Larger text" type="button">A+</button>
+<button aria-label="Change line spacing" id="reading-spacing-btn" title="Line spacing" type="button">↕</button>
+<button aria-label="Reset reading settings" id="reading-reset-btn" title="Reset" type="button">↺</button>
+<a aria-label="Back to top" href="#top" title="Back to top">↑</a>
+</aside>
+</body></html>

@@ -1,0 +1,61 @@
+{
+    "project_id": "field-guide",
+    "name": "Field Guide",
+    "site_title": "Field Guide",
+    "site_subtitle": "A practical handbook for observing, recording and sharing the natural world.",
+    "project_type": "default",
+    "content_source": "native",
+    "theme": "docsy",
+    "website_language": "en",
+    "preview": {
+        "port": 8787
+    },
+    "theme_settings": {
+        "_capabilities": {
+            "docsy": {
+                "navigation_layout": "sidebar",
+                "accent_color": "teal",
+                "website_width": "p75",
+                "text_link_style": "underline",
+                "navigation_list_style": "rows",
+                "page_image": "above_content",
+                "link_style": "underlined",
+                "typography_style": "humanist",
+                "content_width_style": "standard",
+                "spacing_style": "comfortable",
+                "panel_style": "soft"
+            }
+        }
+    },
+    "homepage_policy": "automatic",
+    "footer": {
+        "owner": "Field Guide",
+        "copyright": "2026",
+        "contact_email": "",
+        "privacy_url": "",
+        "cookie_url": "",
+        "show_home": true,
+        "show_contact": false,
+        "show_privacy": false,
+        "show_cookies": false,
+        "show_rss": false
+    },
+    "multilingual": {
+        "enabled": false
+    },
+    "ai_crawl_policy": "open",
+    "wow": {
+        "simple_menu": false,
+        "page_backgrounds": false,
+        "immersive_home": false
+    },
+    "website_folder": "",
+    "local_only_paths": [],
+    "navigation": {
+        "visible_items": 0
+    },
+    "authored_content": {
+        "mode": "automatic"
+    },
+    "updated_at": "2026-11-30T11:21:19+00:00"
+}

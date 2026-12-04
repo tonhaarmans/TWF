@@ -1,0 +1,62 @@
+{
+    "project_id": "arqvista",
+    "name": "ArqVista",
+    "site_title": "ArqVista Architecture",
+    "site_subtitle": "Architecture for people and place",
+    "project_type": "default",
+    "content_source": "native",
+    "theme": "modern-business",
+    "website_language": "en",
+    "preview": {
+        "port": 8787
+    },
+    "theme_settings": {
+        "modern-business": {
+            "accent": "#f47721",
+            "content_width": 1320
+        },
+        "_capabilities": {
+            "modern-business": {
+                "accent": "#f47721",
+                "website_width": "p75",
+                "content_width": "960",
+                "text_link_style": "accent",
+                "navigation_list_style": "rows",
+                "page_image": "above_content",
+                "contact_details": "ArqVista Architecture · Valencia, Spain",
+                "footer_text": "© 2026 ArqVista Architecture"
+            }
+        }
+    },
+    "homepage_policy": "automatic",
+    "wow": {
+        "simple_menu": false,
+        "page_backgrounds": false,
+        "immersive_home": false
+    },
+    "website_folder": "",
+    "local_only_paths": [],
+    "navigation": {
+        "visible_items": 0
+    },
+    "multilingual": {
+        "enabled": false
+    },
+    "authored_content": {
+        "mode": "automatic"
+    },
+    "ai_crawl_policy": "open",
+    "footer": {
+        "owner": "",
+        "copyright": "",
+        "contact_email": "",
+        "privacy_url": "",
+        "cookie_url": "",
+        "show_home": true,
+        "show_contact": false,
+        "show_privacy": false,
+        "show_cookies": false,
+        "show_rss": false
+    },
+    "updated_at": "2026-11-30T07:52:32+00:00"
+}

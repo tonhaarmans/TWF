@@ -1,0 +1,60 @@
+{
+    "project_id": "forma-and-field",
+    "name": "Forma & Field",
+    "site_title": "Forma & Field",
+    "site_subtitle": "Objects and editions for everyday attention.",
+    "project_type": "default",
+    "content_source": "native",
+    "theme": "shop",
+    "website_language": "en",
+    "preview": {
+        "port": 8787
+    },
+    "theme_settings": {
+        "_capabilities": {
+            "shop": {
+                "accent_color": "#2878c8",
+                "website_width": "p85",
+                "text_link_style": "accent",
+                "typography_style": "sans",
+                "navigation_layout": "drawer",
+                "product_columns": "three",
+                "product_card_style": "soft"
+            }
+        }
+    },
+    "homepage_policy": "automatic",
+    "footer": {
+        "owner": "Forma & Field",
+        "copyright": "2026",
+        "contact_email": "",
+        "privacy_url": "",
+        "cookie_url": "",
+        "show_home": true,
+        "show_contact": false,
+        "show_privacy": false,
+        "show_cookies": false,
+        "show_rss": false
+    },
+    "multilingual": {
+        "enabled": false
+    },
+    "ai_crawl_policy": "open",
+    "wow": {
+        "simple_menu": false,
+        "page_backgrounds": false,
+        "immersive_home": false
+    },
+    "website_folder": "",
+    "local_only_paths": [],
+    "navigation": {
+        "visible_items": 0
+    },
+    "authored_content": {
+        "mode": "automatic"
+    },
+    "shop": {
+        "demo": true
+    },
+    "updated_at": "2026-11-30T14:28:02+00:00"
+}

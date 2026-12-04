@@ -1,0 +1,8 @@
+Blowfish works best with restrained editorial imagery.
+Homepage hero images are optional. If no hero image is supplied, TLF does not create an empty hero region.
+Prefer wide, high-resolution images with a clear focal point and sufficient contrast for overlays.
+
+TLF preview-media policy (0.9.5)
+--------------------------------
+A theme may ship curated preview-only media so image-less sources still produce a representative Theme Preview.
+Project/page imagery always wins. Preview media is theme-owned demonstration material, not project content, and should not be silently substituted during a production publish.

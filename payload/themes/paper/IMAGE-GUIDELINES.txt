@@ -1,0 +1,9 @@
+Paper image guidelines
+
+Use calm, tactile editorial photography: paper, print, notebooks, desks, natural materials, or quiet landscape imagery.
+Project-supplied page/hero images always take precedence over the bundled fallback.
+The bundled fallback is intended only for pages without a real project image or for the TLF Theme Reference/demo fallback.
+Prefer landscape images with subdued colour and enough quiet detail to sit naturally on the paper texture.
+Social images may be supplied by the project; TLF's normal social-image fallback remains supported.
+
+Bundled fallback photo: Peter de Vink / Pexels, originally distributed with the upstream Docsy example content.

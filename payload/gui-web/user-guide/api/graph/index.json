@@ -1,0 +1,438 @@
+{
+    "generated": "2026-10-07T06:53:46+00:00",
+    "nodes": {
+        "docs-nl-media": {
+            "id": "docs-nl-media",
+            "title": "Afbeeldingen en de mediabibliotheek",
+            "page": "/nl/media",
+            "status": "published",
+            "description": "",
+            "tags": [],
+            "meta": {
+                "url": "/nl/media"
+            },
+            "connections": [
+                {
+                    "targetId": "docs-nl-start",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-nl-workspace",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-nl-pages",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-nl-galleries",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-nl-publishing",
+                    "relationCode": 4
+                }
+            ]
+        },
+        "docs-nl-publishing": {
+            "id": "docs-nl-publishing",
+            "title": "Bouwen publiceren en herstel",
+            "page": "/nl/publishing",
+            "status": "published",
+            "description": "",
+            "tags": [],
+            "meta": {
+                "url": "/nl/publishing"
+            },
+            "connections": [
+                {
+                    "targetId": "docs-nl-start",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-nl-workspace",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-nl-pages",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-nl-media",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-nl-galleries",
+                    "relationCode": 4
+                }
+            ]
+        },
+        "docs-nl-pages": {
+            "id": "docs-nl-pages",
+            "title": "Bronnen bijwerken en pagina’s beheren",
+            "page": "/nl/pages",
+            "status": "published",
+            "description": "",
+            "tags": [],
+            "meta": {
+                "url": "/nl/pages"
+            },
+            "connections": [
+                {
+                    "targetId": "docs-nl-start",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-nl-workspace",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-nl-media",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-nl-galleries",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-nl-publishing",
+                    "relationCode": 4
+                }
+            ]
+        },
+        "docs-en-publishing": {
+            "id": "docs-en-publishing",
+            "title": "Building publishing and recovery",
+            "page": "/en/publishing",
+            "status": "published",
+            "description": "",
+            "tags": [],
+            "meta": {
+                "url": "/en/publishing"
+            },
+            "connections": [
+                {
+                    "targetId": "docs-en-start",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-en-workspace",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-en-pages",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-en-media",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-en-galleries",
+                    "relationCode": 4
+                }
+            ]
+        },
+        "docs-nl-galleries": {
+            "id": "docs-nl-galleries",
+            "title": "Fotogalerijen en slideshows",
+            "page": "/nl/galleries",
+            "status": "published",
+            "description": "",
+            "tags": [],
+            "meta": {
+                "url": "/nl/galleries"
+            },
+            "connections": [
+                {
+                    "targetId": "docs-nl-start",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-nl-workspace",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-nl-pages",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-nl-media",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-nl-publishing",
+                    "relationCode": 4
+                }
+            ]
+        },
+        "docs-en-media": {
+            "id": "docs-en-media",
+            "title": "Images and the media library",
+            "page": "/en/media",
+            "status": "published",
+            "description": "",
+            "tags": [],
+            "meta": {
+                "url": "/en/media"
+            },
+            "connections": [
+                {
+                    "targetId": "docs-en-start",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-en-workspace",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-en-pages",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-en-galleries",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-en-publishing",
+                    "relationCode": 4
+                }
+            ]
+        },
+        "docs-en-galleries": {
+            "id": "docs-en-galleries",
+            "title": "Photo galleries and slideshows",
+            "page": "/en/galleries",
+            "status": "published",
+            "description": "",
+            "tags": [],
+            "meta": {
+                "url": "/en/galleries"
+            },
+            "connections": [
+                {
+                    "targetId": "docs-en-start",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-en-workspace",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-en-pages",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-en-media",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-en-publishing",
+                    "relationCode": 4
+                }
+            ]
+        },
+        "docs-nl-workspace": {
+            "id": "docs-nl-workspace",
+            "title": "Projecten en Project Workspace",
+            "page": "/nl/workspace",
+            "status": "published",
+            "description": "",
+            "tags": [],
+            "meta": {
+                "url": "/nl/workspace"
+            },
+            "connections": [
+                {
+                    "targetId": "docs-nl-start",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-nl-pages",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-nl-media",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-nl-galleries",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-nl-publishing",
+                    "relationCode": 4
+                }
+            ]
+        },
+        "docs-en-workspace": {
+            "id": "docs-en-workspace",
+            "title": "Projects and Project Workspace",
+            "page": "/en/workspace",
+            "status": "published",
+            "description": "",
+            "tags": [],
+            "meta": {
+                "url": "/en/workspace"
+            },
+            "connections": [
+                {
+                    "targetId": "docs-en-start",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-en-pages",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-en-media",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-en-galleries",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-en-publishing",
+                    "relationCode": 4
+                }
+            ]
+        },
+        "docs-nl-start": {
+            "id": "docs-nl-start",
+            "title": "TransLucid Web Factory gebruikershandleiding",
+            "page": "/nl",
+            "status": "published",
+            "description": "",
+            "tags": [],
+            "meta": {
+                "url": "/nl"
+            },
+            "connections": [
+                {
+                    "targetId": "docs-home",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-nl-workspace",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-nl-pages",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-nl-media",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-nl-galleries",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-nl-publishing",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-en-start",
+                    "relationCode": 4
+                }
+            ]
+        },
+        "docs-home": {
+            "id": "docs-home",
+            "title": "TransLucid Web Factory User Guide",
+            "page": "/",
+            "status": "published",
+            "description": "",
+            "tags": [],
+            "meta": {
+                "url": "/"
+            },
+            "connections": [
+                {
+                    "targetId": "docs-nl-start",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-en-start",
+                    "relationCode": 1
+                }
+            ]
+        },
+        "docs-en-start": {
+            "id": "docs-en-start",
+            "title": "TransLucid Web Factory User Guide",
+            "page": "/en",
+            "status": "published",
+            "description": "",
+            "tags": [],
+            "meta": {
+                "url": "/en"
+            },
+            "connections": [
+                {
+                    "targetId": "docs-home",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-en-workspace",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-en-pages",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-en-media",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-en-galleries",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-en-publishing",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-nl-start",
+                    "relationCode": 4
+                }
+            ]
+        },
+        "docs-en-pages": {
+            "id": "docs-en-pages",
+            "title": "Updating sources and managing pages",
+            "page": "/en/pages",
+            "status": "published",
+            "description": "",
+            "tags": [],
+            "meta": {
+                "url": "/en/pages"
+            },
+            "connections": [
+                {
+                    "targetId": "docs-en-start",
+                    "relationCode": 1
+                },
+                {
+                    "targetId": "docs-en-workspace",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-en-media",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-en-galleries",
+                    "relationCode": 4
+                },
+                {
+                    "targetId": "docs-en-publishing",
+                    "relationCode": 4
+                }
+            ]
+        }
+    }
+}

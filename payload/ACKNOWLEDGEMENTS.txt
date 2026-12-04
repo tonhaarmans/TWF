@@ -1,0 +1,35 @@
+TRANSLUCID WEB FACTORY
+Acknowledgements
+================
+
+TransLucid Web Factory takes shape through ideas, conversations, design,
+development and patient testing. Thank you to everyone who helps make
+it a clearer, more useful and more welcoming tool.
+
+Ton Haarmans
+------------
+Project concept, direction, design, content and ongoing testing.
+
+Metta Zetty
+-----------
+Special thanks to Metta Zetty for making her Brain available for testing
+with TransLucid Web Factory. We made extensive use of it during development
+and testing, and her contribution has been valuable to the project.
+
+Steven Danic and Bjoern Schliebitz
+----------------------------------
+Special thanks to Steven Danic and Bjoern Schliebitz for their
+contributions to TransLucid Web Factory.
+
+Development assistance
+----------------------
+OpenAI's ChatGPT and Codex have assisted with implementation,
+troubleshooting, documentation and testing.
+
+Open-source contributors
+------------------------
+Thank you to the creators and maintainers of the open-source libraries,
+tools and themes used by TransLucid Web Factory. Their licence notices and
+attributions remain with the relevant components.
+
+This file will grow as more people contribute to TransLucid Web Factory.

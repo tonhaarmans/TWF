@@ -1,0 +1,9 @@
+Default Dark image guidelines
+
+Default Dark is a minimal baseline theme. Images are optional and should support the page content rather than define the layout.
+
+- Prefer meaningful editorial images with useful alt text.
+- Wide landscape images work best for page lead imagery; normal content images may use their natural aspect ratio.
+- Keep source images large enough for high-density displays, but optimize file size before publishing.
+- The theme must remain fully usable when no image is supplied.
+- Project-specific branding and client imagery are not bundled with the theme.

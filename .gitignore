@@ -1,0 +1,49 @@
+# Personal projects and settings
+/payload/projects/
+/payload/storage/
+/payload/sources/
+/payload/themes/*
+!/payload/themes/atlas/
+!/payload/themes/beautiful-jekyll/
+!/payload/themes/blowfish/
+!/payload/themes/default/
+!/payload/themes/docsy/
+!/payload/themes/modern-business/
+!/payload/themes/paper/
+!/payload/themes/shop/
+
+# Private materials
+@*/
+
+# Generated files and backups
+dist/
+.dist-previous-*/
+Output/
+*.log
+*.tmp
+*.bak
+
+# Compiled application
+/payload/TWF.exe
+/payload/runtime/
+*.dll
+*.pdb
+*.exe
+
+# Distribution packages
+/TWF1.0.zip
+/installer-source/*.zip
+
+# Credentials
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+hosting.json
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

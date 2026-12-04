@@ -1,0 +1,13 @@
+/* TLF Core — width-aware top navigation overflow.
+   Keeps horizontal navigation inside the viewport without changing theme markup. */
+.tlf-nav-overflow-more{position:relative;list-style:none;flex:0 0 auto!important}
+.tlf-nav-overflow-button{appearance:none;border:0;background:transparent;color:inherit;font:inherit;line-height:inherit;cursor:pointer;padding:inherit;white-space:nowrap}
+.tlf-nav-overflow-button::after{content:" ▾";font-size:.78em}
+.tlf-nav-overflow-button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.tlf-nav-overflow-menu{position:absolute;z-index:10000;top:calc(100% + 1px);right:0;min-width:14rem;max-width:min(24rem,calc(100vw - 2rem));margin:0;padding:.35rem 0;list-style:none;background:var(--tlf-nav-overflow-bg,#fff);color:var(--tlf-nav-overflow-color,#222);border:1px solid rgba(0,0,0,.16);box-shadow:0 .7rem 1.8rem rgba(0,0,0,.14)}
+.tlf-nav-overflow-menu[hidden]{display:none!important}
+.tlf-nav-overflow-menu>li{display:block!important;margin:0!important;padding:0!important;float:none!important;width:auto!important}
+.tlf-nav-overflow-menu>li>a{display:block!important;box-sizing:border-box;width:100%;padding:.65rem .9rem!important;white-space:normal!important;color:inherit!important;text-decoration:none}
+.tlf-nav-overflow-menu>li>a:hover,.tlf-nav-overflow-menu>li>a:focus-visible{background:rgba(0,0,0,.06);text-decoration:underline}
+.tlf-nav-overflow-hidden{display:none!important}
+@media (prefers-color-scheme:dark){.tlf-nav-overflow-menu{--tlf-nav-overflow-bg:#20252b;--tlf-nav-overflow-color:#f4f4f4;border-color:rgba(255,255,255,.2)}}

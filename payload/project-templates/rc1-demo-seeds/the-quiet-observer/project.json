@@ -1,0 +1,57 @@
+{
+    "project_id": "the-quiet-observer",
+    "name": "The Quiet Observer",
+    "site_title": "The Quiet Observer",
+    "site_subtitle": "Essays on attention, time and the ordinary world.",
+    "project_type": "default",
+    "content_source": "native",
+    "theme": "paper",
+    "website_language": "en",
+    "preview": {
+        "port": 8787
+    },
+    "theme_settings": {
+        "_capabilities": {
+            "paper": {
+                "navigation_layout": "sidebar",
+                "typography_style": "classic",
+                "accent_color": "#168b91",
+                "website_width": "p65",
+                "text_link_style": "accent",
+                "navigation_list_style": "rows",
+                "page_image": "above_content"
+            }
+        }
+    },
+    "homepage_policy": "automatic",
+    "footer": {
+        "owner": "The Quiet Observer",
+        "copyright": "2026",
+        "contact_email": "",
+        "privacy_url": "",
+        "cookie_url": "",
+        "show_home": true,
+        "show_contact": false,
+        "show_privacy": false,
+        "show_cookies": false,
+        "show_rss": false
+    },
+    "multilingual": {
+        "enabled": false
+    },
+    "ai_crawl_policy": "open",
+    "wow": {
+        "simple_menu": false,
+        "page_backgrounds": false,
+        "immersive_home": false
+    },
+    "website_folder": "",
+    "local_only_paths": [],
+    "navigation": {
+        "visible_items": 0
+    },
+    "authored_content": {
+        "mode": "automatic"
+    },
+    "updated_at": "2026-11-30T13:49:53+00:00"
+}

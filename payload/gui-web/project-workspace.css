@@ -1,0 +1,20 @@
+#projectSettingsModal[hidden],#projectSettingsModal [hidden]{display:none!important}
+#projectSettingsModal{padding:20px;align-items:center}
+#projectSettingsModal>.modal-card{width:min(1180px,96vw);max-width:1180px;height:min(850px,94vh);max-height:94vh;display:flex;flex-direction:column;overflow:hidden}
+#projectSettingsModal .modal-head{flex-shrink:0}
+#projectSettingsForm{display:flex;flex-direction:column;min-height:0;flex:1}
+.workspace-shell{display:flex;flex:1;min-height:0;border-top:1px solid #344652}
+.workspace-nav{width:190px;flex-shrink:0;padding:20px 12px;background:#14202a;display:flex;flex-direction:column;gap:6px;border-right:1px solid #344652;overflow:auto}
+.workspace-nav button{text-align:left;color:#d7e2e9;border:0;background:transparent;padding:13px 15px;border-radius:8px;font:inherit;cursor:pointer}
+.workspace-nav button:hover{background:#263b4b}
+.workspace-nav button[aria-current=page]{background:#294c63;color:#bce8ff;font-weight:700;box-shadow:inset 3px 0 #8ed5ff}
+.workspace-content{padding:26px;overflow:auto;flex:1;min-width:0}
+.workspace-panel>h3{font-size:25px;margin:0 0 8px}.workspace-intro{margin-bottom:24px;color:#a9bfcc}
+.workspace-section{padding:20px;border:1px solid #344652;border-radius:10px;margin-bottom:16px}
+.workspace-tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0}
+.workspace-task{background:#213444;border:1px solid #456079;border-radius:10px;padding:24px;color:#dff2ff;text-align:left;font:inherit;font-weight:600;cursor:pointer}.workspace-task:hover{border-color:#96d9ff;background:#294759}
+#workspaceProjectInfo{display:grid;grid-template-columns:90px 1fr;gap:10px;padding:20px;background:#182733;border-radius:10px}#workspaceProjectInfo dt{color:#a9bfcc}#workspaceProjectInfo dd{margin:0;overflow-wrap:anywhere;color:#edf6fc;font-weight:600}
+#projectSettingsModal .project-settings-footer{position:static!important;flex-shrink:0;border-top:1px solid #344652;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+#projectSettingsModal .project-settings-footer .result-banner{margin:0;font-size:13px}#projectSettingsModal .modal-actions{margin:0;flex-shrink:0}
+.workspace-nav button:focus-visible,.workspace-task:focus-visible{outline:2px solid #bce8ff;outline-offset:3px}
+@media(max-width:720px){#projectSettingsModal{padding:0}#projectSettingsModal>.modal-card{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.workspace-shell{flex-direction:column}.workspace-nav{width:auto;flex-direction:row;overflow-x:auto;border-right:0;padding:8px;flex-shrink:0}.workspace-nav button{white-space:nowrap}.workspace-content{padding:18px}.workspace-tasks{grid-template-columns:1fr}#projectSettingsModal .project-settings-footer{flex-wrap:wrap}.workspace-nav button[aria-current=page]{box-shadow:inset 0 -3px #8ed5ff}}

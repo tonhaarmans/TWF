@@ -1,0 +1,9 @@
+TWF 1.0 — known limitations / bekende beperkingen
+- Windows only. Unsigned package; WebView2 Runtime required.
+- Migration from older development versions is not validated.
+- Stable update feed not yet verified.
+- Personal theme thumbnails may be missing.
+- Default and Modern Business may need a reload when switching from desktop to mobile emulation.
+- General per-page multilingual Word import is not implemented.
+- User guide procedural screenshots have not received a complete 1.0 review.
+- Existing internal TLF identifiers are retained for compatibility.

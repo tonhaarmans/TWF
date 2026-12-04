@@ -1,0 +1,5 @@
+SHOP PRODUCT IMAGES
+Use project-owned images/products files. Relative paths only.
+The demo uses vector illustrations, not actual book covers.
+Recommended ratio 360:380, minimum 720px wide for bitmap covers.
+Always supply descriptive alt text. Do not place paid files in image folders.

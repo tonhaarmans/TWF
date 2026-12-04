@@ -1,0 +1,87 @@
+.twf-search-launch{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;inline-size:42px;block-size:42px;min-inline-size:42px;padding:0!important;margin:0 4px;vertical-align:middle;border:1px solid transparent!important;border-radius:50%!important;background:transparent!important;color:inherit!important;cursor:pointer;box-shadow:none!important;align-self:center}
+.twf-search-launch:hover{background:color-mix(in srgb,currentColor 10%,transparent)!important}
+.twf-search-launch svg{display:block;flex:none;pointer-events:none}
+[data-twf-site-search]{--ts-bg:var(--os-bg,var(--atlas-paper,var(--bj-paper,var(--bf-bg,var(--paper-bg,var(--bs-body-bg,Canvas))))));--ts-fg:var(--os-fg,var(--atlas-ink,var(--bj-text,var(--bf-text,var(--paper-ink,var(--bs-body-color,CanvasText))))));--ts-accent:var(--os-accent,var(--bj-accent,var(--bf-accent,var(--mb-accent,var(--paper-link,var(--shop-link,var(--accent,var(--bs-link-color,LinkText))))))));--ts-line:color-mix(in srgb,var(--ts-fg) 22%,var(--ts-bg));--ts-muted:color-mix(in srgb,var(--ts-fg) 78%,var(--ts-bg));font-family:inherit;color:var(--ts-fg);text-align:start;letter-spacing:normal}
+[data-twf-site-search] dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(92vw,660px);max-height:85dvh;overflow:auto;background:var(--ts-bg);color:var(--ts-fg);border:1px solid var(--ts-line);border-radius:12px;padding:clamp(16px,3vw,26px);font:inherit;line-height:1.5;text-align:start;box-shadow:0 12px 50px #0005}
+[data-twf-site-search] dialog:not([open]){display:none!important}
+[data-twf-site-search] dialog::backdrop{background:#0009}
+[data-twf-site-search] .twf-search-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+[data-twf-site-search] h2{font-family:inherit;font-size:1.3rem;font-weight:650;line-height:1.25;color:inherit;margin:0}
+[data-twf-site-search] .twf-search-close{display:grid;place-items:center;flex:none;width:40px;height:40px;font:400 26px/1 system-ui,sans-serif;color:inherit;background:transparent;border:0;border-radius:50%;padding:0;cursor:pointer}
+[data-twf-site-search] .twf-search-close:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+[data-twf-site-search] label{display:block;color:inherit;font-size:.875rem;font-weight:500}
+[data-twf-site-search] input{display:block;box-sizing:border-box;width:100%;margin:4px 0 12px;padding:10px;border:1px solid var(--ts-line);border-radius:5px;background:var(--ts-bg);color:var(--ts-fg);font:inherit}
+[data-twf-site-search] .twf-search-status{font-size:.875rem;color:var(--ts-muted);margin:8px 0}
+[data-twf-site-search] .twf-search-results{list-style:none;padding:0;margin:0}
+[data-twf-site-search] .twf-search-results li{padding:10px 0;border-top:1px solid var(--ts-line);margin:0}
+[data-twf-site-search] .twf-search-results a{display:block;color:var(--ts-accent);text-decoration:none!important;font-weight:650;line-height:1.4}
+[data-twf-site-search] .twf-search-results a:hover{text-decoration:underline!important}
+[data-twf-site-search] .twf-search-results p{color:var(--ts-muted);font-size:.875rem;margin:4px 0 0}
+.twf-search-launch:focus-visible,[data-twf-site-search] :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media print{[data-twf-site-search],.twf-search-launch{display:none!important}}
+
+/* Keep the search dialog within the actual viewport, including narrow screens. */
+[data-twf-site-search] .twf-search-dialog{min-width:0!important;min-inline-size:0!important;max-width:calc(100vw - 24px)!important;width:min(660px,calc(100vw - 24px))!important;inset:0!important;margin:auto!important;box-sizing:border-box!important;overflow-wrap:anywhere}
+[data-twf-site-search] .twf-search-head h2,[data-twf-site-search] input{min-width:0;max-width:100%}
+@media(max-width:650px){
+ .twf-search-launch{inline-size:36px;block-size:40px;min-inline-size:36px;margin:0}
+ [data-twf-site-search] .twf-search-dialog{padding:16px;max-height:calc(100dvh - 24px);width:calc(100vw - 24px)!important}
+ .os-site .os-head:has(.twf-search-launch){gap:4px;box-sizing:border-box;max-width:100%;flex-wrap:wrap}
+ .os-site .os-head:has(.twf-search-launch) .os-brand{flex:1 1 88px;min-width:0;overflow-wrap:anywhere}
+ .os-site .os-head:has(.twf-search-launch) .os-tools{gap:2px;max-width:100%;flex-wrap:wrap}
+ .os-site .os-head:has(.twf-search-launch) .os-tools summary{box-sizing:border-box;min-width:36px;width:36px;padding:4px}
+ .os-site .os-head:has(.twf-search-launch) .os-menu{box-sizing:border-box;min-width:36px;width:36px}
+}
+
+/* RC1: constrain the actual dialog box and compact header, not just its preferred width. */
+[data-twf-site-search] dialog.twf-search-dialog {
+  position:fixed!important; inset:0!important; margin:auto!important;
+  box-sizing:border-box!important; min-width:0!important; min-inline-size:0!important;
+  width:calc(100% - 24px)!important; inline-size:calc(100% - 24px)!important;
+  max-width:min(660px,calc(100% - 24px))!important; max-inline-size:min(660px,calc(100% - 24px))!important;
+  height:fit-content; overflow-x:hidden;
+}
+[data-twf-site-search] dialog.twf-search-dialog *,[data-twf-site-search] dialog.twf-search-dialog *::before,[data-twf-site-search] dialog.twf-search-dialog *::after{box-sizing:border-box}
+[data-twf-site-search] .twf-search-head h2{flex:1 1 0;min-width:0}
+[data-twf-site-search] dialog.twf-search-dialog input{width:100%!important;inline-size:100%!important;min-width:0!important;max-width:100%!important}
+@media(max-width:650px){
+ .os-site .os-head.os-compact:has(.twf-search-launch),.os-site .os-head:has(.twf-search-launch){display:flex;flex-wrap:wrap!important;width:calc(100% - 24px);min-width:0!important;max-width:calc(100% - 24px);gap:4px;padding-inline:0}
+ .os-site .os-head:has(.twf-search-launch) .os-brand{flex:1 1 0!important;min-width:0!important;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+ .os-site .os-head:has(.twf-search-launch) .os-menu{flex:0 0 40px!important;margin-inline-start:0;min-width:40px;width:40px;padding:4px}
+ .os-site .os-head:has(.twf-search-launch) .os-tools{flex:0 1 auto!important;min-width:0!important;max-width:100%;gap:2px;flex-wrap:wrap;justify-content:flex-end}
+ .os-site .os-head:has(.twf-search-launch) .os-tools>details{flex:0 0 40px;min-width:0!important;width:40px}
+ .os-site .os-head:has(.twf-search-launch) .os-tools summary{width:40px!important;min-width:40px!important;padding:4px!important}
+ .os-site .os-head:has(.twf-search-launch) .twf-search-launch{flex:0 0 40px!important;width:40px;min-width:40px;margin:0}
+ .os-site:has(.twf-search-launch) .os-grid>*,.os-site:has(.twf-search-launch) .os-content{min-width:0;overflow-wrap:anywhere}
+}
+/* Explicit placement for stock theme header action groups. */
+.twf-search-actions .twf-search-launch{flex-shrink:0!important;align-self:center;float:none!important}
+.sf-tools .twf-search-launch,.bj-tools .twf-search-launch,.atlas-header-actions .twf-search-launch,.paper-header-actions .twf-search-launch{margin-inline:0}
+@media(max-width:650px){
+ .twf-search-actions{min-inline-size:0;max-inline-size:100%;gap:4px}
+ .twf-search-actions .twf-search-launch{flex:0 0 34px!important;inline-size:34px!important;min-inline-size:34px!important;margin:0!important}
+ .os-site .os-head:has(.twf-search-launch) .os-tools{flex-wrap:nowrap;flex:0 0 auto!important}
+ .os-site .os-head:has(.twf-search-launch) .os-brand{white-space:normal;overflow-wrap:anywhere;flex:1 1 80px!important}
+ .os-site .os-head:has(.twf-search-launch) .os-mark{flex-shrink:0;margin-inline-end:4px}
+ .os-site .os-head:has(.twf-search-launch) .os-tools summary{font-size:0!important;display:grid;place-items:center;min-height:36px}
+ .os-site .os-head:has(.twf-search-launch) .os-tools summary::after{content:"Aa";font-size:13px;font-weight:600}
+ .sf-nav-inner:has(.twf-search-launch),.bj-nav-inner:has(.twf-search-launch),.bf-navbar-inner:has(.twf-search-launch),.td-navbar-inner:has(.twf-search-launch),.mb-header-inner:has(.twf-search-launch),.shop-header:has(.twf-search-launch){min-width:0;flex-wrap:wrap}
+}
+
+/* RC1: use the same presentation tokens as the actual theme. */
+body.sf-site [data-twf-site-search]{--ts-bg:var(--sf-bg);--ts-fg:var(--sf-text);--ts-accent:var(--sf-coral)}
+body:has(.td-navbar) [data-twf-site-search]{--ts-bg:var(--td-bg);--ts-fg:var(--td-text);--ts-accent:var(--td-accent)}
+body:has(.shop-header) [data-twf-site-search]{--ts-bg:var(--paper);--ts-fg:var(--ink);--ts-accent:var(--shop-link,var(--ink))}
+body.mb-theme [data-twf-site-search]{--ts-bg:var(--mb-light);--ts-fg:var(--mb-ink);--ts-accent:#a6440c}
+html[data-rp-reading-mode="dark"] body.mb-theme [data-twf-site-search],body.mb-theme[data-reading-mode="dark"] [data-twf-site-search]{--ts-bg:var(--mb-dark);--ts-fg:#f0f0f0;--ts-accent:#ff9c60}
+body:has(.bj-navbar) [data-twf-site-search]{--ts-bg:var(--bj-paper,Canvas);--ts-fg:var(--bj-text);--ts-accent:var(--bj-link,var(--bj-accent))}
+/* Match the explicit flex ordering already used by the themes. */
+.td-navbar-inner.twf-search-actions>.twf-search-launch{order:2;margin-inline:0}
+.td-navbar-inner.twf-search-actions>.td-reading{order:3}
+.shop-header.twf-search-actions>.twf-search-launch{order:2;margin-inline:0}
+.shop-header.twf-search-actions>.shop-reading{order:2}
+.bj-tools.twf-search-actions{display:flex;align-items:center;gap:4px;flex-wrap:nowrap}
+@media(max-width:650px){
+ .td-navbar-inner.twf-search-actions,.shop-header.twf-search-actions{gap:4px}
+ .td-navbar-inner.twf-search-actions>.td-brand,.shop-header.twf-search-actions>.brand{min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
+}

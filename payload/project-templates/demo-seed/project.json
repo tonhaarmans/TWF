@@ -1,0 +1,21 @@
+{
+  "project_id": "my-website",
+  "name": "TWF Demo",
+  "project_type": "empty",
+  "content_source": "blank",
+  "theme": "default-light",
+  "preview": {
+    "port": 8787
+  },
+  "created_at": "2026-10-10T07:28:26+00:00",
+  "site_title": "My first website",
+  "document_hero": {
+    "mode": "fallback",
+    "scope": "home",
+    "alt": ""
+  },
+  "content_mode": "graph",
+  "graph_file": "graph.json",
+  "base_url": "",
+  "favicon": "tlf"
+}

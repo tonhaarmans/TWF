@@ -1,0 +1,16 @@
+/* Rhizome Publisher — generic Show more / Show less */
+[data-bwp-nav-collapse] > .rp-nav-item-collapsed{display:none!important}
+.rp-nav-more-item{list-style:none}
+.rp-nav-more-button{
+  width:100%;box-sizing:border-box;border:0;background:transparent;color:inherit;
+  font:inherit;text-align:left;cursor:pointer;opacity:1;padding:.72rem 1.2rem
+}
+.rp-nav-more-button:hover,.rp-nav-more-button:focus-visible{opacity:1;text-decoration:underline}
+.rp-nav-more-button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+
+/* Paper presentation */
+.paper-drawer .rp-nav-more-item{border-bottom:1px solid rgba(255,255,255,.12)}
+.paper-drawer .rp-nav-more-button{color:inherit;font-weight:600;padding:.72rem 1.2rem}
+.paper-drawer .rp-nav-more-button:hover,.paper-drawer .rp-nav-more-button:focus-visible{
+  color:inherit;background:rgba(127,127,127,.16);text-decoration:none
+}

@@ -1,0 +1,61 @@
+<?php
+declare(strict_types=1);
+function rp_target(array $s): string {return hash('sha256',json_encode(array_intersect_key($s,array_flip(['protocol','host','port','username','publicPath','privatePath','deploymentRoot'])),JSON_UNESCAPED_SLASHES));}
+function rp_id(string $id): string {if(!preg_match('/^[a-f0-9]{24}$/D',$id))throw new RuntimeException('Invalid Publish recovery ID.');return $id;}
+function rp_store(string $jobdir): string {$base=dirname($jobdir,2).'/releases';if(!is_dir($base)&&!mkdir($base,0700,true))throw new RuntimeException('Cannot create the local recovery folder.');return $base;}
+function rp_history(string $base): array {$rows=[];foreach(glob($base.'/releases/*/manifest.json')?:[] as $file){$m=tf_read($file);if(empty($m['touched']))continue;$rows[]=['id'=>$m['id'],'createdAt'=>$m['createdAt'],'status'=>$m['status'],'host'=>$m['host'],'publicPath'=>$m['publicPath'],'target'=>$m['target'],'files'=>count($m['touched'])];}usort($rows,fn($a,$b)=>strcmp($b['createdAt'],$a['createdAt'])?:strcmp($b['id'],$a['id']));return array_slice($rows,0,20);}
+// Walk existing parents before listing a file. This also handles new nested FTPS paths.
+function rp_info(TlfRemoteFiles $r,string $path,array &$cache): ?array {if($path==='/')return ['type'=>'dir'];$parent=ff_remote_parent($path);if(!array_key_exists($parent,$cache)){if($parent!=='/'){ $info=rp_info($r,$parent,$cache);if(!$info){$cache[$parent]=[];return null;}if($info['type']!=='dir')throw new RuntimeException('Remote parent is not a folder: '.$parent);} $cache[$parent]=$r->listing($parent);}foreach($cache[$parent] as $row)if($row['name']===basename($path))return $row;return null;}
+function rp_download(TlfRemoteFiles $r,string $remote,string $local,array $info): string {if($info['type']!=='file')throw new RuntimeException('Publish cannot replace a folder or symbolic link: '.$remote);$r->get($remote,$local);clearstatcache(true,$local);if(filesize($local)!==$info['size'])throw new RuntimeException('Remote file changed while reading: '.$remote);$hash=hash_file('sha256',$local);if($hash===false)throw new RuntimeException('Cannot verify the downloaded file.');return $hash;}
+function rp_hash(TlfRemoteFiles $r,string $remote,string $jobdir,array &$cache): ?string {$info=rp_info($r,$remote,$cache);if(!$info)return null;$tmp=$jobdir.'/compare-'.bin2hex(random_bytes(8));try{return rp_download($r,$remote,$tmp,$info);}finally{@unlink($tmp);}}
+function rp_copy(string $from,string $to): void {if(!copy($from,$to))throw new RuntimeException('Cannot save a local Publish backup. Check free disk space and folder permissions.');@chmod($to,0600);}
+function rp_summary(array $m): array {$rows=[];$counts=['add'=>0,'replace'=>0,'unchanged'=>0];foreach($m['items'] as $i){$counts[$i['change']]++;$rows[]=['path'=>$i['relative'],'destination'=>$i['remote'],'change'=>$i['change'],'bytes'=>$i['bytes']];}return ['id'=>$m['id'],'status'=>$m['status'],'target'=>$m['target'],'counts'=>$counts,'rows'=>$rows,'host'=>$m['host'],'publicPath'=>$m['publicPath'],'backupFiles'=>$counts['replace'],'createdAt'=>$m['createdAt']];}
+function rp_package_digest(array $items): string {$proof=[];foreach($items as $i)$proof[$i['relative']]=hash_file('sha256',$i['local']);ksort($proof);return hash('sha256',json_encode($proof));}
+function rp_review(array $job,string $dir,array &$state,callable $save): array {
+ $s=$job['settings'];$id=basename($dir);$base=rp_store($dir).'/'.$id;if(!mkdir($base,0700))throw new RuntimeException('Cannot create Publish review.');mkdir($base.'/before',0700);mkdir($base.'/after',0700);
+ $r=new TlfRemoteFiles($s,$job['password'],$dir);$cache=[];$items=tf_plan($job['package'],$s);$m=['id'=>$id,'createdAt'=>(new DateTimeImmutable())->format('Y-m-d\TH:i:s.uP'),'target'=>rp_target($s),'host'=>$s['host'],'publicPath'=>$s['publicPath'],'package'=>$job['package'],'packageDigest'=>rp_package_digest($items),'status'=>'preparing','items'=>[],'touched'=>[]];$state['total']=count($items);$state['bytesTotal']=array_sum(array_column($items,'bytes'));$save();
+ try {foreach(array_filter([$s['publicPath'],$s['privatePath']]) as $path){$info=rp_info($r,$path,$cache);if(!$info||$info['type']!=='dir')throw new RuntimeException('Remote destination folder does not exist: '.$path);}
+ foreach($items as $n=>$i){tf_cancel($dir);$state['file']=$i['relative'];$state['message']='Checking and backing up '.$i['relative'];$save();$payload=$base.'/after/'.$n;rp_copy($i['local'],$payload);
+ if($i['relative']==='public/_bwp/forms/runtime-path.php'){if($s['deploymentRoot']==='')throw new RuntimeException('Set the forms runtime folder before reviewing.');if(file_put_contents($payload,"<?php\nreturn ".var_export(rtrim($s['deploymentRoot'],'/'),true).";\n")===false)throw new RuntimeException('Cannot prepare the forms runtime path.');}
+ $new=hash_file('sha256',$payload);$info=rp_info($r,$i['remote'],$cache);$old=null;if($info)$old=rp_download($r,$i['remote'],$base.'/before/'.$n,$info);$change=$old===null?'add':($old===$new?'unchanged':'replace');if($change==='unchanged')@unlink($base.'/before/'.$n);
+ $m['items'][]=['index'=>$n,'relative'=>$i['relative'],'remote'=>$i['remote'],'bytes'=>filesize($payload),'before'=>$old,'after'=>$new,'change'=>$change];$state['done']++;$state['bytesDone']+=$i['bytes'];$save();
+ }$m['status']='reviewed';tf_write($base.'/manifest.json',$m);tf_write(dirname($dir,2).'/review.json',['id'=>$id]);return rp_summary($m);
+ }finally{$r->disconnect();}
+}
+function rp_release(array $job,string $dir,array &$state,callable $save,bool $restore=false): void {
+ $id=rp_id((string)($job['releaseId']??''));$base=rp_store($dir).'/'.$id;$file=$base.'/manifest.json';$m=tf_read($file);$s=$job['settings'];if(!$m||!hash_equals($m['target'],rp_target($s)))throw new RuntimeException('The hosting destination differs from this review or backup. Restore the original hosting settings first.');
+ if(!$restore&&($m['status']!=='reviewed'||$m['package']!==$job['package']))throw new RuntimeException('Review the current Publish package before uploading.');
+ if(!$restore&&!hash_equals($m['packageDigest'],rp_package_digest(tf_plan($job['package'],$s))))throw new RuntimeException('The Publish package changed since review. Review again before uploading.');
+ if($restore&&!in_array($m['status'],['uploading','uploaded','restoring'],true))throw new RuntimeException('This backup has no changes to restore.');
+ if($restore){foreach(rp_history(dirname($dir,2)) as $other)if($other['target']===$m['target']&&$other['id']!==$id&&$other['createdAt']>$m['createdAt']&&$other['status']!=='restored')throw new RuntimeException('Restore newer Publish changes for this destination first.');}
+ $chosen=$restore?array_values(array_filter($m['items'],fn($i)=>in_array($i['index'],$m['touched'],true))):array_values(array_filter($m['items'],fn($i)=>$i['change']!=='unchanged'));
+ // Verify every stored payload and every remote destination before changing any file.
+ $r=new TlfRemoteFiles($s,$job['password'],$dir);$cache=[];$tasks=[];$state['total']=count($chosen);$state['bytesTotal']=0;$save();
+ try {
+ foreach($restore?$chosen:$m['items'] as $i){tf_cancel($dir);$state['file']=$i['relative'];$state['message']=($restore?'Checking restore destination ':'Checking reviewed destination ').$i['relative'];$save();
+ $local=$base.'/'.($restore?'before':'after').'/'.$i['index'];$expected=$restore?$i['before']:$i['after'];if($expected!==null&&(!is_file($local)||!hash_equals($expected,(string)hash_file('sha256',$local))))throw new RuntimeException('Local recovery file is missing or damaged: '.$i['relative']);
+ $current=rp_hash($r,$i['remote'],$dir,$cache);
+ if(!$restore){if($current!==$i['before'])throw new RuntimeException('Remote file changed since review: '.$i['relative'].'. Review again before uploading.');if($i['change']==='unchanged')continue;}
+ else {if($current===$i['before'])continue;if($current!==$i['after'])throw new RuntimeException('Restore blocked: remote file changed after Publish: '.$i['relative'].'. Download the changed file before deciding how to recover.');}
+ $tasks[]=$i;$state['bytesTotal']+=$expected===null?0:filesize($local);
+ }
+ $state['total']=count($tasks);$m['status']=$restore?'restoring':'uploading';tf_write($file,$m);$state['recoveryId']=$id;$save();
+ foreach($tasks as $i){tf_cancel($dir);$fresh=[];$expectedCurrent=$restore?$i['after']:$i['before'];if(rp_hash($r,$i['remote'],$dir,$fresh)!==$expectedCurrent)throw new RuntimeException('Remote file changed during transfer: '.$i['relative'].'. Operation stopped to protect that change.');$state['file']=$i['relative'];$state['message']=($restore?'Restoring ':'Uploading ').$i['relative'];$save();
+ if(!$restore&&!in_array($i['index'],$m['touched'],true)){$m['touched'][]=$i['index'];tf_write($file,$m);}
+ $expected=$restore?$i['before']:$i['after'];$local=$base.'/'.($restore?'before':'after').'/'.$i['index'];
+ if($expected===null){$count=0;$r->remove($i['remote'],$count);}else {if(!$restore){$parent=ff_remote_parent($i['remote']);$missing=[];$probeCache=[];while($parent!=='/'&&!rp_info($r,$parent,$probeCache)){$missing[]=$parent;$parent=ff_remote_parent($parent);}foreach(array_reverse($missing) as $folder){$r->createPublishFolder($folder);$m['createdFolders'][]=$folder;tf_write($file,$m);}}
+ $byteBase=$state['bytesDone'];$last=0;$progress=function($n)use(&$state,$save,$dir,$byteBase,&$last){tf_cancel($dir);if(microtime(true)-$last>.3){$state['bytesDone']=$byteBase+$n;$save();$last=microtime(true);}};$r->put($local,$i['remote'],$progress);$state['bytesDone']=$byteBase+filesize($local);}
+ $verify=[];if(rp_hash($r,$i['remote'],$dir,$verify)!==$expected)throw new RuntimeException('Transferred file verification failed: '.$i['relative']);$state['done']++;$save();
+ }
+ if($restore){
+  $folders=array_unique($m['createdFolders']??[]);usort($folders,fn($a,$b)=>strlen($b)<=>strlen($a));$kept=[];
+  foreach($folders as $folder){tf_cancel($dir);$fresh=[];$info=rp_info($r,$folder,$fresh);if(!$info)continue;
+   // Recovery may remove only recorded descendants, never either destination root.
+   $owned=false;foreach(array_filter([$s['publicPath'],$s['privatePath']]) as $root)if(str_starts_with($folder,rtrim($root,'/').'/')&&$folder!==$root)$owned=true;
+   if(!$owned||$info['type']!=='dir'||$r->listing($folder)){$kept[]=$folder;continue;}
+   try{$r->removeEmptyPublishFolder($folder);}catch(RuntimeException $e){tf_cancel($dir);$kept[]=$folder;}
+  }$m['retainedFolders']=$kept;$state['retainedFolders']=$kept;
+ }
+ $m['status']=$restore?'restored':'uploaded';$m['finishedAt']=date(DATE_ATOM);tf_write($file,$m);$state['message']=$restore?'Previous file contents restored. New files and empty folders created by this Publish were removed.'.(!empty($m['retainedFolders'])?' Some folders were retained; see the result details.':''):'Publish completed and verified. Recovery backup is available.';
+ }finally{$r->disconnect();}
+}

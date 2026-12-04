@@ -1,0 +1,177 @@
+{
+  "nodes": [
+    {
+      "id": "home",
+      "title": "Visual Explorations",
+      "url": "/",
+      "pageDefined": true,
+      "published": true,
+      "home": true,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Images and ideas at the intersection of nature, art and imagination.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 0,
+      "navigation": "yes",
+      "factory_text": "Images and ideas at the intersection of nature, art and imagination.",
+      "summary": "Images and ideas at the intersection of nature, art and imagination.",
+      "meta": {
+        "navigation": "yes",
+        "sf-role": "home",
+        "sf-label": "Home"
+      },
+      "image": "images/hero.jpg",
+      "imageAlt": "Visual Explorations"
+    },
+    {
+      "id": "landscapes",
+      "title": "Landscapes",
+      "url": "/landscapes",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Light, distance and the quiet shapes of the natural world.</p><h2>Visual studies</h2><p>This collection explores composition, light and material through a series of imagined visual works. The demonstration images are illustrative rather than commissioned work.</p><div class=\"sf-gallery\" data-twf-gallery><a href=\"/images/landscape.jpg\"><img src=\"/images/landscape.jpg\" alt=\"Wind-carved sand dunes\" loading=\"lazy\"></a><a href=\"/images/forest.jpg\"><img src=\"/images/forest.jpg\" alt=\"Visual study 2\" loading=\"lazy\"></a></div>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 10,
+      "navigation": "yes",
+      "factory_text": "Light, distance and the quiet shapes of the natural world.",
+      "summary": "Light, distance and the quiet shapes of the natural world.",
+      "meta": {
+        "navigation": "yes",
+        "sf-role": "portfolio",
+        "sf-label": "Landscapes"
+      },
+      "image": "images/landscape.jpg",
+      "imageAlt": "Wind-carved sand dunes in warm light and blue shadow"
+    },
+    {
+      "id": "patterns",
+      "title": "Patterns",
+      "url": "/patterns",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Rhythms, surfaces and the geometry of everyday things.</p><h2>Visual studies</h2><p>This collection explores composition, light and material through a series of imagined visual works. The demonstration images are illustrative rather than commissioned work.</p><div class=\"sf-gallery\" data-twf-gallery><a href=\"/images/patterns.jpg\"><img src=\"/images/patterns.jpg\" alt=\"Visual study 1\" loading=\"lazy\"></a><a href=\"/images/art.jpg\"><img src=\"/images/art.jpg\" alt=\"Visual study 2\" loading=\"lazy\"></a></div>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 20,
+      "navigation": "yes",
+      "factory_text": "Rhythms, surfaces and the geometry of everyday things.",
+      "summary": "Rhythms, surfaces and the geometry of everyday things.",
+      "meta": {
+        "navigation": "yes",
+        "sf-role": "portfolio",
+        "sf-label": "Patterns"
+      },
+      "image": "images/patterns.jpg",
+      "imageAlt": "Patterns"
+    },
+    {
+      "id": "art",
+      "title": "Art Projects",
+      "url": "/art",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Experiments with colour, space and perception.</p><h2>Visual studies</h2><p>This collection explores composition, light and material through a series of imagined visual works. The demonstration images are illustrative rather than commissioned work.</p><div class=\"sf-gallery\" data-twf-gallery><a href=\"/images/art.jpg\"><img src=\"/images/art.jpg\" alt=\"Visual study 1\" loading=\"lazy\"></a><a href=\"/images/hero.jpg\"><img src=\"/images/hero.jpg\" alt=\"Visual study 2\" loading=\"lazy\"></a></div>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 30,
+      "navigation": "yes",
+      "factory_text": "Experiments with colour, space and perception.",
+      "summary": "Experiments with colour, space and perception.",
+      "meta": {
+        "navigation": "yes",
+        "sf-role": "portfolio",
+        "sf-label": "Art Projects"
+      },
+      "image": "images/art.jpg",
+      "imageAlt": "Art Projects"
+    },
+    {
+      "id": "about",
+      "title": "About the Studio",
+      "url": "/about",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>A fictional creative studio exploring photography, visual art and design.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 40,
+      "navigation": "yes",
+      "factory_text": "A fictional creative studio exploring photography, visual art and design.",
+      "summary": "A fictional creative studio exploring photography, visual art and design.",
+      "meta": {
+        "navigation": "yes",
+        "sf-role": "about",
+        "sf-label": "About"
+      }
+    },
+    {
+      "id": "contact",
+      "title": "Contact",
+      "url": "/contact",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>A demonstration contact page. Replace this text with your own contact details.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 50,
+      "navigation": "yes",
+      "factory_text": "A demonstration contact page. Replace this text with your own contact details.",
+      "summary": "A demonstration contact page. Replace this text with your own contact details.",
+      "meta": {
+        "navigation": "yes",
+        "sf-role": "contact",
+        "sf-label": "Contact"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "home",
+      "to": "landscapes",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "patterns",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "art",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "about",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "contact",
+      "type": "child"
+    }
+  ]
+}

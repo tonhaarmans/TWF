@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TransLucid Web Factory</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="stylesheet" href="app.css?v=1.0.0-r23">
+
+  <style id="rp-source-actions-fix">
+    /* RP 0.9 Spreadsheet Source action-row fix */
+    .source-card{
+      display:block !important;
+    }
+    .source-card .stage-main{
+      width:100% !important;
+      min-width:0 !important;
+    }
+    .source-card .source-actions{
+      display:flex !important;
+      flex-direction:row !important;
+      flex-wrap:wrap !important;
+      align-items:center !important;
+      justify-content:flex-end !important;
+      gap:10px !important;
+      width:100% !important;
+      max-width:none !important;
+      margin-top:14px !important;
+      overflow:visible !important;
+    }
+    .source-card .source-actions .button{
+      display:inline-flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      box-sizing:border-box !important;
+      min-height:46px !important;
+      height:46px !important;
+      padding:0 18px !important;
+      margin:0 !important;
+      line-height:1 !important;
+      white-space:nowrap !important;
+      flex:0 0 auto !important;
+    }
+    .source-card .source-actions [hidden]{
+      display:none !important;
+    }
+    @media (max-width: 760px){
+      .source-card .source-actions{
+        justify-content:stretch !important;
+      }
+      .source-card .source-actions .button{
+        flex:1 1 100% !important;
+        width:100% !important;
+      }
+    }
+  </style>
+
+
+  <style id="rp-theme-media-gui">
+    .theme-media-panel{margin-top:16px;padding:16px;border:1px solid rgba(20,45,35,.14);border-radius:12px;background:rgba(247,250,248,.82)}
+    .theme-media-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:10px}
+    .theme-media-head h3{margin:0 0 4px;font-size:1rem}
+    .theme-media-head p{margin:0;color:var(--muted,#66736d);font-size:.9rem}
+    .theme-media-badge{white-space:nowrap;font-size:.78rem;font-weight:700;padding:4px 8px;border-radius:999px;background:rgba(38,109,78,.1);color:#245b43}
+    .theme-media-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:12px}
+    .theme-media-item{border:1px solid rgba(20,45,35,.12);border-radius:10px;background:#fff;overflow:hidden;min-width:0}
+    .theme-media-thumb{display:block;width:100%;height:86px;object-fit:cover;background:#eef2ef}
+    .theme-media-placeholder{height:86px;display:grid;place-items:center;background:#f1f3f2;color:#7a837f;font-size:.78rem;text-align:center;padding:8px}
+    .theme-media-copy{padding:9px}
+    .theme-media-copy b{display:block;font-size:.86rem;margin-bottom:3px}
+    .theme-media-alias{display:block;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.76rem;overflow-wrap:anywhere;color:#365847}
+    .theme-media-state{display:block;margin-top:4px;font-size:.72rem;color:#7a837f}
+    .theme-media-guidelines{margin-top:12px}
+    .theme-media-guidelines summary{cursor:pointer;font-weight:700}
+    .theme-media-guidelines pre{white-space:pre-wrap;max-height:240px;overflow:auto;margin:9px 0 0;padding:10px;border-radius:8px;background:rgba(255,255,255,.72);font:inherit;font-size:.82rem;line-height:1.45}
+    .theme-media-empty{margin-top:10px;color:var(--muted,#66736d);font-size:.9rem}
+  </style>
+
+  <style id="rp-theme-contract-gui">
+    .theme-contract-panel{margin-top:16px;padding:16px;border:1px solid rgba(20,45,35,.14);border-radius:12px;background:rgba(250,251,250,.88)}
+    .theme-contract-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+    .theme-contract-head h3{margin:0 0 4px;font-size:1rem}
+    .theme-contract-head p{margin:0;color:var(--muted,#66736d);font-size:.9rem}
+    .theme-contract-state{white-space:nowrap;font-size:.78rem;font-weight:700;padding:4px 8px;border-radius:999px}
+    .theme-contract-state.valid{background:rgba(38,109,78,.10);color:#245b43}
+    .theme-contract-state.invalid{background:rgba(150,55,55,.10);color:#8b3030}
+    .theme-contract-state.checking{background:rgba(80,90,86,.10);color:#5f6864}
+    .theme-contract-issues{display:grid;gap:7px;margin-top:11px}
+    .theme-contract-issue{padding:8px 10px;border-radius:8px;font-size:.82rem;line-height:1.4}
+    .theme-contract-issue.ok{background:rgba(38,109,78,.07);color:#245b43}
+    .theme-contract-issue.warning{background:rgba(165,125,35,.09);color:#71591f}
+    .theme-contract-issue.error{background:rgba(150,55,55,.08);color:#8b3030}
+
+    .theme-capabilities-panel{margin-top:16px;padding:16px;border:1px solid rgba(20,45,35,.14);border-radius:12px;background:rgba(250,251,250,.88)}
+    .theme-capabilities-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+    .theme-capabilities-head h3{margin:0 0 4px;font-size:1rem}
+    .theme-capabilities-head p{margin:0;color:var(--muted,#66736d);font-size:.9rem}
+    .theme-capabilities-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin-top:12px}
+    .theme-capability{padding:10px 11px;border:1px solid rgba(20,45,35,.11);border-radius:9px;background:rgba(255,255,255,.72)}
+    .theme-capability b{display:block;font-size:.86rem}
+    .theme-capability span{display:block;margin-top:3px;color:var(--muted,#66736d);font-size:.76rem;line-height:1.35}
+    .theme-capabilities-empty{margin-top:10px;color:var(--muted,#66736d);font-size:.9rem}
+  </style>
+  <link rel="stylesheet" href="theme-gallery/gallery.css?v=4">
+<style>
+#documentHeroPanel [hidden], #documentHeroPanel[hidden] { display: none !important; }
+#projectSettingsModal .project-settings-footer { position: static; background: var(--panel, #fff); }
+</style>
+<style>#galleryItems .gallery-edit-row{display:grid;grid-template-columns:90px 1fr;gap:12px;margin:16px 0;padding:12px;border:1px solid #cad6df;border-radius:8px}#galleryItems img{width:90px;height:90px;object-fit:contain}#galleryItems input{width:100%;margin-bottom:8px}#photoGalleryPanel [hidden]{display:none!important}</style><style>#newProjectModal [hidden]{display:none!important}</style><style>
+#photoGalleryPanel{overflow:visible}
+#photoGalleryPanel .gallery-save-toolbar{position:sticky;top:0;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;background:#edf5fc;border:1px solid #b5cee5;border-radius:8px;box-shadow:0 4px 12px rgba(20,45,70,.12)}
+#gallerySave{min-width:180px;min-height:52px;flex-shrink:0;font-weight:700}
+#galleryResult{margin-top:6px;font-size:.9em;overflow-wrap:anywhere}
+@media(max-width:600px){#photoGalleryPanel .gallery-save-toolbar{flex-direction:column;align-items:stretch}#gallerySave{width:100%}}
+</style><style>#resetProjectReviewPanel[hidden]{display:none!important}</style>  <link rel="stylesheet" href="project-workspace.css?v=3">
+  <link rel="stylesheet" href="transfer.css?v=1.0-r23">
+<link rel="stylesheet" href="files.css?v=1.0.0-publish-ux2">
+<style>
+    .step-mode #localCard[hidden] { display: none !important; }
+    .step-mode #localCard { margin-bottom: 16px; }
+    .step-mode #localCard .stage-copy:empty { display: none; }
+    .step-mode #publishCard.awaiting-local-test.step-active > .stage-main,
+    .step-mode #publishCard.awaiting-local-test.step-active > .publish-actions { display: none !important; }
+  </style>
+<link rel="stylesheet" href="step-workflow.css?v=r24f">
+<link rel="stylesheet" href="interface-polish.css?v=1.0.0-r23">
+  <link rel="stylesheet" href="acknowledgements.css?v=0.5.7">
+  <style>
+    body:not([data-website-state="selected"]) :is(.project-header, .workflow-overview, .workflow-phase, .step-navigation, .step-guide, #projectSettingsBtn, #graphInspectorBtn, #formsBtn, #openFolder),
+    body[data-website-state="empty"] #projects,
+    body:not([data-website-state="empty"]) #firstWebsite {
+      display: none !important;
+    }
+    #welcomeCollage { display: none; }
+    body[data-website-state="empty"] .workspace {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: #f4f7fa;
+    }
+    body[data-website-state="empty"] #welcomeCollage {
+      display: block;
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      width: min(70%, 52rem);
+      aspect-ratio: 1.55;
+      right: -3%;
+      bottom: -5%;
+      opacity: .42;
+      mask-image: linear-gradient(130deg, transparent 4%, #000 50%);
+    }
+    #welcomeCollage span {
+      position: absolute;
+      width: 54%;
+      height: 57%;
+      border: 1px solid #b8c9d9;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 12px 40px #193c601a;
+      overflow: hidden;
+    }
+    #welcomeCollage span::before {
+      content: "";
+      display: block;
+      height: 10%;
+      border-bottom: 1px solid #c8d6e3;
+      background: radial-gradient(circle at center, #8fa9c0 0 2px, transparent 2.5px)
+                  7px center / 9px 100% repeat-x;
+      width: 35px;
+    }
+    #welcomeCollage span::after {
+      content: "";
+      position: absolute;
+      inset: 16% 7% 9%;
+      border-radius: 4px;
+    }
+    #welcomeCollage span:nth-child(1) { right: 2%; top: 3%; transform: rotate(8deg); }
+    #welcomeCollage span:nth-child(2) { left: 4%; top: 25%; transform: rotate(-10deg); }
+    #welcomeCollage span:nth-child(3) { right: 6%; bottom: 3%; transform: rotate(3deg); }
+    #welcomeCollage span:nth-child(1)::after {
+      background: linear-gradient(145deg, #aac5dd, #dce9f3) top / 100% 64% no-repeat,
+                  repeating-linear-gradient(90deg, #d5e2ee 0 29%, transparent 29% 35%) bottom / 100% 25% no-repeat;
+    }
+    #welcomeCollage span:nth-child(2)::after {
+      background: linear-gradient(145deg, #c1d3e3, #e3ebf3) right / 52% 100% no-repeat,
+                  repeating-linear-gradient(#bfcede 0 2px, transparent 2px 12px) left 46% / 37% 55% no-repeat;
+    }
+    #welcomeCollage span:nth-child(3)::after {
+      background: repeating-linear-gradient(90deg, #c4d8e9 0 30%, transparent 30% 35%) top / 100% 68% no-repeat,
+                  repeating-linear-gradient(90deg, #d8e3ee 0 24%, transparent 24% 35%) bottom / 100% 19% no-repeat;
+    }
+    @media (max-width: 900px) {
+      body[data-website-state="empty"] #welcomeCollage {
+        width: min(90%, 34rem);
+        bottom: -2%;
+        opacity: .3;
+      }
+    }
+    #firstWebsite { max-width: 42rem; padding: clamp(1rem, 4vw, 3rem) 0; }
+    #newProjectModal .modal-card { max-height: calc(100dvh - 3rem); overflow-y: auto; }
+    .step-navigation .step-arrow {
+      display: inline-block;
+      font-size: 1.15em;
+      font-weight: 800;
+      line-height: .8;
+      vertical-align: -.07em;
+    }
+    .step-navigation [data-prev] .step-arrow { margin-inline-end: .25em; }
+    .step-navigation [data-next] .step-arrow { margin-inline-start: .25em; }
+    #preflightCard.action-complete .actions:not(.twf-source-next),
+    #previewCard.action-complete .stage-copy,
+    #buildCard.action-complete .stage-copy,
+    #localCard.local-test-passed .stage-title-row,
+    #localCard.local-test-passed .stage-main > .stage-copy,
+    #localCard.local-test-passed > .actions,
+    #localCard.local-test-passed #publicUrlHelp:not(.address-changed) { display: none !important; }
+    #publicUrlInput { width: 100%; padding: 8px 10px; border: 1px solid #c4d2df; border-radius: 6px; }
+    #publicUrlMessage:empty { display: none; }
+    #publishPackageBtn[hidden], .publish-actions > [hidden],
+    #publicUrlSave[hidden] { display: none !important; }
+    #publishCard.package-created .stage-title-row,
+    #publishCard #openPublishInstructionsBtn,
+    #publishCard #uploadGuidance[hidden] { display: none !important; }
+    #uploadGuidance summary { cursor: pointer; font-weight: 700; }
+    #uploadGuidance li + li { margin-top: .5rem; }
+    #transferSave.accent, #transferTest.accent, #transferUpload.accent {
+      background: #2468ad !important;
+      border-color: #2468ad !important;
+      color: white !important;
+    }
+    #publishResult[hidden] { display: none !important; }
+
+    #previewReview[hidden],
+    .step-guide p[hidden] { display: none !important; }
+    .step-mode #preflightCard .stage-title-row { display: none; }
+    #newProjectForm .form-grid { align-items: start; }
+    #newProjectForm .field { align-content: start; }
+    #newProjectName { box-sizing: border-box; height: 2.65rem; min-height: 0; }
+    #newProjectMessage:empty { display: none; }
+    #newProjectThemes { margin: 0; padding: 0; border: 0; min-width: 0; }
+    #newProjectThemes legend { padding: 0; font-weight: 700; }
+    #newProjectThemeStatus:empty { display: none; }
+    #newProjectThemeCards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+      gap: .75rem;
+      margin-top: .5rem;
+    }
+    .new-theme-card {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: .5rem;
+      padding: .55rem;
+      border: 2px solid #d5e0eb;
+      border-radius: .55rem;
+      cursor: pointer;
+    }
+    .new-theme-card:has(input:checked) { border-color: #2666ae; background: #eef5fc; }
+    .new-theme-card:focus-within { outline: 2px solid #2666ae; outline-offset: 2px; }
+    .new-theme-preview {
+      grid-column: 1 / -1;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: contain;
+      background: #e9eff6;
+      border-radius: .3rem;
+    }
+    #firstWebsite h1 { margin: 0 0 .75rem; }
+    #firstWebsite p { margin: 0 0 1.5rem; }
+  </style>
+<style>
+  #publishCard .publish-tabs button:not(:disabled):is(:hover, :focus-visible) {
+    color: #183c56 !important;
+    background: #eaf2f9 !important;
+  }
+  #publishCard .publish-tabs button[aria-current="page"]:not(:disabled):is(:hover, :focus-visible) {
+    color: #fff !important;
+    background: #204d68 !important;
+  }
+</style>
+<style>
+  .hosting-connected:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+  #editHosting { margin-inline-start: auto; }
+  .hosting-compact > h3, .hosting-compact > h3 + p,
+  .hosting-compact .hosting-fields, .hosting-compact #transferTest { display: none !important; }
+  .files-full-path { overflow-wrap: anywhere; font-size: .85em; }
+</style>
+<style>
+  .tlf-files .files-folder td { cursor: pointer; user-select: none; }
+  .folder-context[hidden] { display: none !important; }
+  .folder-context { position: fixed; z-index: 1000; display: grid; min-width: 10rem; padding: .3rem; border: 1px solid #b9cad8; border-radius: .4rem; background: white; box-shadow: 0 .35rem 1rem #16334a30; }
+  .folder-context button { cursor: pointer; text-align: left; color: #183c56; background: white; border: 0; }
+  .folder-context button:is(:hover,:focus-visible) { color: #183c56; background: #eaf2f9; }
+</style>
+<style>
+ #transferUpload,
+ .tlf-transfer.show-review-status :is(#transferMessage,#transferProgress,#transferDetails),
+ .step-transfer-summary[hidden], .step-review-action[hidden], #transferUpload + button[hidden] { display: none !important; }
+</style>
+  <script src="desktop-appearance.js?v=r24"></script>
+</head>
+<body data-website-state="loading">
+  <div class="app-shell">
+    <aside class="rail" style="padding-top: 24px">
+      <div class="rail-section-label">Websites</div>
+      <div id="projects" class="project-list"></div>
+
+      <nav class="rail-nav" aria-label="Project tools">
+        <button id="standardSiteBtn" class="rail-link"><span class="nav-icon">＋</span>Create standard site</button>
+        <button id="newProjectBtn" class="rail-link"><span class="nav-icon">＋</span>New website</button>
+        <button id="projectSettingsBtn" class="rail-link"><span class="nav-icon">⚙</span>Project workspace</button>
+        <button id="graphInspectorBtn" class="rail-link"><span class="nav-icon">◇</span>Graph Inspector</button>
+        <button id="formsBtn" class="rail-link"><span class="nav-icon">✉</span>Forms</button>
+        <button id="migratorBtn" class="rail-link"><span class="nav-icon">⇄</span>Migrator</button>
+        <button id="openFolder" class="rail-link"><span class="nav-icon">▣</span>Open project folder</button>
+      </nav>
+
+      <div class="rail-spacer"></div>
+      <button id="twfAppearanceToggle" class="rail-link appearance-switch" type="button" aria-label="Dark mode" aria-pressed="false"><span>◐ &nbsp; Appearance</span><span class="appearance-state">Light</span></button>
+      <nav class="rail-nav rail-nav-bottom" aria-label="Help">
+        <a id="userGuideLink" class="rail-link" href="guide.php" target="tlf-user-guide" rel="noopener"><span class="nav-icon">?</span>Documentation</a>
+        <a id="acknowledgementsLink" class="rail-link" href="acknowledgements.php"><span class="nav-icon">♡</span>Acknowledgements</a>
+        <button id="checkTlfUpdates" class="rail-link" type="button"><span class="nav-icon">↻</span>Check for Updates</button>
+        <a class="rail-link" href="release-notes.html" target="_blank" rel="noopener"><span class="nav-icon">≡</span>What’s new</a>
+        <button id="aboutTlfLink" class="rail-link" type="button"><span class="nav-icon">i</span>About TransLucid Web Factory</button>
+      </nav>
+    </aside>
+
+    <main class="workspace step-mode">
+      <div id="welcomeCollage" aria-hidden="true"><span></span><span></span><span></span></div>
+      <section id="firstWebsite" aria-labelledby="firstWebsiteTitle">
+        <h1 id="firstWebsiteTitle">Create your first website</h1>
+        <p>Start with an empty homepage or import content you already have.</p>
+        <button id="firstWebsiteBtn" class="button primary" type="button">Create a website</button>
+      </section>
+      <header class="project-header">
+        <div>
+          <div class="eyebrow">Current website</div>
+          <h1 id="projectName">TransLucid Web Factory</h1>
+          <div id="projectMeta" class="meta">Loading project…</div>
+          <div id="lastBuild" class="meta secondary"></div>
+        </div>
+        <div class="header-badge">TWF 1.0.0</div>
+      </header>
+
+      <section class="workflow-overview" hidden aria-hidden="true" aria-label="Publishing workflow">
+        <div class="workflow-node" data-stage="source"><span>1</span><b>Source</b></div>
+        <div class="workflow-arrow">›</div>
+        <div class="workflow-node" data-stage="preflight"><span>2</span><b>Check website</b></div>
+        <div class="workflow-arrow">›</div>
+        <div class="workflow-node" data-stage="build"><span>3</span><b>Build</b></div>
+        <div class="workflow-arrow">›</div>
+        <div class="workflow-node" data-stage="preview"><span>4</span><b>Preview</b></div>
+        <div class="workflow-arrow">›</div>
+        <div class="workflow-node" data-stage="publish"><span>5</span><b>Publish</b></div>
+      </section>
+
+      <section id="sourcePhase" class="phase workflow-phase">
+        <div id="sourcePhaseHeading" class="phase-heading">
+          <div class="phase-number">1</div>
+          <div>
+            <div class="phase-kicker">Content</div>
+            <h2>Prepare website content</h2>
+            <p>Update the project from its source before checking or rebuilding the site.</p>
+          </div>
+        </div>
+
+        <div class="stage-card source-card">
+          <div class="stage-main">
+            <div class="stage-title-row">
+              <div>
+                <h3>Content source</h3>
+                <div class="status-line"><b>Status:&nbsp;</b><span id="sourceStatus">—</span></div>
+              </div>
+              <div class="stage-icon" aria-hidden="true">↻</div>
+            </div>
+            <div id="sourceResult" class="result-banner neutral source-result">Checking source…</div>
+            <div id="contentConflictCard" class="content-conflict-card" hidden>
+              <div class="content-conflict-heading">Content conflict — <span id="contentConflictTitle"></span></div>
+              <p>Both the source text and the existing HTML have changed. Choose which text RP should use.</p>
+              <div class="content-conflict-actions">
+                <button id="keepEditableBtn" class="button primary" type="button">Keep existing HTML</button>
+                <button id="useSourceBtn" class="button secondary" type="button">Use text from source</button>
+                <button id="compareConflictBtn" class="button secondary" type="button">Compare</button>
+              </div>
+              <div id="contentConflictHint" class="content-conflict-hint"></div>
+            </div>
+            <div id="sourceMeta" class="source-meta" hidden></div>
+            <p id="sourceUpdateNotice" hidden>Updating the original source may replace imported content. Keep a backup before updating.</p>
+          </div>
+          <div class="actions source-actions">
+            <button id="desktopEditPages" class="button primary" type="button">Pages &amp; add content</button>
+            <button id="viewImportReportBtn" class="button secondary" hidden>View import report</button>
+            <button id="openSourceFolderBtn" class="button secondary">Open source folder</button>
+            <button id="spreadsheetMediaBtn" class="button secondary" hidden>Choose media folder</button>
+            <button id="sourceSyncBtn" class="button primary">Update website content</button>
+            <div id="documentWarnings" class="result-banner neutral" hidden></div>
+            <input id="textSourceUpdateInput" type="file" accept=".md,.markdown,.zip,.opml" hidden>
+            <input id="textSourceFolderUpdateInput" type="file" webkitdirectory multiple hidden>
+            <button id="textSourceFolderUpdateBtn" class="button secondary" type="button" hidden>Choose updated Markdown folder</button>
+            <input id="documentUpdateInput" type="file" accept=".docx,.odt" hidden>
+            <input id="spreadsheetUpdateInput" type="file" accept=".xlsx,.ods,.csv,application/vnd.oasis.opendocument.spreadsheet,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+            <input id="spreadsheetMediaUpdateInput" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.avif,image/*" webkitdirectory directory multiple hidden>
+            <input id="rpJsonUpdateInput" type="file" accept=".json,application/json" hidden>
+          </div>
+        </div>
+      </section>
+
+      <section id="buildPhase" class="phase workflow-phase">
+        <div id="buildPhaseHeading" class="phase-heading">
+          <div class="phase-number">2</div>
+          <div>
+            <div class="phase-kicker">Build &amp; check</div>
+            <h2>Validate, build and inspect</h2>
+            <p>Run the checks, generate the static site, then inspect the current build in your browser.</p>
+          </div>
+        </div>
+
+        <div class="stage-grid stage-grid-three">
+          <article id="preflightCard" class="stage-card workflow-step-card">
+            <div class="stage-main">
+              <div class="stage-title-row">
+                <div>
+                  <h3>Check website</h3>
+                </div>
+                <div class="stage-icon" aria-hidden="true">✓</div>
+              </div>
+              <div id="preflightResult" role="status" class="result-banner neutral">Website not checked yet.</div>
+              <details id="preflightDetails" class="run-details" hidden>
+                <summary>Technical details</summary>
+                <pre id="preflightOutput"></pre>
+              </details>
+            </div>
+            <div class="actions">
+              <button id="preflightBtn" class="button">Check website</button>
+            </div>
+          </article>
+
+          <article id="buildCard" class="stage-card workflow-step-card">
+            <div class="stage-main">
+              <div class="stage-title-row">
+                <div>
+                  <h3>Build</h3>
+                  <div class="status-line"><b>Status:&nbsp;</b><span id="buildStatus">—</span></div>
+                </div>
+                <div class="stage-icon" aria-hidden="true">◆</div>
+              </div>
+              <p class="stage-copy">Generate a fresh static build from the validated project.</p>
+              <details id="buildDetails" class="run-details" hidden>
+                <summary>Technical details</summary>
+                <pre id="buildOutput"></pre>
+              </details>
+            </div>
+            <div class="actions">
+              <button id="buildBtn" class="button primary">Build Again</button>
+            </div>
+          </article>
+
+          <article id="previewCard" class="stage-card workflow-step-card">
+            <div class="stage-main">
+              <div class="stage-title-row">
+                <div>
+                  <h3>Preview</h3>
+                  <div class="status-line"><b>Status:&nbsp;</b><span id="previewStatus">—</span></div>
+                </div>
+                <div class="stage-icon" aria-hidden="true">◉</div>
+              </div>
+              <p class="stage-copy">Open the current successful build locally for a visual check.</p>
+            </div>
+            <div id="previewReview" style="margin-top:1rem" hidden>
+              <p>Does the preview look right?</p>
+              <button id="previewBackToBuild" type="button" class="button secondary">◀ Back to Build website</button>
+              <button id="previewApprove" type="button" class="button primary">Preview looks good</button>
+            </div>
+            <div class="actions preview-actions">
+              <button id="previewBtn" class="button">Preview Now</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="publishPhase" class="phase publish-phase workflow-phase">
+        <div id="publishPhaseHeading" class="phase-heading">
+          <div class="phase-number">3</div>
+          <div>
+            <div class="phase-kicker">Publish</div>
+            <h2>Test the release and prepare upload</h2>
+            <p>Verify the deployment candidate locally, then create the package for manual upload.</p>
+          </div>
+        </div>
+
+        <div class="stage-grid stage-grid-two">
+          <article id="localCard" class="stage-card" hidden>
+            <div class="stage-main">
+              <div class="stage-title-row">
+                <div>
+                  <h3>Local production test</h3>
+                  <div class="status-line"><b>Status:&nbsp;</b><span id="localProductionStatus">—</span></div>
+                </div>
+                <div class="stage-icon" aria-hidden="true">⌂</div>
+              </div>
+              <p class="stage-copy"></p>
+              <form id="publicUrlForm" style="margin-top:18px">
+                <label for="publicUrlInput">Public website URL</label>
+                <p id="publicUrlHelp" class="stage-copy">Enter the HTTPS address where you plan to publish this website. TWF updates the build and tests it automatically when the approved preview is unchanged.</p>
+                <div class="actions" style="flex-wrap:wrap;gap:12px">
+                  <input id="publicUrlInput" type="url" required placeholder="https://example.com/my-website/" aria-describedby="publicUrlHelp" style="flex:1;min-width:220px">
+                  <button id="publicUrlSave" class="button primary" type="submit">Save address and test</button>
+                </div>
+                <p id="publicUrlMessage" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+            <div class="actions">
+              <button id="localProductionBtn" class="button">Run local test</button>
+            </div>
+          </article>
+
+          <article id="publishCard" class="stage-card publish-card workflow-step-card">
+            <div class="stage-main">
+              <div class="stage-title-row">
+                <div>
+                  <div class="status-line"><b>Status:&nbsp;</b><span id="publishStatus">—</span></div>
+                </div>
+                <div class="stage-icon" aria-hidden="true">⇧</div>
+              </div>
+              <div id="publishResult" class="result-banner neutral publish-result">Waiting for validated build.</div>
+              <div id="publishMeta" class="publish-meta" hidden></div>
+              <details id="uploadGuidance" class="upload-guidance" hidden>
+                <summary>Manual upload</summary>
+                <ol>
+                  <li>Open the package folder. Use your hosting provider’s file manager or an SFTP client to connect to your hosting account.</li>
+                  <li>Upload the <strong>contents</strong> of <code>UPLOAD-PUBLIC-CONTENTS</code> to your website’s public web folder.</li>
+                  <li>If <code>UPLOAD-PRIVATE-OUTSIDE-WEBROOT</code> contains files, follow the forms setup in <code>README-FIRST.txt</code>. Keep the private files outside the public web folder.</li>
+                  <li>Open your website in a browser and check that it works.</li>
+                </ol>
+                <button id="openPublishFolderBtn" class="button secondary" hidden>Open package folder</button>
+              </details>
+            </div>
+            <div class="actions publish-actions" style="flex-direction:row!important; justify-content:flex-end!important; width:100%!important; max-width:none!important; grid-column:1/-1; align-self:stretch; box-sizing:border-box">
+              <button id="openPublishInstructionsBtn" class="button secondary" hidden>Open upload instructions</button>
+              <button id="publishPackageBtn" class="button accent" style="margin-inline-start:auto!important">Prepare website files</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <div><span id="footerVersion" style="font-weight:600;white-space:nowrap;margin-right:12px;padding-right:12px;border-right:1px solid currentColor">TWF · Version unavailable</span><span class="dot"></span><span id="footerStatus">TransLucid Web Factory is ready</span></div>
+      <div><a class="footer-link" href="https://wideopenwindows.be" target="_blank" rel="noopener">A Wide Open Windows project</a></div>
+    </footer>
+  </div>
+
+
+  <div id="contentConflictModal" class="modal-backdrop" hidden>
+    <section class="modal-card conflict-compare-card" role="dialog" aria-modal="true" aria-labelledby="contentConflictCompareTitle">
+      <div class="modal-head">
+        <div><h2 id="contentConflictCompareTitle">Compare content</h2><p id="contentConflictCompareMeta"></p></div>
+        <button id="contentConflictCompareClose" class="icon-button" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="conflict-compare-grid">
+        <section><h3>Text from TheBrain</h3><pre id="contentConflictSource"></pre></section>
+        <section><h3>Existing HTML</h3><pre id="contentConflictEditable"></pre></section>
+      </div>
+      <div class="modal-actions">
+        <button id="compareKeepEditableBtn" class="button primary" type="button">Keep existing HTML</button>
+        <button id="compareUseSourceBtn" class="button secondary" type="button">Use text from source</button>
+        <button id="compareCancelBtn" class="button secondary" type="button">Cancel</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="projectSettingsModal" class="modal-backdrop" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="projectSettingsTitle">
+      <div class="modal-head">
+        <div><div class="eyebrow">Current project</div><h2 id="projectSettingsTitle">Project workspace</h2>
+        <p>Manage your content, images and website appearance in one place.</p></div>
+        <button id="projectSettingsClose" class="icon-button" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="projectSettingsForm">
+        <div class="settings-accordions">
+
+          <details class="settings-accordion" open>
+            <summary><span><strong>Site identity</strong><small>Internal project name and public website identity.</small></span></summary><p style="margin:12px 16px;color:#516478;font-size:.9rem">Public website URL: open <strong>Publish → 1. Package</strong> to review or change the address used for canonical links, metadata and paths (including subfolders).</p>
+            <div class="settings-accordion-body form-grid">
+              <label class="field form-span"><span>Project label in the Factory</span><input id="projectSettingsName" required><small>Internal project name. It is not published as the website title.</small></label>
+              <label class="field form-span"><span>Website title shown to visitors</span><input id="projectSettingsSiteTitle" maxlength="160" placeholder="e.g. Megabrain Hints, Tips and Types"><small>Public website name. Leave empty if the site should not show a site title.</small></label>
+              <label class="field form-span"><span>Site subtitle</span><input id="projectSettingsSiteSubtitle" maxlength="240" placeholder="Optional subtitle"><small>Optional public subtitle. Themes may use it where their design provides space.</small></label>
+            </div>
+          </details>
+
+          <details class="settings-accordion">
+            <summary><span><strong>Source &amp; project</strong><small>Content source and technical project information managed by TransLucid Web Factory.</small></span></summary>
+            <div class="settings-accordion-body form-grid">
+              <label class="field"><span>Content source</span><input id="projectSettingsSource" readonly></label>
+              <div id="projectSettingsTextActions" class="form-span" hidden><button id="projectSettingsTextImport" class="button secondary" type="button">Choose updated source file / ZIP</button><button id="projectSettingsTextFolderImport" class="button secondary" type="button" hidden>Choose updated Markdown folder</button><p>Reimport replaces imported pages and images. Then run Check website → Build → Preview.</p><div id="projectSettingsTextResult" class="result-banner neutral" hidden></div></div>
+              <div id="projectSettingsDocumentActions" class="form-span" hidden><label id="projectSettingsDocumentLanguageField" hidden>Document language<select id="projectSettingsDocumentLanguage"></select></label><button id="projectSettingsDocumentImport" class="button secondary" type="button">Choose updated document</button><p>Import the updated DOCX or ODT, then run Check website → Build → Preview.</p><div id="projectSettingsDocumentResult" class="result-banner neutral" hidden></div></div>
+              <label class="field form-span"><span>Project folder</span><input id="projectSettingsFolder" readonly><small>The folder on this computer that belongs to this TWF project.</small></label>
+              <div class="form-span"><button id="projectSettingsOpenFolder" class="button secondary" type="button">Open project folder</button></div>
+            </div>
+          </details>
+
+          <details id="photoGalleryPanel" class="settings-accordion">
+            <summary><span><strong>Photo gallery</strong><small>Grid, masonry or slideshow on a page.</small></span></summary>
+            <div class="settings-accordion-body form-grid">
+              <label class="field"><span>Page</span><select id="galleryPage"></select><button id="galleryNewPageOpen" type="button" class="button secondary">New page…</button></label>
+              <div id="galleryNewPageFields" class="field form-span" hidden><label><span>Page name (also used in the menu)</span><input id="galleryNewPageTitle" placeholder="e.g. My best photos" maxlength="200"></label><label><span>Menu location</span><select id="galleryNewPageParent"></select></label><label><span>Menu order (lower numbers first)</span><input id="galleryNewPageOrder" type="number" min="0" max="9999" value="100"></label><div><button id="galleryNewPageCreate" type="button" class="button primary">Create page</button><button id="galleryNewPageCancel" type="button" class="button secondary">Cancel</button></div><small>Choose Homepage for the main menu, or an existing page for a submenu. After creating, click Save gallery to place your photos there.</small><div id="galleryNewPageResult" aria-live="polite"></div></div>
+              <label class="field"><span>Layout</span><select id="galleryLayout"><option value="grid">Grid</option><option value="masonry">Masonry</option><option value="slideshow">Slideshow</option></select></label>
+              <label class="field form-span"><span>Gallery title (optional)</span><input id="galleryTitle"></label>
+              <label class="field form-span"><span>Add photos</span><input id="galleryUploads" type="file" accept=".png,.jpg,.jpeg,.gif,.webp" multiple><small>Up to 8 MB each. Photos upload in small chunks; progress appears below.</small></label>
+              <div class="form-span"><select id="galleryDocument"><option value="">Choose an imported document image…</option></select><button id="galleryAddDocument" type="button" class="button secondary">Add image</button></div>
+              <div id="gallerySaveToolbar" class="form-span gallery-save-toolbar" hidden><div><strong>Save your photo gallery</strong><div id="galleryResult" aria-live="polite"></div></div><button id="gallerySave" type="button" class="button primary">Save gallery</button></div>
+              <div id="galleryItems" class="form-span"></div>
+              <p class="form-span">After saving, run Check website → Build → Preview. Photos are preserved independently of source updates.</p>
+            </div>
+          </details>
+
+          <details id="documentHeroPanel" class="settings-accordion" hidden>
+            <summary><span><strong>Main image</strong><small>Replace the theme fallback with your own image.</small></span></summary>
+            <div class="settings-accordion-body form-grid">
+              <label class="field form-span"><span>Image source</span><select id="documentHeroMode"><option value="fallback">Use theme fallback</option><option value="theme">Choose from theme images</option><option value="library">Choose from project media library</option><option value="document">Choose from imported document images</option><option value="upload">Upload an image</option></select></label>
+              <label id="documentHeroThemeField" class="field form-span" hidden><span>Theme image</span><select id="documentHeroTheme"></select><small>Select an image below in Theme images. Save a changed theme first.</small></label>
+              <label id="documentHeroLibraryField" class="field form-span" hidden><span>Library image</span><select id="documentHeroLibrary"></select></label>
+              <label id="documentHeroImageField" class="field form-span" hidden><span>Document image</span><select id="documentHeroImage"></select></label>
+              <label id="documentHeroUploadField" class="field form-span" hidden><span>Image file</span><input id="documentHeroUpload" type="file" accept=".png,.jpg,.jpeg,.gif,.webp"><small>PNG, JPEG, GIF or WebP, up to 8 MB. Leave empty to keep an existing uploaded main image.</small></label>
+              <label class="field"><span>Use on</span><select id="documentHeroScope"><option value="home">Homepage only</option><option value="all">All pages without their own image</option></select></label>
+              <label class="field"><span>Image description (alt text)</span><input id="documentHeroAlt" maxlength="500"></label>
+              <div class="form-span"><img id="documentHeroPreview" alt="Selected main image preview" style="display:block;max-width:100%;max-height:220px;object-fit:contain" hidden></div>
+              <div class="form-span"><button id="documentHeroSave" class="button secondary" type="button">Save main image</button><p>The image is saved separately and stays selected after source updates. Then run Check website → Build → Preview.</p><div id="documentHeroResult" class="result-banner neutral" aria-live="polite">Choose an image source.</div></div>
+            </div>
+          </details>
+
+          <details class="settings-accordion">
+            <summary><span><strong>Theme &amp; presentation</strong><small>Select the theme and configure its presentation features.</small></span></summary>
+            <div class="settings-accordion-body">
+              <div class="form-grid">
+                <label class="field form-span"><span>Theme</span><select id="projectSettingsTheme" hidden aria-hidden="true" tabindex="-1"><option value="">Loading themes…</option></select><strong id="themeGalleryCurrent" aria-live="polite">Loading themes…</strong><small>Changing the theme requires checking and rebuilding the website.</small></label>
+                <div class="form-span"><button id="themeGalleryOpen" class="button secondary" type="button">Choose theme…</button></div>
+                <div class="form-span theme-preview-row" hidden><button id="themePreviewBtn" class="button secondary" type="button">Preview Theme</button><small>Shows the current project in the selected theme without changing the saved project or theme.</small></div>
+              </div>
+              <section class="theme-capabilities-panel" id="twfWebsiteFeatures">
+                <h3>Website features</h3>
+                <label class="field"><span>Site search</span><select id="projectSettingsSiteSearch"><option value="off">Off (default)</option><option value="on">On</option></select><small>Search the published website index locally in the visitor’s browser. Available independently of the theme; rebuild after changing.</small></label>
+              </section>
+              <details class="theme-gallery-details"><summary>Theme options &amp; information</summary>
+              <section id="projectThemeContract" class="theme-contract-panel" hidden aria-live="polite">
+                <div class="theme-contract-head"><div><h3>Theme Contract</h3><p id="projectThemeContractSummary">Checking compatibility with RP engine 2.</p></div><span id="projectThemeContractState" class="theme-contract-state checking">Checking…</span></div>
+                <div id="projectThemeContractIssues" class="theme-contract-issues"></div>
+              </section>
+              <section id="projectThemeCapabilities" class="theme-capabilities-panel" hidden aria-live="polite">
+                <div class="theme-capabilities-head"><div><h3>Theme features</h3><p>Capabilities supplied by the selected theme.</p></div><span id="projectThemeCapabilitiesBadge" class="theme-contract-state valid">0 available</span></div>
+                <div id="projectThemeCapabilitiesGrid" class="theme-capabilities-grid"></div>
+                <div id="projectThemeCapabilitiesEmpty" class="theme-capabilities-empty" hidden></div>
+              </section>
+              <section id="projectThemeMedia" class="theme-media-panel" hidden aria-live="polite">
+                <div class="theme-media-head"><div><h3>Theme images</h3><p id="projectThemeMediaIntro">Images supplied by the selected theme.</p></div><span id="projectThemeMediaBadge" class="theme-media-badge">0 available</span></div>
+                <p id="projectThemeHeroSummary"></p><div id="projectThemeMediaGrid" class="theme-media-grid"></div>
+                <div id="projectThemeMediaEmpty" class="theme-media-empty" hidden></div>
+                <details id="projectThemeMediaGuidelines" class="theme-media-guidelines" hidden><summary>Image guidelines for this theme</summary><pre id="projectThemeMediaGuidelinesText"></pre></details>
+              </section>
+              </details>
+            </div>
+          </details>
+
+          <details class="settings-accordion">
+            <summary><span><strong>AI &amp; Content Protection</strong><small>Choose how compliant AI crawlers may access your website.</small></span></summary>
+            <div class="settings-accordion-body form-grid">
+              <label class="field form-span"><span>AI crawling policy</span>
+                <select id="projectSettingsAiCrawlPolicy">
+                  <option value="open">Open — allow crawlers (default)</option>
+                  <option value="balanced">Balanced — discourage training crawlers, keep AI search accessible</option>
+                  <option value="protected">Protected — discourage more known AI crawlers</option>
+                </select>
+                <small>Generates rules in robots.txt. These rules are voluntary; they cannot prevent copying a public website. Server-side bot blocking requires your hosting provider or a service such as Cloudflare. Existing hand-edited robots.txt files need review after a build.</small>
+              </label>
+            </div>
+          </details>
+
+          <details class="settings-accordion">
+            <summary><span><strong>Footer</strong><small>Copyright, owner, contact and public footer links.</small></span></summary>
+            <div class="settings-accordion-body form-grid">
+              <label class="field"><span>Owner / company</span><input id="projectSettingsFooterOwner" maxlength="160" placeholder="e.g. Wide Open Windows"></label>
+              <label class="field"><span>Copyright year</span><input id="projectSettingsFooterCopyright" maxlength="20" placeholder="Auto (current year)"><small>Leave empty for the current year; a range is also allowed.</small></label>
+              <label class="field form-span"><span>Contact email</span><input id="projectSettingsFooterEmail" type="email" maxlength="254" placeholder="Optional public email address"><small>RP obfuscates this address in generated HTML to reduce simple email harvesting.</small></label>
+              <label class="field"><span>Privacy page</span><input id="projectSettingsPrivacyUrl" maxlength="500" placeholder="/privacy/"></label>
+              <label class="field"><span>Cookie page</span><input id="projectSettingsCookieUrl" maxlength="500" placeholder="/cookies/"></label>
+              <div class="field form-span footer-options"><span>Show in footer</span>
+                <label><input id="projectSettingsFooterHome" type="checkbox"> Home</label>
+                <label><input id="projectSettingsFooterContact" type="checkbox"> Contact email</label>
+                <label><input id="projectSettingsFooterPrivacy" type="checkbox"> Privacy</label>
+                <label><input id="projectSettingsFooterCookies" type="checkbox"> Cookies</label>
+                <label><input id="projectSettingsFooterRss" type="checkbox"> RSS feed</label>
+              </div>
+            </div>
+          </details>
+
+          <details class="settings-accordion">
+            <summary><span><strong>Privacy &amp; Analytics</strong><small>Analytics and consent settings will live here.</small></span></summary>
+            <div class="settings-accordion-body">
+              <p class="settings-coming-soon">No analytics provider is configured. Analytics &amp; consent will be added as a separate capability.</p>
+            </div>
+          </details>
+
+          <details class="settings-accordion">
+            <summary><span><strong>Reset project</strong><small>Start again from the source, with default settings.</small></span></summary>
+            <div class="settings-accordion-body"><p>Keep the source and project name. Reset the theme and settings, and remove the media library, galleries, TWF-created pages and generated builds. A recovery copy is created first.</p><button id="resetProjectReview" class="button secondary" type="button">Review reset…</button>
+            <div id="resetProjectReviewPanel" hidden><p id="resetProjectSummary"></p><ul id="resetProjectPaths"></ul><label class="field"><span>Type the project name to confirm</span><input id="resetProjectConfirmName" autocomplete="off"></label><button id="resetProjectRun" class="button danger" type="button">Reset project</button></div><div id="resetProjectResult" aria-live="polite"></div></div>
+          </details>
+
+          <details class="settings-accordion">
+            <summary><span><strong>Navigation and content</strong><small>Menu visibility, website language and authored HTML.</small></span></summary>
+            <div class="settings-accordion-body form-grid">
+              <label class="field"><span>Homepage on source updates</span><select id="projectSettingsHomepagePolicy"><option value="automatic">Use source homepage rules</option><option value="preserve">Preserve the current homepage</option></select></label>
+              <label class="field"><span>Visible items per menu section</span><input id="projectSettingsNavigationLimit" type="number" min="0" max="10000" value="0"><small>0 = Unlimited (default). A positive limit adds Show more.</small></label>
+              <label class="field"><span>Default website language</span><select id="projectSettingsWebsiteLanguage"><option value="en">English</option><option value="nl">Nederlands</option></select><small>Fallback for pages without language metadata. Page content stays in its authored language.</small></label>
+              <label class="field form-span"><span><input id="projectSettingsMultilingual" type="checkbox"> Multilingual website / Meertalige website</span><small>Uses language: nl/en and a shared translation_key in source metadata. Menus follow the current page language. Only existing published translations appear in the language switch. Keep home: yes on the main homepage only; use language-home: yes for another language homepage.</small></label>
+              <label class="field form-span"><span>Website folder</span><input id="projectSettingsWebsiteFolder" placeholder="C:/Users/YourName/Documents/Sites/MySite"><small>TWF tracks every file and subfolder here against the previous package. Changes are preserved before Build. Leave empty to disable tracking.</small></label>
+              <label class="field form-span"><span>Only local / Alleen lokaal</span><textarea id="projectSettingsLocalOnlyPaths" rows="3" placeholder="@notes"></textarea><small>Folders starting with @ are always local-only, in every project and at every depth. Add other relative folders or files here, one per line. Originals stay untouched; excluded from Build and Package.</small></label>
+              <div class="field form-span"><button type="button" id="websiteChangesReview" class="button secondary">Website changes</button><small>Review preserved files and resolve conflicts with generated files.</small></div>
+              <label class="field form-span"><span>HTML source folder</span><input id="projectSettingsAuthoredSource" placeholder="C:/Users/YourName/Documents/Sites/MySite"><small>Optional read-only folder containing your authored index.html pages. Do not use dist or other generated output.</small></label>
+              <div class="field form-span"><span>WOW presentation</span><label><input id="projectSettingsWowSimple" type="checkbox"> Simple menu without Explore</label><label><input id="projectSettingsWowBackgrounds" type="checkbox"> Use page images as covering backgrounds</label><label><input id="projectSettingsWowImmersive" type="checkbox"> Keep the immersive homepage dark</label></div>
+              <label class="field form-span"><span><input id="projectSettingsAuthoredHtml" type="checkbox"> Use marked HTML from the configured read-only source as the page content</span><small>For projects with an HTML source folder. Rebuild reads between RP:CONTENT-START and RP:CONTENT-END. Title and background come from the current source metadata.</small></label>
+              <div id="projectSettingsPublicationGate" class="field form-span" hidden><label><span>Website URL for this copy</span><input id="projectSettingsPublicationDestination" type="url" placeholder="https://example.com/new-site/"></label><label><input id="projectSettingsConfirmPublication" type="checkbox"> Confirm this destination and enable publishing for the copy</label><small>Hosting credentials must be entered separately for the copied project.</small></div>
+            </div>
+          </details>
+          <details class="settings-accordion">
+            <summary><span><strong>Duplicate project</strong><small>Create an independent working copy.</small></span></summary>
+            <div class="settings-accordion-body form-grid"><label class="field"><span>Copy name</span><input id="duplicateProjectName" maxlength="160"></label><label class="field"><span>New project ID</span><input id="duplicateProjectId" pattern="[A-Za-z0-9][A-Za-z0-9_-]*"></label><p class="form-span">Content, media and theme settings are copied. Generated builds, credentials and submissions are excluded. External authored HTML is copied into the new project. Publishing starts disabled.</p><button id="duplicateProjectRun" type="button" class="button secondary">Create copy</button><div id="duplicateProjectResult" class="form-span" aria-live="polite"></div></div>
+          </details>
+          <details class="settings-accordion delete-project-section">
+            <summary><span><strong>Delete project</strong><small>Remove this project and its Factory-owned files from this computer.</small></span></summary>
+            <div class="settings-accordion-body">
+              <p>This removes the complete project folder from TransLucid Web Factory, including generated graphs, builds, previews, cache and managed source copies stored inside the project. Source files elsewhere on your computer are never targeted.</p>
+              <button id="deleteProjectBtn" class="button danger" type="button">Delete Project…</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="project-settings-footer">
+          <div id="projectSettingsMessage" class="result-banner neutral">Changes are saved to this TWF project.</div>
+          <div class="modal-actions"><button id="projectSettingsCancel" class="button secondary" type="button">Close</button><button id="projectSettingsSave" class="button primary" type="submit">Save Settings</button></div>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div id="newProjectModal" class="modal-backdrop" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="newProjectTitle">
+      <div class="modal-head">
+        <div><h2 id="newProjectTitle">Create a website</h2></div>
+        <button id="newProjectClose" class="icon-button" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="newProjectForm">
+        <div class="form-grid">
+          <label class="field"><span>Website name</span><input id="newProjectName" required placeholder="My website"></label>
+          <label class="field"><span>Content source</span><select id="newProjectSource"><option value="blank">Empty website</option><option value="native">Ready-made website (sample pages)</option><option value="rpjson">TWF JSON</option><option value="thebrain">TheBrain</option><option value="spreadsheet">Spreadsheet</option><option value="document">Office document (DOCX / ODT)</option><option value="markdown">Markdown (file / folder / ZIP)</option><option value="opml">OPML (Outline document)</option></select><small>Choose an empty website, editable sample pages, or your own content source.</small></label>
+          <label id="newProjectRpJsonField" class="field form-span" hidden><span>TWF JSON file</span><input id="newProjectRpJson" type="file" accept=".json,application/json"><small>Choose a TWF JSON file containing website pages and their relationships. Other JSON structures are not supported here.</small></label>
+          <div id="newProjectTextField" class="field form-span" hidden><label><span id="newProjectTextLabel">Markdown source</span><input id="newProjectText" type="file" accept=".md,.markdown,.zip"></label><label id="newProjectTextFolderField"><span>Or choose a Markdown folder</span><input id="newProjectTextFolder" type="file" webkitdirectory multiple></label><small id="newProjectTextHelp">A single file splits at headings; a folder or ZIP uses one page per Markdown file. Include local images with folder/ZIP. Reimport replaces imported pages and images.</small></div>
+          <label id="newProjectDocumentField" class="field form-span" hidden><span>Office document</span><input id="newProjectDocument" type="file" accept=".docx,.odt"><small>Title becomes the homepage; headings become pages. Reimport replaces imported content. Embedded raster images, lists and merged table cells are imported; custom formatting may require review.</small></label>
+          <label id="newProjectSpreadsheetField" class="field form-span" hidden><span>Spreadsheet file</span><input id="newProjectSpreadsheet" type="file" accept=".xlsx,.ods,.csv,application/vnd.oasis.opendocument.spreadsheet,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"><small>Choose the file anywhere on your computer. For Excel (.xlsx) and Calc (.ods), TWF reads the <b>Pages</b> sheet and optional <b>Relations</b> sheet.</small><a href="TWF-spreadsheet-example.csv" download>Download example spreadsheet (CSV)</a></label>
+          <label id="newProjectSpreadsheetMediaField" class="field form-span" hidden><span>Media folder <small>(optional)</small></span><input id="newProjectSpreadsheetMedia" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.avif,image/*" webkitdirectory directory multiple><small>If the spreadsheet uses the <b>image</b> column, choose the folder that contains those images. Image paths are relative, for example <b>media/welcome.jpg</b>. Missing images are reported and omitted until you import again with the matching media folder.</small></label>
+          <fieldset class="form-span" id="newProjectThemes">
+            <legend>Web Factory themes</legend>
+            <p id="newProjectThemeStatus" role="status"></p>
+            <div id="newProjectThemeCards"></div>
+          </fieldset>
+        </div>
+        <div id="newProjectMessage" class="result-banner neutral" role="status"></div>
+        <div class="modal-actions"><button id="newProjectCancel" class="button secondary" type="button">Cancel</button><button id="newProjectCreate" class="button primary" type="submit">Create website</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div id="graphInspectorModal" class="modal-backdrop" hidden>
+    <section class="modal-card inspector-card" role="dialog" aria-modal="true" aria-labelledby="graphInspectorTitle">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Current project</div>
+          <h2 id="graphInspectorTitle">Graph Inspector</h2>
+          <p id="graphInspectorSubtitle">Read-only overview of graph.json.</p>
+        </div>
+        <button id="graphInspectorClose" class="icon-button" type="button" aria-label="Close">×</button>
+      </div>
+
+      <div id="graphInspectorMessage" class="result-banner neutral">Loading graph…</div>
+
+      <div id="graphInspectorContent" hidden>
+        <div class="graph-stats">
+          <div class="graph-stat"><strong id="graphNodeCount">0</strong><span>Nodes</span></div>
+          <div class="graph-stat"><strong id="graphRelationCount">0</strong><span>Relations</span></div>
+          <div class="graph-stat"><strong id="graphWarningCount">0</strong><span>Warnings</span></div>
+        </div>
+
+        <section class="inspector-section">
+          <div class="inspector-section-head">
+            <div><h3>Nodes</h3><p>Pages and structural thoughts found in graph.json.</p></div>
+            <input id="graphSearch" class="graph-search" type="search" placeholder="Filter nodes…">
+          </div>
+          <div class="graph-table-wrap">
+            <table class="graph-table">
+              <thead><tr><th>Title</th><th>ID</th><th>Status</th><th>Type</th></tr></thead>
+              <tbody id="graphNodeRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="navigationContractPanel" class="inspector-section" hidden>
+          <div class="inspector-section-head">
+            <div>
+              <h3>Navigation Contract</h3>
+              <p id="navigationContractSummary">Checking canonical navigation structure.</p>
+            </div>
+            <span id="navigationContractState" class="theme-contract-state checking">Checking…</span>
+          </div>
+          <div id="navigationContractIssues" class="theme-contract-issues"></div>
+        </section>
+
+        <section id="metadataSeoContractPanel" class="inspector-section" hidden>
+          <div class="inspector-section-head">
+            <div>
+              <h3>Metadata &amp; SEO Contract</h3>
+              <p id="metadataSeoContractSummary">Checking canonical metadata and SEO readiness.</p>
+            </div>
+            <span id="metadataSeoContractState" class="theme-contract-state checking">Checking…</span>
+          </div>
+          <div id="metadataSeoContractIssues" class="theme-contract-issues"></div>
+        </section>
+
+        <section class="inspector-section">
+          <div class="inspector-section-head"><div><h3>Checks</h3><p>Simple structural checks. No files are changed.</p></div></div>
+          <div id="graphWarnings" class="graph-warnings"></div>
+        </section>
+      </div>
+
+      <div class="modal-actions">
+        <button id="graphInspectorDone" class="button primary" type="button">Done</button>
+      </div>
+    </section>
+  </div>
+
+
+  <div id="migratorModal" class="modal-backdrop" hidden>
+    <section class="modal-card migrator-card" role="dialog" aria-modal="true" aria-labelledby="migratorTitle">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Existing website</div>
+          <h2 id="migratorTitle">Migrator</h2>
+          <p>Analyse a local website copy before importing it into TransLucid Web Factory. Analysis is read-only.</p>
+        </div>
+        <button id="migratorClose" class="icon-button" type="button" aria-label="Close">×</button>
+      </div>
+
+      <form id="migratorForm">
+        <label class="field">
+          <span>Website folder</span>
+          <input id="migratorPath" required placeholder="C:\path\to\existing-website">
+          <small>Use a local copy of the website. TWF will inspect it but will not change it.</small>
+        </label>
+        <div class="modal-actions">
+          <button id="migratorCancel" class="button secondary" type="button">Cancel</button>
+          <button id="migratorAnalyse" class="button primary" type="submit">Analyse Website</button>
+        </div>
+      </form>
+
+      <div id="migratorMessage" class="result-banner neutral">Choose a website folder to analyse.</div>
+
+      <div id="migratorResults" hidden>
+        <div class="graph-stats migrator-stats">
+          <div class="graph-stat"><strong id="migratorHtmlCount">0</strong><span>HTML pages</span></div>
+          <div class="graph-stat"><strong id="migratorCssCount">0</strong><span>Stylesheets</span></div>
+          <div class="graph-stat"><strong id="migratorMediaCount">0</strong><span>Media files</span></div>
+          <div class="graph-stat"><strong id="migratorAssetCount">0</strong><span>Other assets</span></div>
+        </div>
+
+        <section class="inspector-section">
+          <div class="inspector-section-head"><div><h3>What RP found</h3><p>A first inventory for a future migration.</p></div></div>
+          <div id="migratorFindings" class="graph-warnings"></div>
+        </section>
+
+        <section class="inspector-section">
+          <div class="inspector-section-head"><div><h3>Next step</h3><p>Import is deliberately not automatic yet.</p></div></div>
+          <div class="migration-next">
+            The analyser is the first safe Migrator step. A later release will turn this inventory into a new TWF project while preserving URLs, content, metadata, media and theme assets as far as possible.
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+
+  <div id="importReportModal" class="modal-backdrop" hidden>
+    <section class="modal-card import-report-card" role="dialog" aria-modal="true" aria-labelledby="importReportTitle">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Source report</div>
+          <h2 id="importReportTitle">TheBrain import report</h2>
+          <p id="importReportSubtitle">What TransLucid Web Factory found and how it interpreted the source.</p>
+        </div>
+        <button id="importReportClose" class="icon-button" type="button" aria-label="Close">×</button>
+      </div>
+
+      <div id="importReportMessage" class="result-banner neutral">Loading report…</div>
+
+      <div id="importReportContent" hidden>
+        <div class="graph-stats import-report-stats">
+          <div class="graph-stat"><strong id="importReportNodes">0</strong><span>Thoughts</span></div>
+          <div class="graph-stat"><strong id="importReportRelations">0</strong><span>Relations</span></div>
+          <div class="graph-stat"><strong id="importReportMedia">0</strong><span>Project media</span></div>
+        </div>
+
+        <section class="inspector-section">
+          <div class="inspector-section-head"><div><h3>Source interpretation</h3><p>How TransLucid Web Factory understood this Brain.</p></div></div>
+          <div class="import-report-grid">
+            <div><b>Brain type</b><span id="importReportMode">—</span></div>
+            <div><b>Homepage</b><span id="importReportHome">—</span></div>
+            <div><b>Source protected</b><span id="importReportReadOnly">—</span></div>
+            <div><b>Last synchronized</b><span id="importReportSyncedAt">—</span></div>
+          </div>
+        </section>
+
+        <section class="inspector-section">
+          <div class="inspector-section-head"><div><h3>Changes in this import</h3><p>What changed since the previous website-content update.</p></div></div>
+          <div id="importReportChanges" class="graph-warnings"></div>
+        </section>
+
+        <section class="inspector-section">
+          <div class="inspector-section-head"><div><h3>Recommendations</h3><p>Optional suggestions based on the imported Brain. TransLucid Web Factory does not change your Brain.</p></div></div>
+          <div id="importReportRecommendations" class="graph-warnings"></div>
+        </section>
+
+        <section class="inspector-section">
+          <div class="inspector-section-head"><div><h3>Automatic choices &amp; attention points</h3><p>Useful information before the next check.</p></div></div>
+          <div id="importReportNotes" class="graph-warnings"></div>
+        </section>
+
+        <details class="run-details">
+          <summary>Technical details</summary>
+          <pre id="importReportOutput"></pre>
+        </details>
+      </div>
+
+      <div class="modal-actions">
+        <button id="importReportSave" class="button secondary" type="button" disabled>Save report</button>
+        <button id="importReportDone" class="button primary" type="button">Done</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+<div id="formsModal" class="modal-backdrop" hidden>
+    <section class="modal-card forms-card" role="dialog" aria-modal="true" aria-labelledby="formsTitle">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Current project</div>
+          <h2 id="formsTitle">Forms</h2>
+          <p id="formsSubtitle">Email delivery and submitted form responses for this project.</p>
+        </div>
+        <button id="formsClose" class="icon-button" type="button" aria-label="Close" onclick="var m=document.getElementById('formsModal');m.hidden=true;m.style.display='none';">×</button>
+      </div>
+
+      <div id="formsMessage" class="result-banner neutral">Loading Forms…</div>
+      <div id="formsContent" hidden>
+        <div class="graph-stats forms-stats">
+          <div class="graph-stat"><strong id="formsAllCount">0</strong><span>Submissions</span></div>
+          <div class="graph-stat"><strong id="formsPendingCount">0</strong><span>Pending</span></div>
+          <div class="graph-stat"><strong id="formsPublishCount">0</strong><span>Publish</span></div>
+          <div class="graph-stat"><strong id="formsPrivateCount">0</strong><span>Private</span></div>
+        </div>
+
+        <section class="inspector-section">
+          <div class="inspector-section-head">
+            <div><h3>Email delivery</h3><p>Generic SMTP settings are stored in the private project configuration and are never included in public output.</p></div>
+          </div>
+          <form id="formsSmtpForm">
+            <div class="form-grid">
+              <label class="field"><span>Transport</span><select id="formsTransport"><option value="smtp">SMTP</option><option value="mail">PHP mail</option><option value="none">No email</option></select></label>
+              <label class="field"><span>Recipient</span><input id="formsRecipient" type="email"></label>
+              <label class="field form-span"><span>Email subject</span><input id="formsSubject" type="text" maxlength="180" placeholder="Website form"><small>Used when a form does not define its own subject.</small></label>
+              <label class="field"><span>From address</span><input id="formsFrom" type="email"></label>
+              <label class="field"><span>From name</span><input id="formsFromName"></label>
+              <label class="field"><span>SMTP host</span><input id="formsHost"></label>
+              <label class="field"><span>Port</span><input id="formsPort" type="number" min="1" max="65535"></label>
+              <label class="field"><span>Security</span><select id="formsSecurity"><option value="starttls">STARTTLS</option><option value="tls">TLS</option><option value="ssl">SSL</option><option value="none">None</option></select></label>
+              <label class="field"><span>Username</span><input id="formsUsername" autocomplete="off"></label>
+              <label class="field form-span"><span>Password</span><input id="formsPassword" type="password" autocomplete="new-password" placeholder="Enter password when saving SMTP settings"><small id="formsPasswordHint"></small></label>
+            </div>
+            <div class="modal-actions forms-inline-actions">
+              <div class="forms-action-group"><button id="formsTestMail" class="button secondary" type="button">Send Test Email</button><div id="formsTestMailStatus" class="forms-local-status" aria-live="polite"></div></div>
+              <div class="forms-action-group"><button id="formsSaveMail" class="button primary" type="submit">Save Email Settings</button><div id="formsSaveMailStatus" class="forms-local-status" aria-live="polite"></div></div>
+            </div>
+          </form>
+        </section>
+
+        <section class="inspector-section">
+          <div class="inspector-section-head">
+            <div><h3>Submissions</h3><p>Every submission is stored before email is attempted. Moderate responses here without editing the source file.</p></div>
+            <button id="formsRefreshSubmissions" class="button secondary" type="button">Refresh</button>
+          </div>
+          <div id="formsSubmissions" class="forms-submissions"></div>
+        </section>
+      </div>
+
+      <div class="modal-actions"><button id="formsDone" class="button primary" type="button" onclick="var m=document.getElementById('formsModal');m.hidden=true;m.style.display='none';">Done</button></div>
+    </section>
+  </div>
+
+  <script src="project-selection.js?v=r26b"></script>
+  <script src="app.js?v=rc1-preview-flow-fix"></script>
+  <script src="theme-gallery/gallery.js?v=rc1-preview-indicator"></script>
+  <script src="project-workspace.js?v=rc1-materials"></script>
+<link rel="stylesheet" href="media-library.css?v=2">
+<script src="media-library.js?v=2"></script>
+<script src="favicon-settings.js?v=rc1-materials"></script>
+<script src="pages.js?v=r26h"></script>
+  <script src="transfer.js?v=r24h"></script>
+<script src="recovery.js?v=r24h"></script>
+<script src="files.js?v=r24g"></script>
+<script src="step-workflow.js?v=rc1-preview-flow-fix"></script>
+<script src="interface-polish.js?v=revision23"></script>
+
+<dialog id="acknowledgementsDialog" aria-labelledby="acknowledgementsTitle">
+  <div class="acknowledgements-head"><h2 id="acknowledgementsTitle">Acknowledgements</h2><button id="acknowledgementsClose" class="button secondary" type="button" autofocus>Close</button></div>
+  <pre id="acknowledgementsText" aria-live="polite"></pre>
+</dialog>
+<script src="acknowledgements.js?v=0.5.7"></script>
+<script src="public-url.js?v=rc1-publish-workflow"></script>
+<dialog id="aboutTlfDialog" aria-labelledby="aboutTlfTitle"><div class="acknowledgements-head"><h2 id="aboutTlfTitle">TransLucid Web Factory</h2><button id="aboutTlfClose" class="button secondary" type="button" autofocus>Close</button></div><p><strong id="aboutTlfApplicationVersion">TWF 1.0.0</strong></p><p id="aboutTlfBuildVersion">Loading version information…</p><p>Easy website publishing</p><p><a href="release-notes.html" target="_blank" rel="noopener">What’s new / Wat is nieuw?</a></p></dialog>
+<dialog id="tlfUpdatesDialog" aria-labelledby="tlfUpdatesTitle" style="max-width:620px">
+<div class="acknowledgements-head"><h2 id="tlfUpdatesTitle" style="color:#173b55">Check for Updates</h2><button id="tlfUpdatesClose" class="button secondary" type="button" autofocus>Close</button></div>
+<p id="tlfUpdateStatus" role="status" aria-live="polite">Choose Check for Updates to check the update server.</p>
+<div id="tlfUpdateLinks" hidden><p id="tlfUpdateSummary" style="white-space:pre-wrap"></p><p><span id="tlfUpdateDownloadItem" hidden><a id="tlfUpdateDownloadLink" target="_blank" rel="noopener noreferrer">Download</a><span aria-hidden="true"> · </span></span><a id="tlfUpdateNotesLink" target="_blank" rel="noopener noreferrer">Release notes</a></p></div>
+<p><a href="https://lucid.wideopenwindows.be/" target="_blank" rel="noopener noreferrer">Visit the TWF website</a></p><button id="tlfUpdateRetry" class="button secondary" type="button">Check again</button>
+</dialog>
+<script src="version-about.js?v=r26k"></script>
+<dialog id="websiteChangesDialog" aria-labelledby="websiteChangesTitle" style="max-width:850px;width:90%;max-height:85vh;overflow:auto">
+<h2 id="websiteChangesTitle">Website changes</h2>
+<p id="websiteChangesSummary"></p>
+<div id="websiteChangesList"></div>
+<p><button type="button" class="button secondary" id="websiteChangesRefresh">Refresh</button> <button type="button" class="button" id="websiteChangesClose">Close</button></p>
+</dialog>
+<script src="website-workspace.js?v=0.5.29-r3"></script>
+<link rel="stylesheet" href="desktop-appearance.css?v=r24">
+<link rel="stylesheet" href="desktop-shell.css?v=rc1-local-themes-contrast">
+<script src="desktop-shell.js?v=rc1-publish-workflow"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+TWF 1.0.0 — release notes
+Eight standard themes, local website creation, content import, site search, preview, SFTP publishing and recovery, file manager, Light/Dark workspace. Final fixes: checkbox sizing, persistent action buttons, explicit Build/Preview workflow, private folders and upload protection, transfer state retry.

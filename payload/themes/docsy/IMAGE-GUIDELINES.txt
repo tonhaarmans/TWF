@@ -1,0 +1,4 @@
+Docsy / TLF image guidance
+- Home hero: wide landscape image, ideally 16:9 or wider; optional.
+- Page lead images: landscape preferred; meaningful alt text required.
+- Documentation should remain usable without decorative imagery.

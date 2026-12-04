@@ -1,0 +1,22 @@
+{
+  "project_id": "field-notes-magazine",
+  "name": "Field Notes Magazine",
+  "site_title": "Field Notes",
+  "site_subtitle": "A Journal of Nature, Ideas, and Culture",
+  "project_type": "default",
+  "content_source": "native",
+  "theme": "atlas",
+  "website_language": "en",
+  "preview": {
+    "port": 8787
+  },
+  "theme_settings": {
+    "_capabilities": {
+      "atlas": {
+        "hero_style": "full",
+        "home_cards": "detailed",
+        "footer_style": "full"
+      }
+    }
+  }
+}

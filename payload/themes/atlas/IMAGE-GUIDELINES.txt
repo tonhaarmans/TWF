@@ -1,0 +1,36 @@
+Atlas image guidelines — v0.2.1
+
+Atlas can be used without images. When images are supplied, the theme treats them as editorial feature images.
+
+Recommended page / hero images
+- Prefer landscape images.
+- Recommended aspect ratio: about 3:2 or 16:10.
+- Recommended minimum size: 1200 x 800 px.
+- Keep the main subject away from the extreme edges.
+- Prefer calm images with one clear visual idea.
+- Avoid important text inside images; Atlas may crop images responsively.
+- Avoid very busy collages and screenshots as hero images unless the page specifically requires them.
+
+Section-card images
+- Atlas crops these more strongly.
+- Use simple compositions that remain understandable at thumbnail size.
+- The centre of the image should contain the important visual information.
+
+Spreadsheet Source
+Example:
+  image
+  media/welcome.jpg
+
+The path is stored as canonical RP media after import. Atlas decides how it is presented.
+
+Theme media library
+Atlas is prepared for an optional theme media library. A later RP step can provide reusable theme images such as:
+  @atlas/welcome
+  @atlas/about
+  @atlas/services
+  @atlas/resources
+  @atlas/contact
+  @atlas/network
+  @atlas/knowledge
+
+Those aliases are a planned theme-media contract; they are NOT active in RP Core yet.

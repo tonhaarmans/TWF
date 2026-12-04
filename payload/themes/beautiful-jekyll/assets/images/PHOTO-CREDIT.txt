@@ -1,0 +1,4 @@
+Fallback hero photo: background-pexels-therato-3472764.jpg
+Source: Docsy upstream example assets / Pexels contributor therato.
+Used here only as the Beautiful Jekyll theme fallback/demo hero.
+A project-supplied hero image always takes precedence.

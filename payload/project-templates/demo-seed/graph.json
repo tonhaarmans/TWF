@@ -1,0 +1,73 @@
+{
+    "nodes": [
+        {
+            "id": "home",
+            "title": "Welcome",
+            "pageDefined": true,
+            "published": true,
+            "home": true,
+            "content": "<p>Welcome to your new website.</p>",
+            "contentFormat": "html",
+            "status": "published",
+            "type": "page",
+            "url": "/",
+            "factory_parent": "@home",
+            "order": 0,
+            "navigation": "yes",
+            "factory_text": "Welcome to your new website.",
+            "meta": {
+                "navigation": "yes"
+            }
+        },
+        {
+            "id": "factory-page-about",
+            "title": "About",
+            "url": "/about",
+            "pageDefined": true,
+            "published": true,
+            "home": false,
+            "status": "published",
+            "content": "<p>Tell your visitors about yourself or your organisation.</p>",
+            "content_format": "html",
+            "type": "page",
+            "factory_parent": "@home",
+            "order": 10,
+            "navigation": "yes",
+            "factory_text": "Tell your visitors about yourself or your organisation.",
+            "meta": {
+                "navigation": "yes"
+            }
+        },
+        {
+            "id": "factory-page-contact",
+            "title": "Contact",
+            "url": "/contact",
+            "pageDefined": true,
+            "published": true,
+            "home": false,
+            "status": "published",
+            "content": "<p>Add your contact information here.</p>",
+            "content_format": "html",
+            "type": "page",
+            "factory_parent": "@home",
+            "order": 20,
+            "navigation": "yes",
+            "factory_text": "Add your contact information here.",
+            "meta": {
+                "navigation": "yes"
+            }
+        }
+    ],
+    "relations": [
+        {
+            "from": "home",
+            "to": "factory-page-about",
+            "type": "child"
+        },
+        {
+            "from": "home",
+            "to": "factory-page-contact",
+            "type": "child"
+        }
+    ]
+}

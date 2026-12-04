@@ -1,0 +1,14 @@
+{
+  "theme": "blowfish",
+  "purpose": "theme-preview-media",
+  "preview_only": true,
+  "policy": "Project/page media takes precedence. Theme preview media is for representative previews when project media is absent and must not be silently treated as project content in production publishing.",
+  "items": [
+    {
+      "id": "lowkey-default",
+      "file": "../blowfish-preview.jpg",
+      "status": "temporary",
+      "note": "Temporary technical fallback; replace with curated Blowfish-specific preview media."
+    }
+  ]
+}

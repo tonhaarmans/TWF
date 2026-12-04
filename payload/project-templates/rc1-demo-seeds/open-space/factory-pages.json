@@ -1,0 +1,165 @@
+{
+  "nodes": [
+    {
+      "id": "home",
+      "title": "A flexible website for your ideas",
+      "url": "/",
+      "pageDefined": true,
+      "published": true,
+      "home": true,
+      "status": "published",
+      "type": "page",
+      "content": "<h2>Make it your own</h2><p>Open Space brings together articles, photography and useful information in a flexible website. Start with the essentials, then add what your audience needs.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 0,
+      "navigation": "yes",
+      "factory_text": "A clean, versatile theme for blogs, portfolios, projects and more.",
+      "summary": "A clean, versatile theme for blogs, portfolios, projects and more.",
+      "meta": {
+        "navigation": "yes"
+      },
+      "image": "images/hero.jpg",
+      "imageAlt": "A flexible website for your ideas"
+    },
+    {
+      "id": "landscapes",
+      "title": "Exploring Landscapes",
+      "url": "/landscapes",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Light, space and atmosphere in natural landscapes.</p><h2>A closer look</h2><p>Explore the relationship between light, form and texture. Small details can reveal a completely different view of familiar surroundings.</p><p>This example shows how an illustrated article can be presented with comfortable reading controls and a responsive layout.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 10,
+      "navigation": "yes",
+      "factory_text": "Light, space and atmosphere in natural landscapes.",
+      "summary": "Light, space and atmosphere in natural landscapes.",
+      "meta": {
+        "navigation": "yes"
+      },
+      "image": "images/landscape.jpg",
+      "imageAlt": "Exploring Landscapes"
+    },
+    {
+      "id": "nature",
+      "title": "Patterns in Nature",
+      "url": "/nature",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Discover the rhythms of the natural world.</p><h2>A closer look</h2><p>Explore the relationship between light, form and texture. Small details can reveal a completely different view of familiar surroundings.</p><p>This example shows how an illustrated article can be presented with comfortable reading controls and a responsive layout.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 20,
+      "navigation": "yes",
+      "factory_text": "Discover the rhythms of the natural world.",
+      "summary": "Discover the rhythms of the natural world.",
+      "meta": {
+        "navigation": "yes"
+      },
+      "image": "images/nature.jpg",
+      "imageAlt": "Patterns in Nature"
+    },
+    {
+      "id": "architecture",
+      "title": "Space, Form and Light",
+      "url": "/architecture",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>A visual exploration of space and perception.</p><h2>A closer look</h2><p>Explore the relationship between light, form and texture. Small details can reveal a completely different view of familiar surroundings.</p><p>This example shows how an illustrated article can be presented with comfortable reading controls and a responsive layout.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 30,
+      "navigation": "yes",
+      "factory_text": "A visual exploration of space and perception.",
+      "summary": "A visual exploration of space and perception.",
+      "meta": {
+        "navigation": "yes"
+      },
+      "image": "images/architecture.jpg",
+      "imageAlt": "Space, Form and Light"
+    },
+    {
+      "id": "gallery",
+      "title": "Gallery",
+      "url": "/gallery",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>A collection of visual impressions.</p><div data-twf-gallery><a href=\"/images/hero.jpg\"><img src=\"/images/hero.jpg\" alt=\"hero\"></a><a href=\"/images/landscape.jpg\"><img src=\"/images/landscape.jpg\" alt=\"landscape\"></a><a href=\"/images/nature.jpg\"><img src=\"/images/nature.jpg\" alt=\"nature\"></a><a href=\"/images/architecture.jpg\"><img src=\"/images/architecture.jpg\" alt=\"architecture\"></a></div>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 40,
+      "navigation": "yes",
+      "factory_text": "A collection of visual impressions.",
+      "summary": "A collection of visual impressions.",
+      "meta": {
+        "navigation": "yes"
+      }
+    },
+    {
+      "id": "about",
+      "title": "About Open Space",
+      "url": "/about",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>A versatile starter website for TWF.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 50,
+      "navigation": "yes",
+      "factory_text": "A versatile starter website for TWF.",
+      "summary": "A versatile starter website for TWF.",
+      "meta": {
+        "navigation": "yes"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "home",
+      "to": "landscapes",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "nature",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "architecture",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "gallery",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "about",
+      "type": "child"
+    }
+  ]
+}

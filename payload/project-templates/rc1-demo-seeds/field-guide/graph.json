@@ -1,0 +1,211 @@
+{
+  "nodes": [
+    {
+      "id": "home",
+      "title": "Observe. Record. Discover.",
+      "url": "/",
+      "pageDefined": true,
+      "published": true,
+      "home": true,
+      "status": "published",
+      "type": "page",
+      "content": "<h2>A handbook for the curious</h2><p>Field Guide is an illustrative knowledge base for anyone learning to observe the natural world. Start with a field kit, follow a repeatable method, and turn observations into a useful record.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 0,
+      "navigation": "yes",
+      "factory_text": "A practical guide to field observation.",
+      "summary": "A practical guide to field observation.",
+      "meta": {
+        "navigation": "yes"
+      },
+      "image": "images/field-station.jpg",
+      "imageAlt": "Field journal and binoculars beside a wetland"
+    },
+    {
+      "id": "start",
+      "title": "Getting started",
+      "url": "/getting-started",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Start with a small area you can revisit. A familiar place becomes a useful reference for noticing change.</p><h2>Your field kit</h2><ul><li>Notebook and pencil</li><li>Binoculars</li><li>Camera or phone</li><li>Water and suitable clothing</li></ul><div class=\"tlf-panel\"><h3>Field note</h3><p>Keep observations separate from interpretations. Record what you can verify.</p></div>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 10,
+      "navigation": "yes",
+      "factory_text": "Prepare a simple field kit.",
+      "summary": "Prepare a simple field kit.",
+      "meta": {
+        "navigation": "yes"
+      }
+    },
+    {
+      "id": "methods",
+      "title": "Observation methods",
+      "url": "/methods",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Use the same procedure on repeated visits so that notes remain comparable.</p><h2>Before each visit</h2><ol><li>Record date and location.</li><li>Note conditions and time spent observing.</li><li>Write down what you see, including uncertainty.</li></ol><p>For a worked example, consult the <a href=\"/records/\">recording guide</a>.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 20,
+      "navigation": "yes",
+      "factory_text": "Repeatable methods for fieldwork.",
+      "summary": "Repeatable methods for fieldwork.",
+      "meta": {
+        "navigation": "yes"
+      }
+    },
+    {
+      "id": "records",
+      "title": "Recording data",
+      "url": "/records",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>A consistent record makes later comparison possible.</p><h2>Example observation</h2><table><thead><tr><th>Field</th><th>Example</th></tr></thead><tbody><tr><td>Habitat</td><td>Wetland edge</td></tr><tr><td>Weather</td><td>Clear, light breeze</td></tr><tr><td>Duration</td><td>20 minutes</td></tr></tbody></table><h2>Keep the original notes</h2><p>Preserve the original record and add corrections separately.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 30,
+      "navigation": "yes",
+      "factory_text": "Turn observations into useful records.",
+      "summary": "Turn observations into useful records.",
+      "meta": {
+        "navigation": "yes"
+      }
+    },
+    {
+      "id": "habitats",
+      "title": "Habitats",
+      "url": "/habitats",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Habitats provide context for observations. Describe water, vegetation, light and other visible conditions before assigning a habitat label.</p><h2>Wetland edge</h2><p>Look for transitions between open water and vegetation. Avoid disturbing wildlife or trampling the bank.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 40,
+      "navigation": "yes",
+      "factory_text": "Recognise and describe habitat features.",
+      "summary": "Recognise and describe habitat features.",
+      "meta": {
+        "navigation": "yes"
+      }
+    },
+    {
+      "id": "checklist",
+      "title": "Visit checklist",
+      "url": "/checklist",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<h2>Before leaving</h2><ul><li>Charge your camera.</li><li>Check local access rules.</li><li>Prepare a notebook.</li></ul><h2>After returning</h2><p>Label files, transcribe notes and flag uncertainties.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "methods",
+      "order": 50,
+      "navigation": "yes",
+      "factory_text": "A repeatable field visit checklist.",
+      "summary": "A repeatable field visit checklist.",
+      "meta": {
+        "navigation": "yes"
+      }
+    },
+    {
+      "id": "about",
+      "title": "About the guide",
+      "url": "/about",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>This fictional demonstration handbook illustrates Docsy in TransLucid Web Factory. Its example observations are illustrative, not a research dataset.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 60,
+      "navigation": "yes",
+      "factory_text": "About this demonstration website.",
+      "summary": "About this demonstration website.",
+      "meta": {
+        "navigation": "yes"
+      }
+    },
+    {
+      "id": "resources",
+      "title": "Reference resources",
+      "url": "/resources",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Build a small reference collection with field identification guides, local maps and your original notes.</p><h2>Keep references traceable</h2><p>Record the title, author and date of each reference. Mark uncertain identifications for later review.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 70,
+      "navigation": "yes",
+      "factory_text": "Organise references and supporting material.",
+      "summary": "Organise references and supporting material.",
+      "meta": {
+        "navigation": "yes"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "home",
+      "to": "start",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "methods",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "records",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "habitats",
+      "type": "child"
+    },
+    {
+      "from": "methods",
+      "to": "checklist",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "about",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "resources",
+      "type": "child"
+    }
+  ]
+}

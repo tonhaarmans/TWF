@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Abstract Atlas landscape">
+ <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#123d31"/><stop offset=".5" stop-color="#648b7d"/><stop offset="1" stop-color="#b9ced0"/></linearGradient>
+  <radialGradient id="sun"><stop stop-color="#efc873"/><stop offset="1" stop-color="#c9983f"/></radialGradient>
+  <linearGradient id="ridge1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5f8878"/><stop offset="1" stop-color="#2c5947"/></linearGradient>
+  <linearGradient id="ridge2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#315f4d"/><stop offset="1" stop-color="#10382d"/></linearGradient>
+ </defs>
+ <rect width="1600" height="900" fill="url(#sky)"/>
+ <g stroke="#f3f1e7" stroke-opacity=".14" stroke-width="2"><path d="M0 170H1600"/><path d="M0 340H1600"/><path d="M0 510H1600"/><path d="M320 0V900"/><path d="M640 0V900"/><path d="M960 0V900"/><path d="M1280 0V900"/></g>
+ <g fill="none" stroke="#dce9e2" stroke-width="2.5" opacity=".20">
+  <path d="M-80 515 C120 390 265 455 420 360 S700 255 865 350 1110 470 1290 355 1490 270 1680 345"/>
+  <path d="M-70 565 C130 440 280 500 440 410 S720 305 885 400 1125 520 1310 405 1500 320 1670 395"/>
+  <path d="M-55 615 C150 490 300 550 465 460 S745 355 910 450 1150 570 1335 455 1515 370 1660 445"/>
+ </g>
+ <g fill="none" stroke="#eef3ec" stroke-opacity=".26" stroke-width="3">
+  <path d="M-60 720 C190 575 365 650 565 535 S910 425 1095 545 1380 590 1660 420"/>
+  <path d="M-45 775 C210 625 390 700 595 585 S940 475 1125 595 1400 640 1650 475"/>
+  <path d="M-25 830 C235 675 420 750 625 635 S970 525 1155 645 1420 690 1640 530"/>
+ </g>
+ <path d="M0 690 C175 610 300 615 455 555 S735 420 925 485 1185 615 1600 410 V900 H0Z" fill="#86a79a" opacity=".50"/>
+ <path d="M0 755 C220 650 365 690 560 610 S860 505 1050 600 1320 690 1600 520 V900 H0Z" fill="url(#ridge1)" opacity=".66"/>
+ <path d="M0 825 C245 705 405 755 610 660 S905 555 1090 665 1360 720 1600 590 V900 H0Z" fill="url(#ridge2)" opacity=".95"/>
+ <g fill="none" stroke="#e8eee8" stroke-opacity=".20" stroke-width="2">
+  <path d="M65 805 C260 710 390 745 545 680 S805 585 965 655 1225 745 1530 615"/>
+  <path d="M105 842 C285 755 410 790 570 720 S825 630 985 700 1245 785 1500 660"/>
+ </g>
+ <g fill="none" stroke="#e9efe9" stroke-opacity=".30" stroke-width="2" stroke-dasharray="5 12">
+  <path d="M70 475 C260 555 390 405 575 470 S860 570 1035 430 1325 330 1530 430"/>
+ </g>
+ <g fill="#dce9e2" opacity=".58"><circle cx="205" cy="520" r="7"/><circle cx="575" cy="470" r="6"/><circle cx="1035" cy="430" r="8"/><circle cx="1375" cy="365" r="6"/></g>
+ <g fill="none" stroke="#edf2eb" stroke-opacity=".18" stroke-width="2">
+  <path d="M1370 55 C1440 70 1495 110 1510 165 S1530 270 1600 290"/>
+  <path d="M1400 35 C1475 50 1535 90 1550 145 S1570 230 1625 250"/>
+  <path d="M1435 15 C1510 30 1570 65 1590 120"/>
+ </g>
+ <circle cx="1260" cy="205" r="105" fill="url(#sun)" opacity=".94"/>
+</svg>

@@ -1,0 +1,31 @@
+:root{--rp-reading-scale:1;--rp-reading-line-height:1.6}
+[data-reading-content]{font-size:calc(1em * var(--rp-reading-scale));line-height:var(--rp-reading-line-height)}
+.rp-reading-tools{position:fixed;right:1rem;top:4.75rem;bottom:auto;z-index:9000;display:flex;align-items:center;gap:.3rem;padding:.42rem .5rem;border:1px solid rgba(127,127,127,.35);border-radius:999px;background:rgba(250,250,250,.94);color:#222;box-shadow:0 4px 22px rgba(0,0,0,.16);font:500 .82rem/1 system-ui,sans-serif;backdrop-filter:blur(8px)}
+.rp-reading-tools button,.rp-reading-tools a{display:inline-flex;align-items:center;justify-content:center;min-width:2rem;height:2rem;padding:0 .45rem;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+.rp-reading-tools button:hover,.rp-reading-tools a:hover,.rp-reading-tools button:focus-visible,.rp-reading-tools a:focus-visible{background:rgba(127,127,127,.18);outline:2px solid currentColor;outline-offset:1px}.rp-reading-tools button:disabled{opacity:.35;cursor:default}.rp-reading-time{padding:0 .35rem;white-space:nowrap;opacity:.72}.rp-reading-time[hidden]{display:none}
+html[data-rp-reading-mode="light"] body{background:#f5f1e8!important;color:#25231f!important}html[data-rp-reading-mode="light"] main,html[data-rp-reading-mode="light"] article,html[data-rp-reading-mode="light"] [data-reading-content]{color:#25231f!important}html[data-rp-reading-mode="light"] [data-reading-content] a{color:#34302a!important}
+html[data-rp-reading-mode="dark"] body{background:#171717!important;color:#eee!important}html[data-rp-reading-mode="dark"] main,html[data-rp-reading-mode="dark"] article,html[data-rp-reading-mode="dark"] [data-reading-content]{color:#eee!important}html[data-rp-reading-mode="dark"] [data-reading-content] a{color:#f1f1f1!important}
+@media(max-width:640px){.rp-reading-tools{right:.55rem;top:.55rem;bottom:auto;max-width:calc(100vw - 5rem)}.rp-reading-time{display:none}}
+@media print{.rp-reading-tools,[data-rp-reading-tools]{display:none!important}}
+@media(prefers-reduced-motion:reduce){.rp-reading-tools *{transition:none!important;scroll-behavior:auto!important}}
+
+/* r27f: keep shared floating reading controls inside narrow viewports. */
+@media screen and (max-width:640px){
+ .rp-reading-tools{box-sizing:border-box;inset-inline-start:auto;inset-inline-end:.5rem;max-width:calc(100vw - 1rem);flex-wrap:wrap;justify-content:flex-end;gap:.2rem;border-radius:.65rem;}
+ .rp-reading-tools button,.rp-reading-tools a{flex:0 0 auto;min-width:2rem;}
+}
+
+/* r27j: article metadata, independent of reading controls. */
+.twf-article-reading-time{display:flex;align-items:center;gap:.45rem;margin:0 0 1.15rem;font:500 .8rem/1.5 system-ui,sans-serif;color:inherit;opacity:.78;max-width:100%;overflow-wrap:anywhere;}
+.twf-article-reading-time svg{flex:0 0 15px;}
+
+/* r27k */
+@media(max-width:650px){
+ :is(.atlas-reading,.bj-reading,.sf-reading,.td-reading,.paper-reading,.shop-reading,.mb-reading)>summary{font-size:0!important;list-style:none;display:inline-grid;place-items:center;box-sizing:border-box;min-width:38px;min-height:38px;padding:5px!important;}
+ :is(.atlas-reading,.bj-reading,.sf-reading,.td-reading,.paper-reading,.shop-reading,.mb-reading)>summary::-webkit-details-marker{display:none;}
+ :is(.atlas-reading,.bj-reading,.sf-reading,.td-reading,.paper-reading,.shop-reading,.mb-reading)>summary::before{content:'Aa';font:600 15px/1 system-ui,sans-serif;}
+ .paper-header-actions>.paper-menu-toggle{order:-1;}
+}
+/* Keep an open reading panel over ordinary content; native gallery dialog uses top layer. */
+:is(.atlas-reading,.bj-reading,.sf-reading,.td-reading,.paper-reading,.shop-reading,.mb-reading)[open]{z-index:110;}
+

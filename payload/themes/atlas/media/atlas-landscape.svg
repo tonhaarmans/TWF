@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Atmospheric Atlas landscape">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="1" y2=".7"><stop stop-color="#0b382d"/><stop offset=".48" stop-color="#426d60"/><stop offset="1" stop-color="#a9c2bd"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#e7bd68"/><stop offset="1" stop-color="#bd8f38"/></radialGradient>
+ <linearGradient id="ridge1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#65877a"/><stop offset="1" stop-color="#355e50"/></linearGradient>
+ <linearGradient id="ridge2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#315b4c"/><stop offset="1" stop-color="#163e32"/></linearGradient>
+ <filter id="mist"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<ellipse cx="1160" cy="385" rx="520" ry="135" fill="#dce7df" opacity=".10" filter="url(#mist)"/>
+<circle cx="1260" cy="185" r="112" fill="url(#sun)" opacity=".94"/>
+<!-- distant photographic-style ridges -->
+<path d="M0 610 C120 560 220 470 350 500 C455 525 510 420 645 445 C770 468 825 350 960 385 C1100 420 1190 500 1320 435 C1435 378 1515 350 1600 375 V900 H0Z" fill="#89a89c" opacity=".43"/>
+<path d="M0 685 C155 615 260 640 390 565 C520 490 630 540 755 470 C890 395 1010 470 1120 535 C1245 610 1385 475 1600 430 V900 H0Z" fill="url(#ridge1)" opacity=".73"/>
+<path d="M0 770 C165 690 295 735 430 665 C570 590 680 625 805 560 C950 485 1050 565 1160 625 C1280 690 1430 575 1600 520 V900 H0Z" fill="url(#ridge2)" opacity=".96"/>
+<path d="M0 845 C210 755 350 805 525 730 C700 655 805 720 940 675 C1110 620 1255 710 1390 650 C1470 615 1540 590 1600 575 V900 H0Z" fill="#0c3329" opacity=".95"/>
+<!-- map grid -->
+<g stroke="#eef4ef" stroke-opacity=".12" stroke-width="2"><path d="M0 180H1600"/><path d="M0 360H1600"/><path d="M0 540H1600"/><path d="M320 0V900"/><path d="M640 0V900"/><path d="M960 0V900"/><path d="M1280 0V900"/></g>
+<!-- contour traces -->
+<g fill="none" stroke="#e7eee8" stroke-opacity=".22" stroke-width="3">
+ <path d="M-60 690 C180 560 350 620 545 510 S875 390 1050 505 1360 565 1660 400"/>
+ <path d="M-45 735 C205 605 380 665 575 555 S900 440 1080 550 1380 610 1650 455"/>
+ <path d="M-30 785 C230 650 405 710 605 600 S930 485 1110 595 1400 655 1640 505"/>
+</g>
+<!-- route / atlas points -->
+<path d="M105 630 C330 565 455 650 650 590 S900 505 1080 450 1320 500 1510 430" fill="none" stroke="#e8efe9" stroke-opacity=".20" stroke-width="2" stroke-dasharray="7 16"/>
+<g fill="#dbe9e1" opacity=".42"><circle cx="190" cy="610" r="8"/><circle cx="545" cy="620" r="7"/><circle cx="905" cy="505" r="9"/><circle cx="1295" cy="475" r="8"/></g>
+<!-- topographic corner -->
+<g fill="none" stroke="#e8efe9" stroke-opacity=".18" stroke-width="2"><path d="M1370 0c120 35 190 85 230 170"/><path d="M1405 0c105 35 165 80 195 145"/><path d="M1440 0c85 30 135 70 160 120"/></g>
+</svg>

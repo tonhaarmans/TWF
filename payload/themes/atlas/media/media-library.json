@@ -1,0 +1,14 @@
+{
+  "version": "1.0",
+  "theme": "atlas",
+  "aliases": {
+    "welcome": {
+      "file": "welcome.jpg",
+      "label": "Welcome / Home"
+    },
+    "fallback": {
+      "file": "atlas-fallback.jpg",
+      "label": "Atlas fallback hero"
+    }
+  }
+}

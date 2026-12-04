@@ -1,0 +1,133 @@
+{
+  "nodes": [
+    {
+      "id": "home",
+      "title": "The Quiet Observer",
+      "url": "/",
+      "pageDefined": true,
+      "published": true,
+      "home": true,
+      "status": "published",
+      "type": "page",
+      "content": "<p class=\"paper-kicker\">A journal of attention</p><p>There is a particular kind of attention that asks nothing of the world. It is not a technique, nor a search for a different state of mind. It begins with the ordinary things that are already here.</p><div class=\"paper-essay-index\"><h2>Selected essays</h2><article><h3><a href=\"/attention/\">The art of noticing</a></h3><p>On the difference between looking and seeing.</p></article><article><h3><a href=\"/time/\">The shape of an afternoon</a></h3><p>How a familiar place changes as time passes.</p></article><article><h3><a href=\"/ordinary/\">The ordinary world</a></h3><p>Small encounters and the texture of experience.</p></article></div>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 0,
+      "navigation": "yes",
+      "factory_text": "",
+      "summary": "",
+      "meta": {
+        "navigation": "yes"
+      },
+      "image": "images/evening-field.jpg",
+      "imageAlt": "Sunlit field of sunflowers near the end of the day"
+    },
+    {
+      "id": "attention",
+      "title": "The art of noticing",
+      "url": "/attention",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>Some mornings begin with a small detail: a leaf turning in the wind, the shadow of a branch on a wall, a bird crossing the garden. We may not remember these things later. Yet for a moment they occupy the entire scene.</p><h2>Looking without a task</h2><p>When we set out to find something, our attention is shaped by the thing we hope to find. A walk without a destination has another character. The road is still there, but our interest can settle on whatever appears.</p><blockquote><p>What is familiar need not be exhausted by its familiarity.</p></blockquote><p>Attention does not have to become an achievement. It can be an ordinary movement of life, changing with the light and with our circumstances.</p><p>See also <a href=\"/time/\">The shape of an afternoon</a>.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 10,
+      "navigation": "yes",
+      "factory_text": "On the difference between looking and seeing.",
+      "summary": "On the difference between looking and seeing.",
+      "meta": {
+        "navigation": "yes"
+      }
+    },
+    {
+      "id": "time",
+      "title": "The shape of an afternoon",
+      "url": "/time",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>On a familiar path, the position of the shadows becomes a kind of calendar. In winter the sun moves along one edge of the hill. In summer it reaches the trees from another direction.</p><h2>Time in things</h2><p>We use clocks to agree on when things happen. But an afternoon experienced in the garden is not quite the same thing as its duration on a clock. Waiting, walking and reading give an hour quite different shapes.</p><p>These are not competing accounts of time. They are different ways in which we encounter a world that changes.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 20,
+      "navigation": "yes",
+      "factory_text": "How a familiar place changes as time passes.",
+      "summary": "How a familiar place changes as time passes.",
+      "meta": {
+        "navigation": "yes"
+      }
+    },
+    {
+      "id": "ordinary",
+      "title": "The ordinary world",
+      "url": "/ordinary",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>A cup of tea, a window open to the morning, a stone on the path: none of these things seems to require an explanation. Yet each belongs to a world that is continuously changing.</p><h2>Familiarity</h2><p>Familiarity is useful. It allows us to move without having to examine each detail. Sometimes the familiar scene looks different, not because it has been transformed, but because our attention has shifted.</p><p>There need be no conclusion. The ordinary world continues.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 30,
+      "navigation": "yes",
+      "factory_text": "Small encounters and the texture of experience.",
+      "summary": "Small encounters and the texture of experience.",
+      "meta": {
+        "navigation": "yes"
+      }
+    },
+    {
+      "id": "about",
+      "title": "About this journal",
+      "url": "/about",
+      "pageDefined": true,
+      "published": true,
+      "home": false,
+      "status": "published",
+      "type": "page",
+      "content": "<p>The Quiet Observer is a fictional demonstration journal for the Paper theme of TransLucid Web Factory. Its original sample essays illustrate a reading-first website with editable content, hierarchical navigation and adjustable reading settings.</p>",
+      "contentFormat": "html",
+      "content_format": "html",
+      "factory_parent": "@home",
+      "order": 40,
+      "navigation": "yes",
+      "factory_text": "A note about this demonstration.",
+      "summary": "A note about this demonstration.",
+      "meta": {
+        "navigation": "yes"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "home",
+      "to": "attention",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "time",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "ordinary",
+      "type": "child"
+    },
+    {
+      "from": "home",
+      "to": "about",
+      "type": "child"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "project_id": "wanderlust",
+  "name": "Wanderlust",
+  "site_title": "Wanderlust",
+  "site_subtitle": "Travel \u00b7 Nature \u00b7 Culture",
+  "project_type": "default",
+  "content_source": "native",
+  "theme": "beautiful-jekyll",
+  "website_language": "en",
+  "preview": {
+    "port": 8787
+  },
+  "theme_settings": {
+    "beautiful-jekyll": {
+      "accent": "#536443"
+    }
+  }
+}

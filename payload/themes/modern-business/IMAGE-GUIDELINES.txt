@@ -1,0 +1,3 @@
+Modern Business — image guidelines
+
+Use wide, clean editorial or business imagery. Avoid text embedded in images. Provide useful alt text. Keep important subjects away from extreme edges because responsive crops may vary.

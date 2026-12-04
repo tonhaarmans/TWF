@@ -1,0 +1,12 @@
+Beautiful Jekyll — image guidelines
+
+Hero / cover images
+- Use a wide landscape image where possible.
+- Recommended source size: at least 1600 × 900 px.
+- Keep important subjects away from the extreme edges: hero images use cover cropping.
+- The home page uses a taller cover; ordinary page headers are intentionally more compact.
+- If no image is supplied, the theme uses a neutral gradient header.
+
+Content images
+- Images scale responsively to the content column.
+- Supply meaningful alt text in the source content where supported.

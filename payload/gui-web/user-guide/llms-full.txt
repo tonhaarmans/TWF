@@ -1,0 +1,149 @@
+# TransLucid Web Factory User Guide
+
+Public, generated representation. Only published pages are included.
+
+## Afbeeldingen en de mediabibliotheek
+URL: /nl/media
+
+Taal: Nederlands English De bibliotheek openen Open Media. De Project Media Library verzamelt ondersteunde beelden uit de documentimport, galerij en opgeslagen hoofdafbeelding in een eigen projectverzameling. Collect existing project images verzamelt nieuwe bestaande beelden opnieuw. De oorspronkelijke bestanden worden niet verplaatst.
+Uploaden en zoeken Upload images accepteert PNG, JPEG, GIF en WebP, maximaal 8 MB per nieuwe upload. De upload verloopt in kleine delen. De bibliotheek ondersteunt maximaal 500 unieke beelden en 250 MB. Gelijke bestandsinhoud wordt niet dubbel opgeslagen. Zoek op naam, beschrijving of credits.
+Beschrijving en credits Bewerk Name, Image description en Credits op de afbeeldingskaart en klik Save details. De beschrijving kan als alt-tekst worden overgenomen wanneer je het beeld kiest. Credits zijn nu bibliotheekmetadata; TWF drukt ze nog niet automatisch bij openbare foto’s af. Wijzigingen herschrijven geen bestaande broninhoud of eerder opgeslagen galerijbijschriften.
+Hoofdafbeelding Klik Use as main image op een kaart. Kies Main image → Use on: Homepage only of All pages without their own image. Controleer de beschrijving en klik Save main image. Een eigen pagina-afbeelding heeft voorrang. Use theme fallback gebruikt weer de afbeelding van het thema.
+Andere afbeeldingskeuzes Main image kan ook een geïmporteerd documentbeeld of een losse upload gebruiken. De geselecteerde hoofdafbeelding krijgt een onafhankelijke kopie en blijft behouden na bronupdates. Uploaden naar de bibliotheek is de herbruikbare route.
+Gebruik en opruimen De kaart vermeldt bekend gebruik op bronpagina’s, als hoofdafbeelding en in de opgeslagen galerij. Delete unused image is alleen beschikbaar voor beelden zonder bekend gebruik. De server controleert dit opnieuw. Een oude build kan nog een kopie bevatten totdat je opnieuw bouwt.
+Behoud Bronupdates en wijzigingen aan een galerij verwijderen de bibliotheekkopieën niet. Project reset verwijdert de bibliotheek wel, samen met de andere projecttoevoegingen, en maakt eerst een herstelkopie.
+
+## Bouwen publiceren en herstel
+URL: /nl/publishing
+
+Taal: Nederlands English Bouwen en preview Sla wijzigingen op, voer Preflight uit en klik Build. Preview gebruikt de lokale previewserver, normaal op 127.0.0.1:8787. Controleer homepage, menustructuur, afbeeldingen, tabellen, galerijpagina en links. Meldingen bij een actie geven aan of de stap geslaagd is.
+Publicatiepakket Create Publish Package maakt het pakket voor handmatige upload. Volg de meegeleverde uploadinstructies en controleer welke bestanden publiek en welke privé moeten blijven. Bronbestanden, wachtwoorden en private gegevens horen niet in de publieke website. Een volledige automatische publicatieketen blijft onderdeel van de releaseacceptatie.
+Project reset Open Settings → Reset project → Review reset. Lees welke onderdelen verdwijnen en typ de exacte projectnaam. Reset bewaart bron en projectnaam, zet thema en instellingen terug naar defaults en verwijdert eigen pagina’s, galerij, mediabibliotheek en gegenereerde uitvoer. Voor een standaardsite blijft een lege homepage over. Reset is niet hetzelfde als verwijderen.
+Herstelkopieën Reset maakt een map onder storage/rp/project-reset-backups. Die bevat de oorspronkelijke project.json en graph.json en de verwijderde onderdelen onder removed. Sluit lopende builds en previews voordat je handmatig herstelt. Kopieer de bewaarde JSON-bestanden terug naar de projectroot en zet de inhoud van removed terug op dezelfde relatieve paden. Maak eerst een kopie van de huidige projectmap en bouw na herstel opnieuw. Er is nog geen Restore-knop.
+Project verwijderen Delete Project verwijdert het volledige project en de beheerde bronkopieën binnen de projectmap. Externe oorspronkelijke bronnen vallen buiten deze actie. Bewaar zelf een reservekopie voordat je een project definitief verwijdert.
+De officiële handleiding wijzigen Ton wijzigt het betreffende Word-bronbestand. Open in het documentatieproject Content, kies Document language en klik op Choose updated document. Bouw en controleer beide talen voor publicatie. De gegenereerde website heeft geen publieke bewerkfunctie. Een lokale kopie geeft geen toegang tot de officiële publicatie.
+Talen De handleiding heeft een taalkeuzepagina en aparte secties /nl/ en /en/. De taalkiezer opent hetzelfde hoofdstuk in de andere taal. Voeg later een taal toe in project.json met een eigen Word-bron en dezelfde hoofdstukvolgorde. Build neemt alle ingestelde talen mee. Zie de meegeleverde instructies voor een configuratievoorbeeld.
+Hulp bij problemen Als de preview achterloopt, controleer opslag en bouw opnieuw. Als een galerij verkeerd staat, controleer Page en Save gallery. Als een bronpagina niet bewerkbaar is, wijzig de bron. Als een upload faalt, kijk naar grootte, formaat en de melding bij de upload. Bewaar bij een fout de melding, bronsoort, thema en stappen waarmee het probleem ontstaat.
+
+## Bronnen bijwerken en pagina’s beheren
+URL: /nl/pages
+
+Taal: Nederlands English Office-documenten Maak een project met Office document en kies DOCX of ODT. Koppen worden pagina’s. De importer verwerkt ondersteunde tekstopmaak, lijsten, tabellen en ingebedde rasterafbeeldingen. Controleer ingewikkelde documenten in de preview: exacte Office-paginering en alle bijzondere afbeeldingsformaten worden niet gereproduceerd.
+Een bronupdate Open Content en klik op Choose updated document. Kies het bijgewerkte bestand en controleer de importmelding. Bouw daarna opnieuw. De hoofdafbeelding, galerij, eigen TWF-pagina’s en bibliotheek worden afzonderlijk bewaard. Het wijzigen van kopteksten of documentstructuur kan bronpagina-ID’s veranderen; controleer dan galerijtoewijzing en menulocaties.
+Pages and menu Het overzicht laat brononderdelen en TWF-pagina’s met hun onderlinge plaats zien. Bij meerdere bronouders toont het overzicht één ouder; de bron kan meer relaties bevatten. Het thema bepaalt hoe het menu deze structuur toont.
+Een TWF-pagina maken Klik New page. Vul de paginanaam en eventueel gewone tekst in, kies de menulocatie en een volgordenummer en klik Create page. Homepage plaatst de pagina in het hoofdmenu; een andere pagina maakt er een onderliggend menu-item van. Kleinere volgordenummers komen eerder.
+Wijzigen Selecteer een TWF-pagina. Je kunt naam, gewone tekst, menulocatie, volgorde en menuzichtbaarheid wijzigen. Klik Save page. Een nieuwe URL volgt uit de oorspronkelijke naam; hernoemen behoudt die URL. Tekst ondersteunt regelafbrekingen; ingevoerde HTML wordt als tekst behandeld.
+Zichtbaarheid Hide from menu verbergt de menu-entry, maar de pagina blijft via haar URL bereikbaar. Zichtbare kinderen kunnen in het menu blijven staan. Dit is geen privé- of conceptstatus.
+Verwijderen Delete page verwijdert een TWF-pagina na bevestiging. Verplaats eerst haar kinderen en wijs een gekoppelde galerij aan een andere pagina toe. De homepage kan niet worden verwijderd of onder een andere pagina worden geplaatst. Herbouw om de oude uitvoerpagina te verwijderen.
+Bronpagina’s Bewerk die in de oorspronkelijke bron. Een Word-kop wijzig je in Word; een TheBrain-onderdeel in TheBrain. TWF-pagina’s worden afzonderlijk bewaard en bij publicatie met de bron gecombineerd. Als een bronouder verdwijnt, valt een TWF-pagina terug naar het hoofdmenu.
+
+## Building publishing and recovery
+URL: /en/publishing
+
+Language: Nederlands English Build and preview Save changes, run Preflight and click Build. Preview uses the local preview server, normally at 127.0.0.1:8787. Check the homepage, menu structure, images, tables, gallery page and links. Action messages tell you whether each step succeeded.
+Publication package Create Publish Package creates the package for manual upload. Follow its upload instructions and check which files should be public and which should stay private. Source files, passwords and private data do not belong in the public website. A fully automatic publication workflow remains part of release acceptance.
+Project reset Open Settings → Reset project → Review reset. Read which items will be removed and type the exact project name. Reset keeps the source and project name, restores the default theme and settings, and removes custom pages, the gallery, media library and generated output. A standard site retains an empty homepage. Reset is different from deleting the project.
+Recovery copies Reset creates a folder under storage/rp/project-reset-backups. It contains the original project.json and graph.json, with removed items under removed. Close running builds and previews before restoring manually. Copy the saved JSON files back to the project root and restore the contents of removed to the same relative paths. First copy the current project folder, and rebuild after restoring. There is no Restore button yet.
+Delete a project Delete Project removes the complete project and managed source copies within its folder. External original sources are outside this action. Keep your own backup before permanently deleting a project.
+Maintain the official guide Ton edits the appropriate Word source. In the documentation project, open Content, choose Document language and click Choose updated document. Build and check both languages before publishing. The generated website has no public editing feature. A local copy does not grant access to the official publication.
+Languages The guide has a language landing page and separate /nl/ and /en/ sections. Each chapter’s language selector opens the corresponding translation. Additional languages can be configured in project.json using another Word source and the same chapter order. Build includes every configured language. See the supplied multilingual setup notes for the configuration example.
+Troubleshooting If the preview is out of date, check that changes were saved and rebuild. If a gallery is in the wrong place, check Page and Save gallery. If a source page cannot be edited, change the source. If an upload fails, check its size, format and upload message. Record the error message, source type, theme and steps that produced the issue.
+
+## Fotogalerijen en slideshows
+URL: /nl/galleries
+
+Taal: Nederlands English Beelden kiezen Open Photo gallery onder Media. Voeg beelden toe met Add to gallery op bibliotheekkaarten, via Add photos of via de lijst met geïmporteerde documentbeelden. De bibliotheek is de handigste keuze als je dezelfde foto later wilt hergebruiken.
+Plaats bepalen Kies bij Page een bestaande pagina of klik New page. Geef de nieuwe pagina een naam en kies de menulocatie en het volgordenummer. De paginanaam bepaalt de menu-entry; Gallery title is een apart, optioneel opschrift boven de foto’s. Klik na de paginacreatie nog op Save gallery.
+De drie layouts Grid geeft regelmatige miniaturen. Masonry bewaart de verschillende beeldverhoudingen in kolommen. Slideshow toont de beelden na elkaar met bediening voor vorige, volgende en afspelen of pauzeren. Welke uitstraling je krijgt, hangt ook af van het thema en de schermbreedte.
+Bewerken Vul per foto de beschrijving en eventueel een bijschrift in. Verplaats foto’s met Move up en Move down of haal ze uit de galerij met Remove. Dat laatste verwijdert geen onafhankelijke bibliotheekkopie.
+Opslaan en controleren Save gallery wordt prominent zodra de galerij gewijzigd is. Tijdens opslag kan voortgang verschijnen. Wacht op de succesmelding en doorloop Preflight, Build en Preview. Controleer de gekozen URL en menu-entry en open een foto om de volledige weergave en bediening te testen.
+Grenzen Er is momenteel één galerij per project op één toegewezen pagina, met maximaal 200 foto’s en 100 MB galerijinhoud. Een nieuwe losse upload mag maximaal 8 MB zijn. Een galerijbibliotheek met meerdere afzonderlijke galerijen is nog niet geïmplementeerd.
+Pagina verwijderen Een pagina met een gekoppelde galerij kan niet worden verwijderd. Kies eerst een andere galerijpagina en klik Save gallery. Daarna kun je de oude TWF-pagina verwijderen.
+
+## Images and the media library
+URL: /en/media
+
+Language: Nederlands English Open the library Open Media. Project Media Library collects supported images from the document import, gallery and saved main image into its own project collection. Collect existing project images collects newly available images again. Original files are not moved.
+Upload and search Upload images accepts PNG, JPEG, GIF and WebP, up to 8 MB per new upload. Files are uploaded in small chunks. The library supports up to 500 unique images and 250 MB. Identical file content is not stored twice. Search by name, description or credits.
+Descriptions and credits Edit Name, Image description and Credits on an image card, then click Save details. The description can be used as alt text when you select the image. Credits are currently library metadata; TWF does not yet display them automatically beside public photos. Changes do not rewrite existing source content or previously saved gallery captions.
+Main image Click Use as main image on a card. Under Main image → Use on, choose Homepage only or All pages without their own image. Check the description and click Save main image. A page’s own image takes priority. Use theme fallback restores the theme image.
+Other image choices Main image can also use an imported document image or a separate upload. The selected main image gets an independent copy and survives source updates. Uploading to the library is the reusable approach.
+Usage and cleanup Each card shows known use on source pages, as the main image and in the saved gallery. Delete unused image is available only for images without known usage. The server checks this again. An old build may still contain a copy until you rebuild.
+Retention Source updates and gallery changes do not remove library copies. Project reset does remove the library, along with other project additions, after creating a recovery copy.
+
+## Photo galleries and slideshows
+URL: /en/galleries
+
+Language: Nederlands English Choose images Open Photo gallery under Media. Add images using Add to gallery on library cards, Add photos, or the list of imported document images. The library is the most convenient choice if you want to reuse a photo later.
+Choose a location Under Page, select an existing page or click New page. Name the new page, choose its menu location and enter an order number. The page name determines the menu entry; Gallery title is a separate, optional heading above the photos. After creating the page, still click Save gallery.
+Three layouts Grid displays regular thumbnails. Masonry preserves different image proportions in columns. Slideshow displays images in sequence with controls for previous, next, play and pause. The appearance also depends on the theme and screen width.
+Edit the gallery Enter a description and optional caption for each photo. Reorder photos using Move up and Move down, or remove them from the gallery using Remove. Removing a gallery item does not remove an independent library copy.
+Save and check Save gallery becomes prominent when the gallery has changed. Progress may appear while saving. Wait for the success message, then run Preflight, Build and Preview. Check the chosen URL and menu entry, and open a photo to test its full view and controls.
+Limits There is currently one gallery per project, assigned to one page, with up to 200 photos and 100 MB of gallery content. A new individual upload can be up to 8 MB. A gallery collection with multiple separate galleries has not yet been implemented.
+Delete a gallery page A page with a linked gallery cannot be deleted. First choose another gallery page and click Save gallery. You can then delete the old TWF page.
+
+## Projecten en Project Workspace
+URL: /nl/workspace
+
+Taal: Nederlands English Selecteer een project in de Factory en open Project workspace. De vaste navigatie deelt de werkzaamheden op in zes onderdelen. Instellingen, afbeeldingen en galerijen hebben hun eigen opslagacties; let op de melding naast de betreffende knop.
+Overview Toont projectnaam, bron en thema en geeft snelle ingangen naar inhoud, media, vormgeving en publicatie.
+Content Toont broninformatie, de mogelijkheid om een Office-document bij te werken en Pages and menu. Bronpagina’s en structurele brononderdelen blijven alleen-lezen in het paginabeheer.
+Media Bevat Project Media Library, Main image en Photo gallery. De bibliotheek bewaart beelden op projectniveau en kan ze opnieuw beschikbaar stellen voor andere toepassingen.
+Appearance Bevat de openbare sitetitel en subtitel, de themakeuze, beschikbare themaopties en de footer. Theme images zijn de beelden die het thema zelf meelevert.
+Publishing Geeft toegang tot de bestaande Build-, Preview- en Publish Package-acties. Controleer altijd eerst de preview.
+Settings Bevat de interne projectnaam en de aparte acties voor resetten en verwijderen.
+Opslaan Bij wijzigingen aan algemene instellingen verschijnt Save changes. Het scherm blijft na opslaan open. Save main image, Save gallery, Save page en Save details bewaren hun eigen gegevens. Een succesvolle opslag betekent niet dat de website al opnieuw is gebouwd.
+Namen en bestanden De interne projectnaam en de openbare sitetitel zijn verschillende velden. Het project bevat bronkopieën, instellingen en gegenereerde bestanden. Gebruik Open project folder als je de map wilt bekijken. De standaardsite krijgt een unieke projectmap als er al een My website bestaat.
+
+## Projects and Project Workspace
+URL: /en/workspace
+
+Language: Nederlands English Select a project in the Factory and open Project workspace. Its navigation divides the work into six sections. Settings, images and galleries have their own save actions; check the message beside each button.
+Overview Shows the project name, source and theme, with shortcuts to content, media, appearance and publishing.
+Content Shows source information, the option to update an Office document, and Pages and menu. Source pages and structural source items remain read-only in page management.
+Media Contains Project Media Library, Main image and Photo gallery. The library stores images at project level so they can be reused.
+Appearance Contains the public website title and subtitle, theme selection, available theme options and the footer. Theme images are the images supplied by the theme itself.
+Publishing Provides access to the existing Build, Preview and Publish Package actions. Always check the preview first.
+Settings Contains the internal project name and separate actions for resetting and deleting the project.
+Save changes Save changes appears when general settings have changed. The workspace stays open after saving. Save main image, Save gallery, Save page and Save details each save their own data. A successful save does not mean that the website has already been rebuilt.
+Names and files The internal project name and public website title are separate fields. The project contains source copies, settings and generated files. Use Open project folder to view its folder. A standard site gets a unique project folder if My website already exists.
+
+## TransLucid Web Factory gebruikershandleiding
+URL: /nl
+
+Taal: Nederlands English Versie 0.2 7 oktober 2026 Beheerder Ton Haarmans
+Deze handleiding helpt je een project maken, inhoud importeren, pagina’s en afbeeldingen beheren en een website bouwen, bekijken en voorbereiden voor publicatie. TWF maakt een statische website vanuit je bestaande inhoud. De Factory is je lokale beheeromgeving; bezoekers krijgen de gegenereerde website.
+Snel beginnen Klik in de Factory op Create standard site. TWF maakt en selecteert een zelfstandig project met Default Light, een homepage, About en Contact en de standaardinstellingen. Open Content → Pages om de voorbeeldteksten te vervangen. Je hoeft voor deze start geen bronbestand te kiezen.
+Een bestaande bron gebruiken Klik op New project. Geef het project een naam, kies de bron, selecteer het benodigde bestand en een thema en klik op Create Project. Een Office document accepteert DOCX of ODT. Kies Blank project als je zonder externe bron wilt beginnen, bijvoorbeeld met foto’s.
+Van project naar website Doorloop Preflight, Build en Preview. Preflight controleert het project; Build maakt de websitebestanden; Preview opent de lokale website. Na inhoudelijke wijzigingen moet je opnieuw bouwen voordat de preview het resultaat toont.
+Wat deze versie ondersteunt Deze handleiding beschrijft Project Workspace, de projectmediabibliotheek, galerijen en het nieuwe paginabeheer. Eén galerij per project is de huidige beperking. PDF-import en directe Pages-import zijn nog niet beschikbaar. Pages-import is uitgesteld tot de macOS-versie. Rijke tekstbewerking in TWF-pagina’s is nog niet beschikbaar.
+Een apart documentatieproject Het meegeleverde project tlf-documentation gebruikt de Nederlandse en Engelse Word-handleiding als beheerde Office-bronnen. De gepubliceerde handleiding is een statische website. Alleen Ton beheert de officiële bronnen en publicatie; iemand met een eigen kopie kan zijn lokale kopie wijzigen.
+
+## TransLucid Web Factory User Guide
+URL: /
+
+Choose your language / Kies je taalContinue in EnglishNederlandsEnglish
+
+## TransLucid Web Factory User Guide
+URL: /en
+
+Language: Nederlands English Version 0.2 7 October 2026 Maintained by Ton Haarmans
+This guide helps you create a project, import content, manage pages and images, and build, preview and prepare a website for publication. TWF creates a static website from your existing content. The Factory is your local management environment; visitors see the generated website.
+Quick start Click Create standard site in the Factory. TWF creates and selects a standalone project with Default Light, a homepage, About and Contact, and the default settings. Open Content → Pages to replace the sample text. You do not need to select a source file for this starting point.
+Use an existing source Click New project. Name the project, choose its source, select the required file and a theme, then click Create Project. Office document accepts DOCX or ODT. Choose Blank project to start without an external source, for example with photos.
+From project to website Run Preflight, Build and Preview. Preflight checks the project; Build generates the website files; Preview opens the local website. After changing content, build again before the preview shows the result.
+Supported in this version This guide covers Project Workspace, the project media library, galleries and the new page management features. There is currently one gallery per project. PDF import and direct Pages import are not yet available. Pages import is deferred until the macOS version. Rich text editing for TWF pages is not yet available.
+A separate documentation project The supplied tlf-documentation project uses the Dutch and English Word guides as managed Office sources. The published guide is a static website. Ton maintains the official sources and publication; anyone with their own copy can modify that local copy.
+
+## Updating sources and managing pages
+URL: /en/pages
+
+Language: Nederlands English Office documents Create a project with Office document and choose DOCX or ODT. Headings become pages. The importer handles supported text formatting, lists, tables and embedded raster images. Check complex documents in the preview: exact Office pagination and all special image formats are not reproduced.
+Update a source Open Content and click Choose updated document. Select the updated file and check the import message, then build again. The main image, gallery, custom TWF pages and library are stored separately. Changing headings or document structure can change source page IDs; check gallery assignments and menu locations afterwards.
+Pages and menu The overview shows source items and TWF pages and their relative positions. When a source item has multiple parents, the overview displays one; the source may contain more relationships. The theme determines how this structure appears in the menu.
+Create a TWF page Click New page. Enter a page name and optional plain text, choose the menu location and an order number, then click Create page. Homepage places the page in the main menu; another page makes it a submenu item. Lower order numbers appear first.
+Edit a page Select a TWF page. You can change its name, plain text, menu location, order and menu visibility. Click Save page. A new page URL is based on its original name; renaming preserves that URL. Text supports line breaks; HTML entered here is treated as text.
+Visibility Hide from menu hides the menu entry, but the page remains accessible through its URL. Visible child pages may remain in the menu. This is not a private or draft status.
+Delete a page Delete page removes a TWF page after confirmation. First move its child pages and assign any linked gallery to another page. The homepage cannot be deleted or placed below another page. Rebuild to remove the old output page.
+Source pages Edit these in the original source: change a Word heading in Word or a TheBrain item in TheBrain. TWF pages are stored separately and combined with the source when publishing. If a source parent disappears, a TWF page falls back to the main menu.
+
