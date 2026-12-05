@@ -128,6 +128,19 @@ try{
  echo "PASS: lossless HTML source edit and creation, Unicode, mixed newlines, source format, stale token, invalid/oversized payloads, clear confirmation, gallery compatibility.\n";
 
 
+ // Test new language assignments without relying on an existing group.
+ $opts=tlf_pages_options($p);$nativeOptions=array_column($opts['pages'],null,'id');
+ $nativeId=$newPage['id'];$newLang=['pageId'=>$nativeId,'translationOperation'=>'language','language'=>'nl','confirmTranslation'=>'yes','translationToken'=>$opts['translationToken']];
+ $old=pc_nodes($root.'/factory-pages.json')[$nativeId];
+ $out=tlf_pages_mutate($p,'pages-translation',$newLang);
+ $changed=pc_nodes($root.'/factory-pages.json')[$nativeId];
+ pc_ok($changed['meta']['language']==='nl'&&pc_body($old)===pc_body($changed),'Language assignment altered content');
+ $request=['pageId'=>$nativeId,'translationOperation'=>'link','targetPageId'=>'source','confirmTranslation'=>'yes','translationToken'=>$out['translationToken']];
+ pc_reject(fn()=>tlf_pages_mutate($p,'pages-translation',$request),'different managed');
+ $request['targetPageId']='native';$out=tlf_pages_mutate($p,'pages-translation',$request);
+ $pairs=array_column($out['pages'],null,'id');pc_ok($pairs[$nativeId]['translationKey']===$pairs['native']['translationKey']&&$pairs[$nativeId]['translationKey']!=='','Native translation link failed');
+ echo "PASS: explicit language assignment, new translation link and imported source protection.\n";
+
  // Optional: test every real TWF Official Website page on an isolated copy.
  if(isset($argv[1])){
   $fixture=$root.'/official';mkdir($fixture);
@@ -165,6 +178,39 @@ try{
   }
   pc_ok(pc_nonchild(read_json_file($fixture.'/graph.json'))===pc_nonchild($origGraph),'Official jump relations lost after HTML edits');
   echo 'PASS: '.count($orig)." official HTML sources edited and saved byte-for-byte on a temporary copy.\n";
+
+  // All 17 real groups can be detached and restored on a temporary project.
+  // No generic Jump is treated as a translation or removed.
+  $baselineRegistry=pc_nodes($fixture.'/factory-pages.json');$baselineGraph=read_json_file($fixture.'/graph.json');
+  $lists=tlf_pages_options($official);$groups=[];
+  pc_ok($lists['translationManagerVersion']===1,'Translation manager API missing');
+  foreach($lists['pages'] as $n)$groups[$n['translationKey']][]=$n;
+  pc_ok(count($groups)===17&&!isset($groups['']),'Expected 17 explicit translation groups');
+  $mutate=function(string $id,string $op,array $extra=[])use($official){
+   return tlf_pages_mutate($official,'pages-translation',array_replace(['pageId'=>$id,'translationOperation'=>$op,'translationToken'=>tlf_pages_options($official)['translationToken'],'confirmTranslation'=>'yes'],$extra));
+  };
+  foreach($groups as $key=>$pair){
+   pc_ok(count($pair)===2&&count(array_unique(array_column($pair,'translationLanguage')))===2,'Ambiguous fixture group: '.$key);
+   [$a,$b]=$pair;$id=$a['id'];$target=$b['id'];
+   $rawRegistry=file_get_contents($fixture.'/factory-pages.json');$rawGraph=file_get_contents($fixture.'/graph.json');
+   pc_reject(fn()=>$mutate($id,'language',['language'=>'fr']),'Unlink');
+   pc_reject(fn()=>$mutate($id,'unlink',['confirmTranslation'=>'no']),'Confirm');
+   pc_reject(fn()=>$mutate($id,'unlink',['translationToken'=>'stale']),'changed since');
+   pc_ok(file_get_contents($fixture.'/factory-pages.json')===$rawRegistry&&file_get_contents($fixture.'/graph.json')===$rawGraph,'Rejected mutation wrote project files');
+   $out=$mutate($id,'unlink');$items=array_column($out['pages'],null,'id');
+   pc_ok($items[$id]['translationKey']===''&&$items[$target]['translationKey']===$key,'Unlink affected the other page');
+   pc_reject(fn()=>$mutate($id,'link',['targetPageId'=>$id]),'different managed');
+   $same=null;foreach($lists['pages'] as $candidate)if($candidate['id']!==$id&&$candidate['translationLanguage']===$a['translationLanguage']){$same=$candidate;break;}
+   pc_reject(fn()=>$mutate($id,'link',['targetPageId'=>$same['id']]),'different explicit languages');
+   $out=$mutate($id,'link',['targetPageId'=>$target]);$items=array_column($out['pages'],null,'id');
+   pc_ok($items[$id]['translationKey']===$key&&$items[$target]['translationKey']===$key,'Original group key not restored');
+   pc_ok(read_json_file($fixture.'/graph.json')['relations']===$baselineGraph['relations'],'Translation operation rewrote relations');
+  }
+  $afterRegistry=pc_nodes($fixture.'/factory-pages.json');$afterGraph=read_json_file($fixture.'/graph.json');
+  pc_ok($afterRegistry==$baselineRegistry&&$afterGraph==$baselineGraph,'Translation round trip changed non-translation data');
+  $groupList=array_values($groups);$a=$groupList[0][0];$b=$groupList[1][0];if($a['translationLanguage']===$b['translationLanguage'])$b=$groupList[1][1];
+  pc_reject(fn()=>$mutate($a['id'],'link',['targetPageId'=>$b['id']]),'Unlink');
+  echo "PASS: 17 official translation pairs unlinked and relinked; stale/duplicate/group conflicts rejected; original HTML, URLs, metadata and relations retained.\n";
 
  }
 }finally{pc_rm($root);}

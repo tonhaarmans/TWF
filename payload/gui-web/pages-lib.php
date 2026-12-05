@@ -71,13 +71,91 @@ function tlf_pages_language(array $node):string {
  }
  return '';
 }
+// Translation links are explicit metadata, not generic navigation jumps.
+function tlf_pages_translation_key(array $node):string {
+ $meta=is_array($node['meta']??null)?$node['meta']:[];
+ return trim((string)($meta['translation_key']??$node['translation_key']??$meta['translation-key']??$node['translation-key']??''));
+}
+function tlf_pages_translation_language(array $node):string {
+ $code=strtolower(trim((string)($node['meta']['language']??$node['language']??'')));
+ return preg_match('/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/D',$code)?$code:'';
+}
+function tlf_pages_translation_token(array $pages):string {
+ $snapshot=[];foreach($pages as $n)$snapshot[(string)$n['id']]=[$n['translationLanguage'],$n['translationKey'],$n['managed']];
+ ksort($snapshot,SORT_STRING);return hash('sha256',json_encode($snapshot,JSON_THROW_ON_ERROR));
+}
+function tlf_pages_translation_mutate(array $p,array $data):array {
+ $options=tlf_pages_options($p);
+ if(!is_string($data['translationToken']??null)||!hash_equals($options['translationToken'],$data['translationToken']))throw new RuntimeException('Translation links changed since loading. Reopen Pages before making changes.');
+ $pages=array_column($options['pages'],null,'id');
+ $id=(string)($data['pageId']??'');$page=$pages[$id]??null;
+ if(!$page||!$page['managed'])throw new RuntimeException('Select a managed TWF page.');
+ $operation=$data['translationOperation']??'';
+ $group=fn($n)=>$n['translationKey']===''?[$n]:array_values(array_filter($pages,fn($x)=>$x['translationKey']===$n['translationKey']));
+ $members=$group($page);$changes=[];
+ $validLanguage=fn($code)=>is_string($code)&&preg_match('/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/D',$code)===1;
+ if($operation==='language'){
+  $language=$data['language']??null;
+  if(!$validLanguage($language))throw new RuntimeException('Choose a valid language code.');
+  if(($data['confirmTranslation']??'')!=='yes')throw new RuntimeException('Confirm changing the page language.');
+  if(count($members)>1)throw new RuntimeException('Unlink the page before changing its language.');
+  if($language===$page['translationLanguage'])return ['message'=>'Language unchanged.']+$options;
+  $changes[$id]=['language'=>$language];
+ }elseif($operation==='unlink'){
+  if($page['translationKey']==='')return ['message'=>'Page is already unlinked.']+$options;
+  if(($data['confirmTranslation']??'')!=='yes')throw new RuntimeException('Confirm unlinking the translation.');
+  $changes[$id]=['key'=>''];
+ }elseif($operation==='link'){
+  $targetId=(string)($data['targetPageId']??'');$target=$pages[$targetId]??null;
+  if(!$target||!$target['managed']||$targetId===$id)throw new RuntimeException('Choose a different managed TWF page.');
+  if(!$validLanguage($page['translationLanguage'])||!$validLanguage($target['translationLanguage'])||$page['translationLanguage']===$target['translationLanguage'])throw new RuntimeException('Choose pages with different explicit languages.');
+  if(($data['confirmTranslation']??'')!=='yes')throw new RuntimeException('Confirm linking the translations.');
+  if($page['translationKey']!==''&&$page['translationKey']===$target['translationKey'])return ['message'=>'Pages are already linked.']+$options;
+  $other=$group($target);
+  if(count($members)>1&&count($other)>1)throw new RuntimeException('Unlink an existing translation before joining two linked groups.');
+  $languages=[];foreach(array_merge($members,$other) as $n){
+   if(!$validLanguage($n['translationLanguage'])||isset($languages[$n['translationLanguage']]))throw new RuntimeException('This group would contain ambiguous or duplicate languages.');
+   $languages[$n['translationLanguage']]=true;
+  }
+  // Keep the existing group key; never move other members or merge two groups.
+  $key=count($members)>1?$page['translationKey']:(count($other)>1?$target['translationKey']:($page['translationKey']?:$target['translationKey']));
+  if($key===''){do{$key='twf-'.bin2hex(random_bytes(12));}while(array_filter($pages,fn($n)=>$n['translationKey']===$key));}
+  if($page['translationKey']!==$key)$changes[$id]=['key'=>$key];
+  if($target['translationKey']!==$key)$changes[$targetId]=['key'=>$key];
+ }else throw new RuntimeException('Unknown translation operation.');
+ if(!$changes)return ['message'=>'Translation links unchanged.']+$options;
+ $registry=read_json_file($p['root'].'/factory-pages.json');$graph=read_json_file($p['root'].'/graph.json');
+ if(!is_array($registry)||!is_array($graph))throw new RuntimeException('Project files are missing.');
+ // Change only explicit translation metadata in both canonical representations.
+ // Preserve every other field and every relation, including authored jumps.
+ $apply=function(array &$node) use($changes):void{
+  $change=$changes[(string)$node['id']]??null;if(!$change)return;
+  if(!is_array($node['meta']??null))$node['meta']=[];
+  if(isset($change['language']))$node['meta']['language']=$change['language'];
+  if(array_key_exists('key',$change)){
+   unset($node['meta']['translation-key'],$node['meta']['translation_key'],$node['translation-key'],$node['translation_key']);
+   if($change['key']!=='')$node['meta']['translation_key']=$change['key'];
+  }
+ };
+ foreach($registry['nodes'] as &$node)$apply($node);unset($node);
+ foreach($graph['nodes'] as &$node)$apply($node);unset($node);
+ $backup=$p['root'].'/storage/rp/page-backups/'.date('Ymd-His').'-'.bin2hex(random_bytes(4));
+ if(!mkdir($backup,0775,true)||!copy($p['root'].'/graph.json',$backup.'/graph.json')||!copy($p['root'].'/factory-pages.json',$backup.'/factory-pages.json'))throw new RuntimeException('Could not preserve translation recovery files.');
+ try{tlf_document_write_json($p['root'].'/factory-pages.json',$registry);tlf_document_write_json($p['root'].'/graph.json',$graph);}
+ catch(Throwable $e){$a=copy($backup.'/factory-pages.json',$p['root'].'/factory-pages.json');$b=copy($backup.'/graph.json',$p['root'].'/graph.json');if(!$a||!$b)throw new RuntimeException('Translation recovery needs attention: '.$backup,0,$e);throw $e;}
+ rp_invalidate_after_source_change($p);
+ return ['message'=>'Translation metadata saved. Rebuild to update your website.']+tlf_pages_options($p);
+}
+
 function tlf_pages_options(array $p):array {
  $graph=FactoryPages::merge(read_json_file($p['root'].'/graph.json')?:['nodes'=>[],'relations'=>[]],$p['root']);$managed=read_json_file($p['root'].'/factory-pages.json')?:['nodes'=>[]];$own=array_column($managed['nodes'],'id');$parents=[];
  foreach($graph['relations']??[] as $r)if(($r['type']??'')==='child'&&!isset($parents[(string)$r['to']]))$parents[(string)$r['to']]=(string)$r['from'];
- $pages=[];foreach($graph['nodes']??[] as $n){$id=(string)$n['id'];$home=in_array(strtolower((string)($n['home']??$n['meta']['home']??false)),['1','yes','true'],true)||($n['url']??'')==='/';$managedPage=in_array($id,$own,true);$pages[]=['id'=>$id,'title'=>(string)($n['title']??$id),'url'=>(string)($n['url']??''),'bodyText'=>(string)($n['factory_text']??''),'bodySource'=>$managedPage?(string)($n['content']??''):'','bodyFormat'=>(string)($n['contentFormat']??$n['content_format']??'markdown'),'plainEditable'=>$managedPage&&tlf_pages_plain_editable($n),'htmlEditable'=>$managedPage&&tlf_pages_html_editable($n),'contentToken'=>$managedPage?tlf_pages_content_token($n):'','managed'=>$managedPage,'language'=>tlf_pages_language($n),'home'=>$home,'parent'=>$parents[$id]??'','order'=>(int)($n['order']??$n['meta']['order']??100),'navigation'=>(string)($n['navigation']??$n['meta']['navigation']??'yes')];}
- return ['htmlEditorVersion'=>1,'languageFilterVersion'=>1,'pages'=>$pages];
+ $pages=[];foreach($graph['nodes']??[] as $n){$id=(string)$n['id'];$home=in_array(strtolower((string)($n['home']??$n['meta']['home']??false)),['1','yes','true'],true)||($n['url']??'')==='/';$managedPage=in_array($id,$own,true);$pages[]=['id'=>$id,'title'=>(string)($n['title']??$id),'url'=>(string)($n['url']??''),'bodyText'=>(string)($n['factory_text']??''),'bodySource'=>$managedPage?(string)($n['content']??''):'','bodyFormat'=>(string)($n['contentFormat']??$n['content_format']??'markdown'),'plainEditable'=>$managedPage&&tlf_pages_plain_editable($n),'htmlEditable'=>$managedPage&&tlf_pages_html_editable($n),'contentToken'=>$managedPage?tlf_pages_content_token($n):'','managed'=>$managedPage,'language'=>tlf_pages_language($n),'translationKey'=>tlf_pages_translation_key($n),'translationLanguage'=>tlf_pages_translation_language($n),'home'=>$home,'parent'=>$parents[$id]??'','order'=>(int)($n['order']??$n['meta']['order']??100),'navigation'=>(string)($n['navigation']??$n['meta']['navigation']??'yes')];}
+ return ['htmlEditorVersion'=>1,'languageFilterVersion'=>1,'translationManagerVersion'=>1,'translationToken'=>tlf_pages_translation_token($pages),'pages'=>$pages];
 }
 function tlf_pages_mutate(array $p,string $action,array $data):array {
+ if($action==='pages-translation')return tlf_pages_translation_mutate($p,$data);
+ if(!in_array($action,['pages-create','pages-update','pages-delete'],true))throw new RuntimeException('Unknown page operation.');
  if($action==='pages-create'){
   $mode=$data['bodyMode']??'plain';
   if(!in_array($mode,['plain','html'],true))throw new RuntimeException('Choose a valid page content mode.');

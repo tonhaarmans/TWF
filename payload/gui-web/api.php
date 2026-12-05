@@ -2770,7 +2770,7 @@ if ($action === 'import-report-download') {
 
 
 
-if(in_array($action,['pages-list','pages-create','pages-update','pages-delete'],true)) {
+if(in_array($action,['pages-list','pages-create','pages-update','pages-delete','pages-translation'],true)) {
  $p=find_project($projects,(string)($_POST['projectId']??$_GET['projectId']??''));if(!$p)respond(['ok'=>false,'error'=>'Select a project.'],400);
  if($action==='pages-list')respond(['ok'=>true]+tlf_pages_options($p));
  if(($_SERVER['REQUEST_METHOD']??'')!=='POST')respond(['ok'=>false,'error'=>'Use POST.'],405);
