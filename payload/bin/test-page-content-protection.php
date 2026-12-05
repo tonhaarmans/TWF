@@ -89,6 +89,37 @@ try{
  $pages=array_column(tlf_pages_options($p)['pages'],null,'title');
  pc_ok($pages['New page']['plainEditable']&&$pages['New page']['bodyText']==='New & text','Page creation failed');
  echo "PASS: native HTML, stale text, Markdown, read-only imported sources, metadata-only save, stale/cached clients, recovery copies, jumps, source children, plain editing, explicit clear and new pages.\n";
+ $options=array_column(tlf_pages_options($p)['pages'],null,'id');
+ pc_ok($options['native']['htmlEditable']&&!$options['native']['plainEditable'],'Native HTML editor not available');
+ pc_ok(!$options['markdown']['htmlEditable']&&!$options['source']['htmlEditable'],'Non-HTML or imported source editable');
+ $newHtml=$html."<!-- wijziging: café, 漢字, 😀 -->\n";
+ $previous=pc_nodes($root.'/factory-pages.json')['native'];
+ $registryBefore=file_get_contents($root.'/factory-pages.json');
+ $graphBefore=file_get_contents($root.'/graph.json');
+ pc_reject(fn()=>pc_save($p,'native',['bodyMode'=>'html','bodyHtmlBase64'=>'%%%']),'Invalid HTML');
+ pc_reject(fn()=>pc_save($p,'native',['bodyMode'=>'html']),'Missing HTML');
+ pc_reject(fn()=>pc_save($p,'native',['bodyMode'=>'html','bodyHtmlBase64'=>base64_encode("\xff")]),'Invalid HTML');
+ pc_reject(fn()=>pc_save($p,'native',['bodyMode'=>'html','bodyHtmlBase64'=>base64_encode("\0")]),'Invalid HTML');
+ pc_reject(fn()=>pc_save($p,'native',['bodyMode'=>'html','bodyHtmlBase64'=>base64_encode(str_repeat('x',2097153))]),'2 MiB');
+ pc_reject(fn()=>pc_save($p,'native',['bodyMode'=>'html','bodyHtmlBase64'=>'']),'Confirm clearing');
+ pc_reject(fn()=>pc_save($p,'native',['bodyMode'=>'html','bodyHtmlBase64'=>base64_encode($newHtml),'contentToken'=>'stale']),'changed since');
+ pc_reject(fn()=>pc_save($p,'markdown',['bodyMode'=>'html','bodyHtmlBase64'=>base64_encode($newHtml)]),'Only managed HTML');
+ pc_ok(file_get_contents($root.'/factory-pages.json')===$registryBefore&&file_get_contents($root.'/graph.json')===$graphBefore,'Rejected HTML change touched files');
+ pc_save($p,'native',['bodyMode'=>'html','bodyHtmlBase64'=>base64_encode($newHtml)]);
+ $edited=pc_nodes($root.'/factory-pages.json')['native'];$editedGraph=pc_nodes($root.'/graph.json')['native'];
+ pc_ok($edited['content']===$newHtml&&$editedGraph['content']===$newHtml,'HTML edit did not retain exact source');
+ pc_ok($edited['url']===$previous['url']&&$edited['meta']===$previous['meta']&&pc_nonchild(read_json_file($root.'/graph.json'))===pc_nonchild($graph),'HTML edit altered page metadata or relations');
+ pc_save($p,'stale',['bodyMode'=>'html','bodyHtmlBase64'=>base64_encode($newHtml)]);
+ pc_ok(!array_key_exists('factory_text',pc_nodes($root.'/factory-pages.json')['stale']),'Stale plain text remains after HTML change');
+ pc_save($p,'native',['bodyMode'=>'html','bodyHtmlBase64'=>'','confirmClear'=>'yes']);
+ pc_ok(pc_nodes($root.'/factory-pages.json')['native']['content']==='','Explicit HTML clear failed');
+ tlf_pages_mutate($p,'pages-create',['title'=>'New HTML page','bodyMode'=>'html','bodyHtmlBase64'=>base64_encode($html),'parent'=>'@home','order'=>100,'navigation'=>'yes']);
+ $newPage=array_column(tlf_pages_options($p)['pages'],null,'title')['New HTML page'];
+ pc_ok($newPage['htmlEditable']&&!$newPage['plainEditable']&&$newPage['bodySource']===$html,'HTML creation failed');
+ $galleryPage=tlf_gallery_new_page($p,['title'=>'Gallery compatibility','bodyText'=>'Plain gallery page']);
+ pc_ok(pc_nodes($root.'/factory-pages.json')[$galleryPage['page']['id']]['content']==='<p>Plain gallery page</p>','Gallery page creation regressed');
+ echo "PASS: lossless HTML source edit and creation, Unicode, mixed newlines, source format, stale token, invalid/oversized payloads, clear confirmation, gallery compatibility.\n";
+
 
  // Optional: test every real TWF Official Website page on an isolated copy.
  if(isset($argv[1])){
@@ -110,5 +141,16 @@ try{
   }
   pc_ok(pc_nonchild(read_json_file($fixture.'/graph.json'))===pc_nonchild($origGraph),'Official jump relations lost');
   echo 'PASS: '.count($orig)." official website pages retained their exact content/format/URL, translation keys and all non-child relations. Original project untouched.\n";
+  foreach($orig as $id=>$node){
+   // Modify source on a temp copy; the published site and original project are never opened for writing.
+   $changed=$node['content']."\n<!-- QA source edit: é, 😀 -->";
+   pc_save($official,(string)$id,['bodyMode'=>'html','bodyHtmlBase64'=>base64_encode($changed)]);
+   $a=pc_nodes($fixture.'/factory-pages.json')[$id];$b=pc_nodes($fixture.'/graph.json')[$id];
+   pc_ok($a['content']===$changed&&$b['content']===$changed,'Official HTML edit mismatch: '.$id);
+   pc_ok($a['url']===$node['url']&&($a['meta']['translation_key']??null)===($node['meta']['translation_key']??null),'Official metadata changed: '.$id);
+  }
+  pc_ok(pc_nonchild(read_json_file($fixture.'/graph.json'))===pc_nonchild($origGraph),'Official jump relations lost after HTML edits');
+  echo 'PASS: '.count($orig)." official HTML sources edited and saved byte-for-byte on a temporary copy.\n";
+
  }
 }finally{pc_rm($root);}

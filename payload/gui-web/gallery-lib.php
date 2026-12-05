@@ -53,7 +53,7 @@ function tlf_gallery_chunk(array $p,array $data,array $upload):array {
  return ['token'=>$token,'offset'=>$offset+strlen($bytes)];
 }
 
-function tlf_gallery_new_page(array $p,array $data):array {
+function tlf_gallery_new_page(array $p,array $data,?string $htmlSource=null):array {
  $title=trim((string)($data['title']??''));if($title===''||strlen($title)>500)throw new RuntimeException('Enter a page title (maximum 500 bytes).');
  require_once dirname(__DIR__).'/app/core/FactoryPages.php';
  $graph=read_json_file($p['root'].'/graph.json');if(!$graph||empty($graph['nodes']))throw new RuntimeException('This project needs an existing homepage first.');$graph=FactoryPages::merge($graph,$p['root']);
@@ -61,7 +61,7 @@ function tlf_gallery_new_page(array $p,array $data):array {
  $node=['id'=>'factory-page-'.bin2hex(random_bytes(8)),'title'=>$title,'url'=>'/'.$slug,'pageDefined'=>true,'published'=>true,'home'=>false,'status'=>'published','content'=>'','content_format'=>'html','contentFormat'=>'html','type'=>'page'];
  $parent=(string)($data['parent']??'@home');$known=array_column($graph['nodes'],'id');if($parent!=='@home'&&!in_array($parent,$known,true))throw new RuntimeException('Choose an existing menu parent.');
  $order=filter_var($data['order']??100,FILTER_VALIDATE_INT);if($order===false||$order<0||$order>9999)throw new RuntimeException('Menu order must be between 0 and 9999.');
- $nav=(string)($data['navigation']??'yes');if(!in_array($nav,['yes','no'],true))throw new RuntimeException('Invalid menu visibility.');$text=(string)($data['bodyText']??'');if(strlen($text)>100000)throw new RuntimeException('Page text is too long.');$node['factory_text']=$text;$node['content']=$text===''?'':'<p>'.nl2br(htmlspecialchars($text,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8')).'</p>';$node['navigation']=$nav;$node['factory_parent']=$parent;$node['order']=$order;
+ $nav=(string)($data['navigation']??'yes');if(!in_array($nav,['yes','no'],true))throw new RuntimeException('Invalid menu visibility.');if($htmlSource!==null){$node['content']=$htmlSource;}else{$text=(string)($data['bodyText']??'');if(strlen($text)>100000)throw new RuntimeException('Page text is too long.');$node['factory_text']=$text;$node['content']=$text===''?'':'<p>'.nl2br(htmlspecialchars($text,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8')).'</p>';}$node['navigation']=$nav;$node['factory_parent']=$parent;$node['order']=$order;
  $managed=read_json_file($p['root'].'/factory-pages.json')?:['nodes'=>[]];$managed['nodes'][]=$node;
  $backup=$p['root'].'/storage/rp/page-backups/'.date('Ymd-His').'-'.bin2hex(random_bytes(4));if(!mkdir($backup,0775,true))throw new RuntimeException('Could not preserve project pages.');
  $oldManaged=is_file($p['root'].'/factory-pages.json');if(!copy($p['root'].'/graph.json',$backup.'/graph.json')||($oldManaged&&!copy($p['root'].'/factory-pages.json',$backup.'/factory-pages.json')))throw new RuntimeException('Could not back up project pages.');
