@@ -56,7 +56,14 @@ try{
  $registry=['nodes'=>[$home,$native,$stale,$plain,$blank,$markdown]];
  $graph=['nodes'=>array_merge($registry['nodes'],[$source]),'relations'=>[['from'=>'home','to'=>'native','type'=>'child'],['from'=>'native','to'=>'source','type'=>'child'],['from'=>'native','to'=>'stale','type'=>'jump'],['from'=>'plain','to'=>'native','type'=>'jump']]];
  tlf_document_write_json($root.'/factory-pages.json',$registry);tlf_document_write_json($root.'/graph.json',$graph);
- $options=array_column(tlf_pages_options($p)['pages'],null,'id');
+ $languageList=tlf_pages_options($p);
+ pc_ok($languageList['languageFilterVersion']===1,'Language filter API version missing');
+ $options=array_column($languageList['pages'],null,'id');
+ pc_ok($options['native']['language']==='en'&&$options['source']['language']==='en','Managed/imported language metadata was not exposed');
+ pc_ok(tlf_pages_language(['meta'=>['language'=>' NL_be ']])==='nl-be','Regional language normalization failed');
+ pc_ok(tlf_pages_language(['title'=>'English','url'=>'/en/'])==='','Unassigned language inferred from title/URL');
+ pc_ok(tlf_pages_language(['language'=>'fr'])==='fr','Other language lost');
+ pc_ok(tlf_pages_language(['meta'=>['language'=>'nl'],'language'=>'en'])==='nl','Explicit metadata priority failed');
  pc_ok(!$options['native']['plainEditable']&&$options['native']['bodySource']===$html,'Native HTML not read intact');
  pc_ok(!$options['stale']['plainEditable']&&!$options['markdown']['plainEditable'],'Complex source incorrectly editable');
  pc_ok($options['plain']['plainEditable']&&$options['blank']['plainEditable'],'Legacy text or blank page incorrectly protected');
@@ -129,6 +136,13 @@ try{
   }
   $official=['root'=>$fixture,'name'=>'TWF Official Website QA copy'];
   $orig=pc_nodes($fixture.'/factory-pages.json');$origGraph=read_json_file($fixture.'/graph.json');
+  $beforeLanguageFiles=[file_get_contents($fixture.'/graph.json'),file_get_contents($fixture.'/factory-pages.json')];
+  $languageItems=tlf_pages_options($official)['pages'];
+  $items=array_column($languageItems,null,'id');
+  foreach($orig as $id=>$node)pc_ok($items[$id]['language']===tlf_pages_language($node),'Official language mismatch: '.$id);
+  pc_ok([file_get_contents($fixture.'/graph.json'),file_get_contents($fixture.'/factory-pages.json')]===$beforeLanguageFiles,'Reading language metadata changed project files');
+  $counts=array_count_values(array_column($languageItems,'language'));
+  echo 'PASS: read-only language metadata; '.($counts['en']??0).' EN, '.($counts['nl']??0).' NL, '.count($languageItems)." total entries.\n";
   foreach($orig as $id=>$node){
    $items=array_column(tlf_pages_options($official)['pages'],null,'id');
    pc_ok($items[$id]['bodySource']===($node['content']??''),'Official source mismatch: '.$id);

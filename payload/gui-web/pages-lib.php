@@ -62,11 +62,20 @@ function tlf_pages_update_body(array &$node,array $data):void {
  $node['factory_text']=$text;$node['content']=tlf_pages_plain_html($text);
  $node['contentFormat']='html';$node['content_format']='html';
 }
+// Use explicit node language metadata only. Do not infer it from URLs, page
+// names, translation groups or the project default. This is display-only.
+function tlf_pages_language(array $node):string {
+ $meta=is_array($node['meta']??null)?$node['meta']:[];
+ foreach([$meta['language']??null,$node['language']??null,$meta['lang']??null,$node['lang']??null] as $value){
+  if(is_string($value)&&trim($value)!=='')return strtolower(str_replace('_','-',trim($value)));
+ }
+ return '';
+}
 function tlf_pages_options(array $p):array {
  $graph=FactoryPages::merge(read_json_file($p['root'].'/graph.json')?:['nodes'=>[],'relations'=>[]],$p['root']);$managed=read_json_file($p['root'].'/factory-pages.json')?:['nodes'=>[]];$own=array_column($managed['nodes'],'id');$parents=[];
  foreach($graph['relations']??[] as $r)if(($r['type']??'')==='child'&&!isset($parents[(string)$r['to']]))$parents[(string)$r['to']]=(string)$r['from'];
- $pages=[];foreach($graph['nodes']??[] as $n){$id=(string)$n['id'];$home=in_array(strtolower((string)($n['home']??$n['meta']['home']??false)),['1','yes','true'],true)||($n['url']??'')==='/';$managedPage=in_array($id,$own,true);$pages[]=['id'=>$id,'title'=>(string)($n['title']??$id),'url'=>(string)($n['url']??''),'bodyText'=>(string)($n['factory_text']??''),'bodySource'=>$managedPage?(string)($n['content']??''):'','bodyFormat'=>(string)($n['contentFormat']??$n['content_format']??'markdown'),'plainEditable'=>$managedPage&&tlf_pages_plain_editable($n),'htmlEditable'=>$managedPage&&tlf_pages_html_editable($n),'contentToken'=>$managedPage?tlf_pages_content_token($n):'','managed'=>$managedPage,'home'=>$home,'parent'=>$parents[$id]??'','order'=>(int)($n['order']??$n['meta']['order']??100),'navigation'=>(string)($n['navigation']??$n['meta']['navigation']??'yes')];}
- return ['htmlEditorVersion'=>1,'pages'=>$pages];
+ $pages=[];foreach($graph['nodes']??[] as $n){$id=(string)$n['id'];$home=in_array(strtolower((string)($n['home']??$n['meta']['home']??false)),['1','yes','true'],true)||($n['url']??'')==='/';$managedPage=in_array($id,$own,true);$pages[]=['id'=>$id,'title'=>(string)($n['title']??$id),'url'=>(string)($n['url']??''),'bodyText'=>(string)($n['factory_text']??''),'bodySource'=>$managedPage?(string)($n['content']??''):'','bodyFormat'=>(string)($n['contentFormat']??$n['content_format']??'markdown'),'plainEditable'=>$managedPage&&tlf_pages_plain_editable($n),'htmlEditable'=>$managedPage&&tlf_pages_html_editable($n),'contentToken'=>$managedPage?tlf_pages_content_token($n):'','managed'=>$managedPage,'language'=>tlf_pages_language($n),'home'=>$home,'parent'=>$parents[$id]??'','order'=>(int)($n['order']??$n['meta']['order']??100),'navigation'=>(string)($n['navigation']??$n['meta']['navigation']??'yes')];}
+ return ['htmlEditorVersion'=>1,'languageFilterVersion'=>1,'pages'=>$pages];
 }
 function tlf_pages_mutate(array $p,string $action,array $data):array {
  if($action==='pages-create'){
