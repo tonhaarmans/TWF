@@ -5,3 +5,21 @@
 #mediaStatus{overflow-wrap:anywhere}#projectMediaPanel{scroll-margin-top:20px}
 
 .pages-header{display:flex;align-items:center;justify-content:space-between;gap:15px}.pages-workspace{display:grid;grid-template-columns:minmax(200px,1fr) minmax(240px,1fr);gap:20px}.page-tree{max-height:500px;overflow:auto}.page-tree-row{padding:10px;border-bottom:1px solid #d9e2e8;display:flex;flex-direction:column;gap:3px}.page-tree-name{border:0;background:transparent;text-align:left;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}.page-tree-name:disabled{opacity:1;cursor:default}.page-tree-row small{color:#667a89}.pages-actions{display:flex;flex-wrap:wrap;gap:8px}#pageUrl{font-size:13px;overflow-wrap:anywhere}@media(max-width:850px){.pages-workspace{grid-template-columns:1fr}.pages-header{flex-wrap:wrap}}
+
+/* Compact translation controls: scoped to the page editor. */
+#pageTranslations{margin:10px 0 14px;padding:10px 12px;border:1px solid var(--line,#bac7cd);border-radius:7px;background:var(--paper,var(--panel,#fff));min-width:0}
+#pageTranslations[hidden],#pageTranslations [hidden]{display:none!important}
+#pageTranslations .translation-summary{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+#pageTranslations .translation-peers{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#pageTranslations .translation-peers:empty{display:none}
+#pageTranslations .translation-peers .button{max-width:100%;text-align:start;white-space:normal;overflow-wrap:anywhere;min-width:0}
+#pageTranslations .button{min-height:32px;padding:6px 10px;font-size:13px;width:auto;min-width:0;white-space:normal}
+#pageTranslationManage{margin-top:7px}
+#pageTranslationManage>summary{cursor:pointer;font-size:13px;font-weight:600}
+#pageTranslations .translation-controls{display:grid;gap:10px;padding:10px 0 0}
+#pageTranslations .translation-action-row{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+#pageTranslations .translation-action-row .field{flex:1 1 180px;min-width:0;margin:0}
+#pageTranslations .translation-action-row input,#pageTranslations .translation-action-row select{min-height:34px;padding:6px 8px}
+#pageUnlinkTranslation{justify-self:start}
+#pageTranslations p,#pageNoLinkOptions{font-size:13px;margin:0;overflow-wrap:anywhere}
+#pageTranslationStatus:not(:empty){margin-top:8px!important;font-weight:600}

@@ -3,7 +3,7 @@
  const quick=$('standardSiteBtn');quick.onclick=async()=>{quick.disabled=true;try{showToast('Creating your Default Light website…');const out=await api('api.php?action=create-project',{method:'POST',body:JSON.stringify({preset:'standard'})});await refresh();await openProjectSettings();showToast('Standard website created with Default Light. Edit About and Contact under Content → Pages.');}catch(e){showToast(e.message);}finally{quick.disabled=false;}};
  const source=document.getElementById('projectSettingsSource').closest('details');
  const panel=document.createElement('section');panel.id='projectPagesPanel';panel.className='workspace-section';
- panel.innerHTML='<div class="pages-header"><div><h3>Pages and menu</h3><p>Create or edit website pages. You can also add a plain text (.txt) file as a new page. Imported source pages and structural nodes are read-only here.</p></div></div><div class="pages-toolbar"><button id="pageNew" type="button" class="button primary" disabled>New page</button><button id="pageImportText" type="button" class="button secondary" disabled>Add text file</button><input id="pageImportTextInput" type="file" accept=".txt,text/plain" hidden></div><div class="pages-toolbar" role="group" aria-label="Filter pages by language"><span>Language:</span><button id="pageLanguageAll" type="button" class="button primary" aria-pressed="true" disabled>All</button><button id="pageLanguageEn" type="button" class="button secondary" aria-pressed="false" disabled>EN</button><button id="pageLanguageNl" type="button" class="button secondary" aria-pressed="false" disabled>NL</button></div><p id="pageLanguageSummary" role="status" aria-live="polite"></p><p id="pageResult" role="status" aria-live="polite"></p><div class="pages-workspace"><div id="pageTree" class="page-tree"></div><div id="pageEditor" hidden><h4 id="pageEditorTitle">Edit page</h4><label class="field"><span>Page name</span><input id="pageName" maxlength="200"></label><label class="field" id="pageBodyModeField"><span>Content mode</span><select id="pageBodyMode"></select></label><div id="pageHtmlTabs" class="pages-toolbar" hidden><button id="pageVisualTab" type="button" class="button secondary" aria-pressed="false">Visual</button><button id="pageHtmlTab" type="button" class="button primary" aria-pressed="true">HTML</button><button id="pageDiscardVisual" type="button" class="button secondary" hidden>Discard Visual edits</button></div><div id="pageVisualEditor" hidden></div><label class="field" id="pageSourceField"><span id="pageBodyLabel">Page text</span><textarea id="pageBodyText" rows="7" maxlength="100000" placeholder="Optional plain text"></textarea><small id="pageBodyHelp">Plain text with line breaks. Use Rich text / HTML to edit formatted content.</small></label><label class="field"><span>Menu location</span><select id="pageParent"></select></label><label class="field"><span>Menu order (lower numbers first)</span><input id="pageOrder" type="number" min="0" max="9999" value="100"></label><label class="field"><span>Menu visibility</span><select id="pageVisibility"><option value="yes">Show in menu</option><option value="no">Hide from menu</option></select><small>Hidden pages stay published at their URL. Visible children can still appear in the menu.</small></label><p id="pageUrl"></p><div class="pages-actions"><button id="pageSave" type="button" class="button primary">Save page</button><button id="pageCancel" type="button" class="button secondary">Cancel</button><button id="pageDelete" type="button" class="button danger">Delete page</button></div></div></div><section id="pageTranslations" hidden><h4>Translations</h4><p id="pageTranslationInfo"></p><div id="pageTranslationPeers" class="pages-toolbar"></div><label class="field"><span>Page language (e.g. en, nl)</span><input id="pageTranslationLanguage" maxlength="40"></label><button id="pageApplyLanguage" type="button" class="button secondary">Set language</button><label class="field"><span>Link existing translation</span><select id="pageTranslationTarget"></select></label><div class="pages-toolbar"><button id="pageLinkTranslation" type="button" class="button secondary">Link translation</button><button id="pageUnlinkTranslation" type="button" class="button secondary">Unlink this page</button></div><p id="pageTranslationWarning"></p></section>';
+ panel.innerHTML='<div class="pages-header"><div><h3>Pages and menu</h3><p>Create or edit website pages. You can also add a plain text (.txt) file as a new page. Imported source pages and structural nodes are read-only here.</p></div></div><div class="pages-toolbar"><button id="pageNew" type="button" class="button primary" disabled>New page</button><button id="pageImportText" type="button" class="button secondary" disabled>Add text file</button><input id="pageImportTextInput" type="file" accept=".txt,text/plain" hidden></div><div class="pages-toolbar" role="group" aria-label="Filter pages by language"><span>Language:</span><button id="pageLanguageAll" type="button" class="button primary" aria-pressed="true" disabled>All</button><button id="pageLanguageEn" type="button" class="button secondary" aria-pressed="false" disabled>EN</button><button id="pageLanguageNl" type="button" class="button secondary" aria-pressed="false" disabled>NL</button></div><p id="pageLanguageSummary" role="status" aria-live="polite"></p><p id="pageResult" role="status" aria-live="polite"></p><div class="pages-workspace"><div id="pageTree" class="page-tree"></div><div id="pageEditor" hidden><h4 id="pageEditorTitle">Edit page</h4><label class="field"><span>Page name</span><input id="pageName" maxlength="200"></label><section id="pageTranslations" aria-label="Language and translations" hidden><div class="translation-summary"><strong id="pageCurrentLanguage"></strong><span id="pageTranslationInfo"></span></div><div id="pageTranslationPeers" class="translation-peers"></div><details id="pageTranslationManage"><summary>Manage translations</summary><div class="translation-controls"><div id="pageLanguageControls" class="translation-action-row"><label class="field"><span>Change page language</span><input id="pageTranslationLanguage" maxlength="40" placeholder="en, nl"></label><button id="pageApplyLanguage" type="button" class="button secondary">Set language</button></div><div id="pageLinkControls" class="translation-action-row"><label class="field"><span>Link an existing page</span><select id="pageTranslationTarget"></select></label><button id="pageLinkTranslation" type="button" class="button secondary">Link translation</button></div><div id="pageNoLinkOptions" hidden>No other eligible pages to link.</div><button id="pageUnlinkTranslation" type="button" class="button secondary">Unlink this page</button><p id="pageTranslationWarning"></p></div></details><p id="pageTranslationStatus" role="status" aria-live="polite"></p></section><label class="field" id="pageBodyModeField"><span>Content mode</span><select id="pageBodyMode"></select></label><div id="pageHtmlTabs" class="pages-toolbar" hidden><button id="pageVisualTab" type="button" class="button secondary" aria-pressed="false">Visual</button><button id="pageHtmlTab" type="button" class="button primary" aria-pressed="true">HTML</button><button id="pageDiscardVisual" type="button" class="button secondary" hidden>Discard Visual edits</button></div><div id="pageVisualEditor" hidden></div><label class="field" id="pageSourceField"><span id="pageBodyLabel">Page text</span><textarea id="pageBodyText" rows="7" maxlength="100000" placeholder="Optional plain text"></textarea><small id="pageBodyHelp">Plain text with line breaks. Use Rich text / HTML to edit formatted content.</small></label><label class="field"><span>Menu location</span><select id="pageParent"></select></label><label class="field"><span>Menu order (lower numbers first)</span><input id="pageOrder" type="number" min="0" max="9999" value="100"></label><label class="field"><span>Menu visibility</span><select id="pageVisibility"><option value="yes">Show in menu</option><option value="no">Hide from menu</option></select><small>Hidden pages stay published at their URL. Visible children can still appear in the menu.</small></label><p id="pageUrl"></p><div class="pages-actions"><button id="pageSave" type="button" class="button primary">Save page</button><button id="pageCancel" type="button" class="button secondary">Cancel</button><button id="pageDelete" type="button" class="button danger">Delete page</button></div></div></div>';
  source.before(panel);source.open=false;
  let pages=[],selected=null,dirty=false,busy=false,loadedId=null,loadEpoch=0,initialBody="",bodyMode="plain",rawSource="",draftRaw="",draftText="",visual=false,languageFilter="all",filterProjectId=null;
  const rich=window.TwfRichText?.create($('pageVisualEditor'),()=>{dirty=true;});
@@ -14,7 +14,7 @@
  function languageSummary(){const count=pages.filter(matchesLanguage).length;const filter=languageFilter==='all'?'All':languageFilter.toUpperCase();$('pageLanguageSummary').textContent=filter+' · '+count+' of '+pages.length+' entries'+(selected&&!matchesLanguage(selected)?' · Open page is outside the filter; your draft is kept.':'');}
  for(const [value,button] of Object.entries(languageButtons))button.onclick=()=>{if(!loadedId||busy)return;languageFilter=value;syncLanguageButtons(true);render();};
 
- let translationToken='';
+ let translationToken='',translationPageId=null;
  function groupOf(p){return p?.translationKey?pages.filter(x=>x.translationKey===p.translationKey):p?[p]:[];}
  function labelPage(p){return (p.translationLanguage||'?').toUpperCase()+' · '+p.title+' ('+p.url+')';}
  function mayLink(a,b){
@@ -23,32 +23,40 @@
   return !(x.length>1&&y.length>1)&&langs.every(Boolean)&&new Set(langs).size===langs.length;
  }
  function showTranslations(){
-  const box=$('pageTranslations');box.hidden=!selected; if(!selected)return;
+  const box=$('pageTranslations');box.hidden=!selected;
+  const current=selected?.id??null;
+  if(current!==translationPageId){$('pageTranslationManage').open=false;$('pageTranslationStatus').textContent='';translationPageId=current;}
+  if(!selected)return;
+  const langCode=selected.translationLanguage||selected.language||'';
+  const langName=({en:'English',nl:'Nederlands'})[langCode]||(langCode?langCode.toUpperCase():'Not assigned');
+  $('pageCurrentLanguage').textContent='Language: '+langName+(!selected.translationLanguage&&langCode?' (inherited)':'');
   const group=groupOf(selected),peers=group.filter(p=>p.id!==selected.id);
-  $('pageTranslationInfo').textContent=peers.length?peers.length+' linked translation(s).': 'No linked translation.';
+  $('pageTranslationInfo').textContent=peers.length===1?'1 linked translation':peers.length?peers.length+' linked translations':'No linked translation';
   const list=$('pageTranslationPeers');list.replaceChildren();
   for(const peer of peers){
-   const button=document.createElement('button');button.type='button';button.className='button secondary';button.textContent=labelPage(peer)+(peer.managed?'':' — source');button.disabled=!peer.managed;button.onclick=()=>choose(peer);list.append(button);
+   const button=document.createElement('button');button.type='button';button.className='button secondary';button.textContent=labelPage(peer)+(peer.managed?'':' — source');button.title='Open linked translation';button.disabled=!peer.managed;button.onclick=()=>choose(peer);list.append(button);
   }
   const lang=$('pageTranslationLanguage');lang.value=selected.translationLanguage||'';lang.disabled=group.length>1;$('pageApplyLanguage').disabled=group.length>1;
-  $('pageUnlinkTranslation').disabled=!selected.translationKey;
+  $('pageUnlinkTranslation').disabled=!selected.translationKey;$('pageUnlinkTranslation').hidden=!selected.translationKey;$('pageLanguageControls').hidden=group.length>1;
   const select=$('pageTranslationTarget');select.replaceChildren();
   const empty=document.createElement('option');empty.value='';empty.textContent='Choose a page';select.append(empty);
   for(const p of pages.filter(p=>mayLink(selected,p)).sort((a,b)=>labelPage(a).localeCompare(labelPage(b)))){
    const option=document.createElement('option');option.value=p.id;option.textContent=labelPage(p);select.append(option);
   }
-  select.value='';select.disabled=select.options.length<2;$('pageLinkTranslation').disabled=true;
+  select.value='';select.disabled=select.options.length<2;$('pageLinkTranslation').disabled=true;$('pageLinkControls').hidden=select.disabled;$('pageNoLinkOptions').hidden=!select.disabled;
   $('pageTranslationWarning').textContent=group.length>1?'Unlink this page before changing its language. Existing navigation jumps are retained.':'Assign a language before linking. Only distinct languages can share a translation group.';
  }
  async function changeTranslation(operation){
   if(busy||!selected||!translationToken||loadedId!==state.selected?.id)return;
-  if(dirty){result.textContent='Save or cancel your page edits before changing translation links. Your draft is kept.';return;}
+  const status=$('pageTranslationStatus');
+  const report=message=>{status.textContent=message;result.textContent=message;};
+  if(dirty){report('Save or cancel your page edits before changing translation links. Your draft is kept.');return;}
   const page=selected,id=loadedId,lang=$('pageTranslationLanguage').value.trim().toLowerCase(),target=pages.find(p=>p.id===$('pageTranslationTarget').value);
   if(operation==='link'&&(!target||!mayLink(page,target)))return;
-  if(operation==='language'&&!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/.test(lang)){result.textContent='Enter a language code, e.g. en or nl.';return;}
+  if(operation==='language'&&!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/.test(lang)){report('Enter a language code, e.g. en or nl.');return;}
   const message=operation==='link'?'Link “'+page.title+'” and “'+target.title+'” as translations?':operation==='unlink'?'Unlink “'+page.title+'” from its translation group? Page content and navigation relations are kept.':'Set the language of “'+page.title+'” to '+lang.toUpperCase()+'?';
   if(!confirm(message))return;
-  busy=true;window.twfPageSavePending=true;panel.inert=true;result.textContent='Saving translation metadata…';
+  busy=true;window.twfPageSavePending=true;panel.inert=true;report('Saving translation metadata…');
   try{
    const data=new FormData();data.append('projectId',id);data.append('pageId',page.id);data.append('translationToken',translationToken);data.append('translationOperation',operation);data.append('confirmTranslation','yes');
    if(operation==='link')data.append('targetPageId',target.id);
@@ -56,8 +64,8 @@
    const response=await fetch('api.php?action=pages-translation',{method:'POST',body:data});const out=await galleryResponse(response);
    if(!response.ok||!out.ok)throw Error(out.error||'Could not save translation metadata.');
    if(id!==state.selected?.id)return;
-   pages=out.pages;translationToken=out.translationToken;render();choose(pages.find(p=>p.id===page.id));result.textContent=out.message;await refresh();
-  }catch(e){result.textContent=e.message;}finally{busy=false;window.twfPageSavePending=false;panel.inert=false;}
+   pages=out.pages;translationToken=out.translationToken;render();choose(pages.find(p=>p.id===page.id));report(out.message);await refresh();
+  }catch(e){report(e.message);}finally{busy=false;window.twfPageSavePending=false;panel.inert=false;}
  }
  $('pageTranslationTarget').onchange=()=>{$('pageLinkTranslation').disabled=!$('pageTranslationTarget').value;};
  $('pageApplyLanguage').onclick=()=>changeTranslation('language');
@@ -157,7 +165,7 @@
    result.textContent='Text loaded into a new page draft. Review the title, content and menu location, then click Create page. Nothing has been saved yet.';
   }catch(err){result.textContent=err.message;}
  });
- $('pageNew').onclick=()=>choose(null);$('pageSave').onclick=()=>save(selected?'pages-update':'pages-create');$('pageDelete').onclick=()=>save('pages-delete');$('pageCancel').onclick=()=>{dirty=false;selected=null;showTranslations();rich?.close();visual=false;$('pageEditor').hidden=true;languageSummary();};$('pageEditor').addEventListener('input',()=>dirty=true);$('pageEditor').addEventListener('change',()=>dirty=true);
+ $('pageNew').onclick=()=>choose(null);$('pageSave').onclick=()=>save(selected?'pages-update':'pages-create');$('pageDelete').onclick=()=>save('pages-delete');$('pageCancel').onclick=()=>{dirty=false;selected=null;showTranslations();rich?.close();visual=false;$('pageEditor').hidden=true;languageSummary();};const markPageDirty=e=>{if(!e?.target?.closest?.('#pageTranslations'))dirty=true;};$('pageEditor').addEventListener('input',markPageDirty);$('pageEditor').addEventListener('change',markPageDirty);
  const previous=window.tlfWorkspaceHasUnsaved;window.tlfWorkspaceHasUnsaved=()=>dirty||previous?.();const discard=window.tlfWorkspaceDiscard;window.tlfWorkspaceDiscard=()=>{dirty=false;discard?.();};
  window.addEventListener('project-media-ready',load);
  document.querySelector('.workspace-nav button[data-section=content]').addEventListener('click',()=>{if(!dirty)load();});
