@@ -47,3 +47,5 @@ hosting.json
 .idea/
 Thumbs.db
 .DS_Store
+
+!/payload/themes/shared-presentation.php
