@@ -3,26 +3,28 @@
  const quick=$('standardSiteBtn');quick.onclick=async()=>{quick.disabled=true;try{showToast('Creating your Default Light website…');const out=await api('api.php?action=create-project',{method:'POST',body:JSON.stringify({preset:'standard'})});await refresh();await openProjectSettings();showToast('Standard website created with Default Light. Edit About and Contact under Content → Pages.');}catch(e){showToast(e.message);}finally{quick.disabled=false;}};
  const source=document.getElementById('projectSettingsSource').closest('details');
  const panel=document.createElement('section');panel.id='projectPagesPanel';panel.className='workspace-section';
- panel.innerHTML='<div class="pages-header"><div><h3>Pages and menu</h3><p>Create or edit website pages. You can also add a plain text (.txt) file as a new page. Imported source pages and structural nodes are read-only here.</p></div></div><div class="pages-toolbar"><button id="pageNew" type="button" class="button primary" disabled>New page</button><button id="pageImportText" type="button" class="button secondary" disabled>Add text file</button><input id="pageImportTextInput" type="file" accept=".txt,text/plain" hidden></div><p id="pageResult" role="status" aria-live="polite"></p><div class="pages-workspace"><div id="pageTree" class="page-tree"></div><div id="pageEditor" hidden><h4 id="pageEditorTitle">Edit page</h4><label class="field"><span>Page name</span><input id="pageName" maxlength="200"></label><label class="field" id="pageBodyModeField"><span>Content mode</span><select id="pageBodyMode"></select></label><label class="field"><span id="pageBodyLabel">Page text</span><textarea id="pageBodyText" rows="7" maxlength="100000" placeholder="Optional plain text"></textarea><small id="pageBodyHelp">Plain text with line breaks. Rich text editing is planned separately.</small></label><label class="field"><span>Menu location</span><select id="pageParent"></select></label><label class="field"><span>Menu order (lower numbers first)</span><input id="pageOrder" type="number" min="0" max="9999" value="100"></label><label class="field"><span>Menu visibility</span><select id="pageVisibility"><option value="yes">Show in menu</option><option value="no">Hide from menu</option></select><small>Hidden pages stay published at their URL. Visible children can still appear in the menu.</small></label><p id="pageUrl"></p><div class="pages-actions"><button id="pageSave" type="button" class="button primary">Save page</button><button id="pageCancel" type="button" class="button secondary">Cancel</button><button id="pageDelete" type="button" class="button danger">Delete page</button></div></div></div>';
+ panel.innerHTML='<div class="pages-header"><div><h3>Pages and menu</h3><p>Create or edit website pages. You can also add a plain text (.txt) file as a new page. Imported source pages and structural nodes are read-only here.</p></div></div><div class="pages-toolbar"><button id="pageNew" type="button" class="button primary" disabled>New page</button><button id="pageImportText" type="button" class="button secondary" disabled>Add text file</button><input id="pageImportTextInput" type="file" accept=".txt,text/plain" hidden></div><p id="pageResult" role="status" aria-live="polite"></p><div class="pages-workspace"><div id="pageTree" class="page-tree"></div><div id="pageEditor" hidden><h4 id="pageEditorTitle">Edit page</h4><label class="field"><span>Page name</span><input id="pageName" maxlength="200"></label><label class="field" id="pageBodyModeField"><span>Content mode</span><select id="pageBodyMode"></select></label><div id="pageHtmlTabs" class="pages-toolbar" hidden><button id="pageVisualTab" type="button" class="button secondary" aria-pressed="false">Visual</button><button id="pageHtmlTab" type="button" class="button primary" aria-pressed="true">HTML</button><button id="pageDiscardVisual" type="button" class="button secondary" hidden>Discard Visual edits</button></div><div id="pageVisualEditor" hidden></div><label class="field" id="pageSourceField"><span id="pageBodyLabel">Page text</span><textarea id="pageBodyText" rows="7" maxlength="100000" placeholder="Optional plain text"></textarea><small id="pageBodyHelp">Plain text with line breaks. Use Rich text / HTML to edit formatted content.</small></label><label class="field"><span>Menu location</span><select id="pageParent"></select></label><label class="field"><span>Menu order (lower numbers first)</span><input id="pageOrder" type="number" min="0" max="9999" value="100"></label><label class="field"><span>Menu visibility</span><select id="pageVisibility"><option value="yes">Show in menu</option><option value="no">Hide from menu</option></select><small>Hidden pages stay published at their URL. Visible children can still appear in the menu.</small></label><p id="pageUrl"></p><div class="pages-actions"><button id="pageSave" type="button" class="button primary">Save page</button><button id="pageCancel" type="button" class="button secondary">Cancel</button><button id="pageDelete" type="button" class="button danger">Delete page</button></div></div></div>';
  source.before(panel);source.open=false;
- let pages=[],selected=null,dirty=false,busy=false,loadedId=null,loadEpoch=0,initialBody="",bodyMode="plain",rawSource="";
+ let pages=[],selected=null,dirty=false,busy=false,loadedId=null,loadEpoch=0,initialBody="",bodyMode="plain",rawSource="",draftRaw="",draftText="",visual=false;
+ const rich=window.TwfRichText?.create($('pageVisualEditor'),()=>{dirty=true;});
  const result=$('pageResult');
  function desc(id){const set=new Set([id]);let changed=true;while(changed){changed=false;for(const p of pages)if(set.has(p.parent)&&!set.has(p.id)){set.add(p.id);changed=true;}}return set;}
  function setBodyMode(mode){
-  bodyMode=mode;
+  rich?.close();visual=false;bodyMode=mode;
+  $('pageHtmlTabs').hidden=mode!=='html'||!rich;$('pageVisualEditor').hidden=true;$('pageSourceField').hidden=false;updateTabs();
   const body=$('pageBodyText'),html=mode==='html',protectedSource=mode==='protected';
   rawSource=html||protectedSource?(selected?.bodySource??''):(selected?.bodyText??'');
   body.readOnly=protectedSource;body.style.width='100%';body.style.minWidth='0';body.style.boxSizing='border-box';body.style.resize='vertical';
   if(html||protectedSource){body.removeAttribute('maxlength');body.rows=16;body.wrap='off';body.style.fontFamily='Consolas, monospace';body.style.whiteSpace='pre';}
   else{body.maxLength=100000;body.rows=7;body.wrap='soft';body.style.fontFamily='';body.style.whiteSpace='';}
-  body.value=rawSource.replace(/\r\n?|\n/g,'\n');initialBody=body.value;
+  body.value=rawSource.replace(/\r\n?|\n/g,'\n');initialBody=body.value;draftRaw=rawSource;draftText=initialBody;
   $('pageBodyMode').value=mode;
   $('pageBodyLabel').textContent=html?'HTML source':protectedSource?'Existing source (protected)':'Page text';
   $('pageBodyHelp').textContent=html?'Edit the HTML fragment directly. Tags, CSS classes, links and comments are saved as written. Source is not executed here. Maximum 2 MiB per page.':protectedSource?'This format is read-only. Saving page settings retains the original source.':'Plain text with line breaks. Use HTML source to edit markup.';
  }
  function setupBody(page){
   const mode=$('pageBodyMode');mode.replaceChildren();
-  const choices=page?[[page.plainEditable,'plain','Plain text'],[page.htmlEditable,'html','HTML source']]:[[true,'plain','Plain text'],[true,'html','HTML source']];
+  const choices=page?[[page.plainEditable,'plain','Plain text'],[page.htmlEditable,'html','Rich text / HTML']]:[[true,'plain','Plain text'],[true,'html','Rich text / HTML']];
   const available=choices.filter(x=>x[0]);if(!available.length)available.push([true,'protected','Protected source']);
   for(const [,value,label] of available){const opt=document.createElement('option');opt.value=value;opt.textContent=label;mode.append(opt);}
   $('pageBodyModeField').hidden=available.length===1;setBodyMode(available[0][1]);
@@ -30,16 +32,37 @@
  // A textarea uses LF internally. Preserve original newline bytes outside the
  // edited range, and use the original convention for newly entered lines.
  function editedSource(value){
-  if(value===initialBody)return rawSource;
+  if(value===draftText)return draftRaw;
   let prefix=0,suffix=0;
-  while(prefix<initialBody.length&&prefix<value.length&&initialBody[prefix]===value[prefix])prefix++;
-  while(suffix<initialBody.length-prefix&&suffix<value.length-prefix&&initialBody[initialBody.length-1-suffix]===value[value.length-1-suffix])suffix++;
-  const offsets=[0];let i=0;while(i<rawSource.length){i+=rawSource[i]==='\r'&&rawSource[i+1]==='\n'?2:1;offsets.push(i);}
-  const eols=rawSource.match(/\r\n|\r|\n/g)||[];const eol=eols.length&&eols.every(x=>x===eols[0])?eols[0]:'\n';
-  return rawSource.slice(0,offsets[prefix])+value.slice(prefix,value.length-suffix).replace(/\n/g,eol)+rawSource.slice(offsets[initialBody.length-suffix]);
+  while(prefix<draftText.length&&prefix<value.length&&draftText[prefix]===value[prefix])prefix++;
+  while(suffix<draftText.length-prefix&&suffix<value.length-prefix&&draftText[draftText.length-1-suffix]===value[value.length-1-suffix])suffix++;
+  const offsets=[0];let i=0;while(i<draftRaw.length){i+=draftRaw[i]==='\r'&&draftRaw[i+1]==='\n'?2:1;offsets.push(i);}
+  const eols=draftRaw.match(/\r\n|\r|\n/g)||[];const eol=eols.length&&eols.every(x=>x===eols[0])?eols[0]:'\n';
+  return draftRaw.slice(0,offsets[prefix])+value.slice(prefix,value.length-suffix).replace(/\n/g,eol)+draftRaw.slice(offsets[draftText.length-suffix]);
  }
+ function updateTabs(){
+  $('pageDiscardVisual').hidden=!visual;
+  $('pageVisualTab').className='button '+(visual?'primary':'secondary');$('pageHtmlTab').className='button '+(visual?'secondary':'primary');
+  $('pageVisualTab').setAttribute?.('aria-pressed',String(visual));$('pageHtmlTab').setAttribute?.('aria-pressed',String(!visual));
+ }
+ function commitVisual(){
+  if(!visual)return;
+  const html=rich.flush();draftRaw=html;const body=$('pageBodyText');body.value=html.replace(/\r\n?|\n/g,'\n');draftText=body.value;
+ }
+ function showVisual(){
+  if(visual||bodyMode!=='html'||!rich)return;
+  try{rich.open(editedSource($('pageBodyText').value));visual=true;$('pageVisualEditor').hidden=false;$('pageSourceField').hidden=true;updateTabs();}
+  catch(e){result.textContent=e.message;}
+ }
+ function showHtml(){
+  if(!visual)return true;
+  try{commitVisual();rich.close();visual=false;$('pageVisualEditor').hidden=true;$('pageSourceField').hidden=false;updateTabs();return true;}
+  catch(e){result.textContent=e.message;return false;}
+ }
+ $('pageVisualTab').onclick=showVisual;$('pageHtmlTab').onclick=showHtml;
+ $('pageDiscardVisual').onclick=()=>{if(!visual||!confirm('Discard edits made since entering Visual mode? Your previous HTML draft will be kept.'))return;rich.close();visual=false;$('pageVisualEditor').hidden=true;$('pageSourceField').hidden=false;updateTabs();};
  function htmlPayload(value){
-  const bytes=new TextEncoder().encode(editedSource(value));
+  const bytes=new TextEncoder().encode(value);
   if(bytes.length>2097152)throw Error('HTML source exceeds 2 MiB.');
   let binary='';for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
   return btoa(binary);
@@ -52,10 +75,10 @@
  if(!pages.length)tree.textContent='No pages available. Import a source or create a blank project first.';
  }
  function updateGalleryChoices(){for(const id of ['galleryPage','galleryNewPageParent']){const s=$(id),current=s.value;s.replaceChildren();for(const p of [{id:'@home',title:'Homepage'},...pages]){const o=document.createElement('option');o.value=p.id;o.textContent=p.title;s.append(o);}s.value=[...s.options].some(o=>o.value===current)?current:'@home';if(id==='galleryPage'&&galleryDraft&&galleryDraft.page!==s.value){galleryDraft.page=s.value;markGalleryDirty();}}}
- async function load(){if(!state.selected)return;const id=state.selected.id;if(dirty&&loadedId===id)return;const epoch=++loadEpoch;loadedId=null;pages=[];$('pageTree').replaceChildren();$('pageNew').disabled=true;$('pageImportText').disabled=true;selected=null;dirty=false;$('pageEditor').hidden=true;result.textContent='Loading pages…';try{const out=await api('api.php?action=pages-list&projectId='+encodeURIComponent(id));if(id!==state.selected?.id||epoch!==loadEpoch)return;if(out.htmlEditorVersion!==1||!Array.isArray(out.pages)||out.pages.some(p=>p.managed&&(typeof p.plainEditable!=='boolean'||typeof p.htmlEditable!=='boolean'||typeof p.contentToken!=='string'||!p.contentToken||typeof p.bodySource!=='string')))throw Error('The page editor and server versions do not match. Restart TWF before saving.');pages=out.pages;render();loadedId=id;$('pageNew').disabled=false;$('pageImportText').disabled=false;result.textContent=pages.length+' page and source entries. Rebuild after changing pages.';}catch(e){result.textContent=e.message;}}
- async function save(action){if(busy||!state.selected||loadedId!==state.selected.id)return;const body=$('pageBodyText');const changeBody=!!selected&&!body.readOnly&&body.value!==initialBody;const clearBody=changeBody&&body.value.trim()===''&&initialBody!=='';if(action==='pages-update'&&clearBody&&!confirm('Clear all existing page content? A recovery copy will be saved.'))return;if(action==='pages-delete'&&!confirm('Delete “'+selected.title+'”? Its generated page disappears after the next build.'))return;busy=true;window.twfPageSavePending=true;panel.inert=true;result.textContent='Saving page changes…';const id=state.selected.id;
- try{const data=new FormData();data.append('projectId',id);data.append('pageId',selected?.id||'');data.append('title',$('pageName').value);if(action==='pages-create'||action==='pages-update'){const mode=action==='pages-create'||changeBody?bodyMode:'preserve';data.append('bodyMode',mode);if(action==='pages-update')data.append('contentToken',selected.contentToken??'');if(mode==='plain')data.append('bodyText',body.value);if(mode==='html')data.append('bodyHtmlBase64',htmlPayload(body.value));if(clearBody)data.append('confirmClear','yes');}data.append('parent',$('pageParent').value);data.append('order',$('pageOrder').value);data.append('navigation',$('pageVisibility').value);const response=await fetch('api.php?action='+action,{method:'POST',body:data});const out=await galleryResponse(response);if(!response.ok||!out.ok)throw Error(out.error||'Could not save page.');if(id!==state.selected?.id)return;pages=out.pages;dirty=false;selected=null;$('pageEditor').hidden=true;render();updateGalleryChoices();result.textContent=out.message;await refresh();}catch(e){result.textContent=e.message;}finally{busy=false;window.twfPageSavePending=false;panel.inert=false;}}
- $('pageBodyMode').onchange=()=>{const next=$('pageBodyMode').value;if(next===bodyMode)return;if($('pageBodyText').value!==initialBody&&!confirm('Switching content mode discards unsaved content changes. Continue?')){$('pageBodyMode').value=bodyMode;return;}setBodyMode(next);};
+ async function load(){if(!state.selected)return;const id=state.selected.id;if(dirty&&loadedId===id)return;const epoch=++loadEpoch;loadedId=null;pages=[];$('pageTree').replaceChildren();$('pageNew').disabled=true;$('pageImportText').disabled=true;selected=null;dirty=false;rich?.close();visual=false;$('pageEditor').hidden=true;result.textContent='Loading pages…';try{const out=await api('api.php?action=pages-list&projectId='+encodeURIComponent(id));if(id!==state.selected?.id||epoch!==loadEpoch)return;if(out.htmlEditorVersion!==1||!Array.isArray(out.pages)||out.pages.some(p=>p.managed&&(typeof p.plainEditable!=='boolean'||typeof p.htmlEditable!=='boolean'||typeof p.contentToken!=='string'||!p.contentToken||typeof p.bodySource!=='string')))throw Error('The page editor and server versions do not match. Restart TWF before saving.');pages=out.pages;render();loadedId=id;$('pageNew').disabled=false;$('pageImportText').disabled=false;result.textContent=pages.length+' page and source entries. Rebuild after changing pages.';}catch(e){result.textContent=e.message;}}
+ async function save(action){if(busy||!state.selected||loadedId!==state.selected.id)return;const body=$('pageBodyText');let htmlDraft;try{if(action!=='pages-delete'&&bodyMode==='html')htmlDraft=visual?rich.flush():editedSource(body.value);}catch(e){result.textContent=e.message;return;}const changeBody=!!selected&&!body.readOnly&&(bodyMode==='html'?htmlDraft!==rawSource:body.value!==initialBody);const clearBody=changeBody&&(bodyMode==='html'?(htmlDraft??'').trim()==='':body.value.trim()==='')&&initialBody!=='';if(action==='pages-update'&&clearBody&&!confirm('Clear all existing page content? A recovery copy will be saved.'))return;if(action==='pages-delete'&&!confirm('Delete “'+selected.title+'”? Its generated page disappears after the next build.'))return;busy=true;window.twfPageSavePending=true;panel.inert=true;result.textContent='Saving page changes…';const id=state.selected.id;
+ try{const data=new FormData();data.append('projectId',id);data.append('pageId',selected?.id||'');data.append('title',$('pageName').value);if(action==='pages-create'||action==='pages-update'){const mode=action==='pages-create'||changeBody?bodyMode:'preserve';data.append('bodyMode',mode);if(action==='pages-update')data.append('contentToken',selected.contentToken??'');if(mode==='plain')data.append('bodyText',body.value);if(mode==='html')data.append('bodyHtmlBase64',htmlPayload(htmlDraft));if(clearBody)data.append('confirmClear','yes');}data.append('parent',$('pageParent').value);data.append('order',$('pageOrder').value);data.append('navigation',$('pageVisibility').value);const response=await fetch('api.php?action='+action,{method:'POST',body:data});const out=await galleryResponse(response);if(!response.ok||!out.ok)throw Error(out.error||'Could not save page.');if(id!==state.selected?.id)return;pages=out.pages;dirty=false;selected=null;rich?.close();visual=false;$('pageEditor').hidden=true;render();updateGalleryChoices();result.textContent=out.message;await refresh();}catch(e){result.textContent=e.message;}finally{busy=false;window.twfPageSavePending=false;panel.inert=false;}}
+ $('pageBodyMode').onchange=()=>{const next=$('pageBodyMode').value;if(next===bodyMode)return;let changed;try{changed=bodyMode==='html'?(visual?rich.flush():editedSource($('pageBodyText').value))!==rawSource:$('pageBodyText').value!==initialBody;}catch(e){result.textContent=e.message;$('pageBodyMode').value=bodyMode;return;}if(changed&&!confirm('Switching content mode discards unsaved content changes. Continue?')){$('pageBodyMode').value=bodyMode;return;}setBodyMode(next);};
  $('pageImportText').onclick=()=>{const input=$('pageImportTextInput');input.value='';input.click();};
  $('pageImportTextInput').addEventListener('change',async e=>{
   const file=e.target.files?.[0],id=state.selected?.id,epoch=loadEpoch;e.target.value='';
@@ -72,7 +95,7 @@
    result.textContent='Text loaded into a new page draft. Review the title, content and menu location, then click Create page. Nothing has been saved yet.';
   }catch(err){result.textContent=err.message;}
  });
- $('pageNew').onclick=()=>choose(null);$('pageSave').onclick=()=>save(selected?'pages-update':'pages-create');$('pageDelete').onclick=()=>save('pages-delete');$('pageCancel').onclick=()=>{dirty=false;selected=null;$('pageEditor').hidden=true;};$('pageEditor').addEventListener('input',()=>dirty=true);$('pageEditor').addEventListener('change',()=>dirty=true);
+ $('pageNew').onclick=()=>choose(null);$('pageSave').onclick=()=>save(selected?'pages-update':'pages-create');$('pageDelete').onclick=()=>save('pages-delete');$('pageCancel').onclick=()=>{dirty=false;selected=null;rich?.close();visual=false;$('pageEditor').hidden=true;};$('pageEditor').addEventListener('input',()=>dirty=true);$('pageEditor').addEventListener('change',()=>dirty=true);
  const previous=window.tlfWorkspaceHasUnsaved;window.tlfWorkspaceHasUnsaved=()=>dirty||previous?.();const discard=window.tlfWorkspaceDiscard;window.tlfWorkspaceDiscard=()=>{dirty=false;discard?.();};
  window.addEventListener('project-media-ready',load);
  document.querySelector('.workspace-nav button[data-section=content]').addEventListener('click',()=>{if(!dirty)load();});
