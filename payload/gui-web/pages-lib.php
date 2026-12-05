@@ -1,10 +1,44 @@
 <?php
 declare(strict_types=1);
 require_once dirname(__DIR__).'/app/core/FactoryPages.php';
+// The old editor may only regenerate HTML that it can reproduce losslessly.
+function tlf_pages_plain_html(string $text):string {
+ return $text===''?'':'<p>'.nl2br(htmlspecialchars($text,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8')).'</p>';
+}
+function tlf_pages_plain_editable(array $node):bool {
+ $content=$node['content']??'';
+ if(!is_string($content))return false;
+ if($content!==''&&!isset($node['contentFormat'])&&!isset($node['content_format']))return false;
+ foreach(['contentFormat','content_format'] as $field){
+  if(isset($node[$field])&&strtolower(trim((string)$node[$field]))!=='html')return false;
+ }
+ // A missing/stale factory_text must not be mistaken for an empty page.
+ if(!array_key_exists('factory_text',$node))return $content==='';
+ return is_string($node['factory_text'])&&tlf_pages_plain_html($node['factory_text'])===$content;
+}
+function tlf_pages_content_token(array $node):string {
+ return hash('sha256',json_encode(array_intersect_key($node,array_flip(['content','contentFormat','content_format','factory_text'])),JSON_THROW_ON_ERROR));
+}
+function tlf_pages_update_body(array &$node,array $data):void {
+ $mode=$data['bodyMode']??null;
+ // Old cached clients always submit bodyText, even on metadata-only saves.
+ // Fail closed rather than guessing whether their empty field was intentional.
+ if($mode===null&&!array_key_exists('bodyText',$data))return;
+ if(!in_array($mode,['preserve','plain'],true))throw new RuntimeException('Reload the page editor before saving. Existing content has not been changed.');
+ if(!is_string($data['contentToken']??null)||!hash_equals(tlf_pages_content_token($node),$data['contentToken']))throw new RuntimeException('Page content changed since it was opened. Reopen the page before saving.');
+ if($mode==='preserve')return;
+ if(!tlf_pages_plain_editable($node))throw new RuntimeException('Existing source content is protected. Use the source editor when available.');
+ if(!is_string($data['bodyText']??null))throw new RuntimeException('Page text is missing.');
+ $text=$data['bodyText'];if(strlen($text)>100000)throw new RuntimeException('Page text is too long.');
+ if($text===(string)($node['factory_text']??''))return;
+ if(trim($text)===''&&($node['content']??'')!==''&&($data['confirmClear']??'')!=='yes')throw new RuntimeException('Confirm clearing the existing page text before saving.');
+ $node['factory_text']=$text;$node['content']=tlf_pages_plain_html($text);
+ $node['contentFormat']='html';$node['content_format']='html';
+}
 function tlf_pages_options(array $p):array {
  $graph=FactoryPages::merge(read_json_file($p['root'].'/graph.json')?:['nodes'=>[],'relations'=>[]],$p['root']);$managed=read_json_file($p['root'].'/factory-pages.json')?:['nodes'=>[]];$own=array_column($managed['nodes'],'id');$parents=[];
  foreach($graph['relations']??[] as $r)if(($r['type']??'')==='child'&&!isset($parents[(string)$r['to']]))$parents[(string)$r['to']]=(string)$r['from'];
- $pages=[];foreach($graph['nodes']??[] as $n){$id=(string)$n['id'];$home=in_array(strtolower((string)($n['home']??$n['meta']['home']??false)),['1','yes','true'],true)||($n['url']??'')==='/';$pages[]=['id'=>$id,'title'=>(string)($n['title']??$id),'url'=>(string)($n['url']??''),'bodyText'=>(string)($n['factory_text']??''),'managed'=>in_array($id,$own,true),'home'=>$home,'parent'=>$parents[$id]??'','order'=>(int)($n['order']??$n['meta']['order']??100),'navigation'=>(string)($n['navigation']??$n['meta']['navigation']??'yes')];}
+ $pages=[];foreach($graph['nodes']??[] as $n){$id=(string)$n['id'];$home=in_array(strtolower((string)($n['home']??$n['meta']['home']??false)),['1','yes','true'],true)||($n['url']??'')==='/';$managedPage=in_array($id,$own,true);$pages[]=['id'=>$id,'title'=>(string)($n['title']??$id),'url'=>(string)($n['url']??''),'bodyText'=>(string)($n['factory_text']??''),'bodySource'=>$managedPage?(string)($n['content']??''):'','bodyFormat'=>(string)($n['contentFormat']??$n['content_format']??'markdown'),'plainEditable'=>$managedPage&&tlf_pages_plain_editable($n),'contentToken'=>$managedPage?tlf_pages_content_token($n):'','managed'=>$managedPage,'home'=>$home,'parent'=>$parents[$id]??'','order'=>(int)($n['order']??$n['meta']['order']??100),'navigation'=>(string)($n['navigation']??$n['meta']['navigation']??'yes')];}
  return ['pages'=>$pages];
 }
 function tlf_pages_mutate(array $p,string $action,array $data):array {
@@ -25,11 +59,11 @@ function tlf_pages_mutate(array $p,string $action,array $data):array {
   if(isset($descendants[$parent]))throw new RuntimeException('A page cannot be placed inside itself or its descendants.');
   $order=filter_var($data['order']??100,FILTER_VALIDATE_INT);if($order===false||$order<0||$order>9999)throw new RuntimeException('Menu order must be between 0 and 9999.');
   $nav=(string)($data['navigation']??'yes');if(!in_array($nav,['yes','no'],true))throw new RuntimeException('Invalid menu visibility.');
-  $text=(string)($data['bodyText']??$registry['nodes'][$idx]['factory_text']??'');if(strlen($text)>100000)throw new RuntimeException('Page text is too long.');$registry['nodes'][$idx]['factory_text']=$text;$registry['nodes'][$idx]['content']=$text===''?'':'<p>'.nl2br(htmlspecialchars($text,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8')).'</p>';
-  $registry['nodes'][$idx]['contentFormat']='html';$registry['nodes'][$idx]['content_format']='html';$registry['nodes'][$idx]['title']=$title;$registry['nodes'][$idx]['factory_parent']=$parent;$registry['nodes'][$idx]['order']=$order;$registry['nodes'][$idx]['navigation']=$nav;$registry['nodes'][$idx]['meta']['navigation']=$nav;
+  tlf_pages_update_body($registry['nodes'][$idx],$data);
+  $registry['nodes'][$idx]['title']=$title;$registry['nodes'][$idx]['factory_parent']=$parent;$registry['nodes'][$idx]['order']=$order;$registry['nodes'][$idx]['navigation']=$nav;$registry['nodes'][$idx]['meta']['navigation']=$nav;
  }
  // Remove the old canonical copy even when the registry entry has just been deleted.
- $graph['nodes']=array_values(array_filter($graph['nodes'],fn($n)=>(string)$n['id']!==$id));$graph['relations']=array_values(array_filter($graph['relations']??[],fn($r)=>(string)($r['from']??'')!==$id&&(string)($r['to']??'')!==$id));
+ $graph['nodes']=array_values(array_filter($graph['nodes'],fn($n)=>(string)$n['id']!==$id));if($action==='pages-delete')$graph['relations']=array_values(array_filter($graph['relations']??[],fn($r)=>(string)($r['from']??'')!==$id&&(string)($r['to']??'')!==$id));
  $backup=$p['root'].'/storage/rp/page-backups/'.date('Ymd-His').'-'.bin2hex(random_bytes(4));if(!mkdir($backup,0775,true)||!copy($p['root'].'/graph.json',$backup.'/graph.json')||!copy($p['root'].'/factory-pages.json',$backup.'/factory-pages.json'))throw new RuntimeException('Could not preserve page recovery files.');
  try{tlf_document_write_json($p['root'].'/factory-pages.json',$registry);$graph=FactoryPages::merge($graph,$p['root']);tlf_document_write_json($p['root'].'/graph.json',$graph);}catch(Throwable $e){$ok=copy($backup.'/factory-pages.json',$p['root'].'/factory-pages.json')&&copy($backup.'/graph.json',$p['root'].'/graph.json');if(!$ok)throw new RuntimeException('Page recovery needs attention: '.$backup,0,$e);throw $e;}
  rp_invalidate_after_source_change($p);return ['message'=>$action==='pages-delete'?'Page deleted. Rebuild to remove it from your website.':'Page saved. Its URL stays unchanged. Rebuild to update the menu.']+tlf_pages_options($p);

@@ -7,7 +7,9 @@ final class FactoryPages {
   // Registry owns managed nodes and their parent links; stale merged copies must not win.
   $managedIds=[];foreach($managed['nodes']??[] as $n)$managedIds[(string)$n['id']]=true;
   $graph['nodes']=array_values(array_filter($graph['nodes']??[],fn($n)=>!isset($managedIds[(string)$n['id']])));
-  $graph['relations']=array_values(array_filter($graph['relations']??[],fn($r)=>!isset($managedIds[(string)($r['from']??'')])&&!isset($managedIds[(string)($r['to']??'')])));
+  // Only the incoming menu parent of a managed node belongs to the registry.
+  // Keep jumps, translation/other relations, and managed parents of source nodes.
+  $graph['relations']=array_values(array_filter($graph['relations']??[],fn($r)=>($r['type']??'')!=='child'||!isset($managedIds[(string)($r['to']??'')])));
   $ids=[];$urls=[];$home='';
   foreach($graph['nodes']??[] as $n){$ids[(string)$n['id']]=true;$urls[rtrim((string)($n['url']??''),'/')]=(string)$n['id'];
    $flag=$n['home']??$n['meta']['home']??false;
