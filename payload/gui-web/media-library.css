@@ -23,3 +23,53 @@
 #pageUnlinkTranslation{justify-self:start}
 #pageTranslations p,#pageNoLinkOptions{font-size:13px;margin:0;overflow-wrap:anywhere}
 #pageTranslationStatus:not(:empty){margin-top:8px!important;font-weight:600}
+
+/* Compact editor controls, independent of the full-size page action buttons. */
+#projectPagesPanel #pageHtmlTabs{gap:6px;margin:8px 0}
+#projectPagesPanel #pageHtmlTabs button,#projectPagesPanel #pageVisualEditor .pages-toolbar button{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  width:auto;min-width:0;min-height:30px;height:30px;padding:4px 8px;
+  font-size:13px;line-height:1.1;white-space:nowrap;box-sizing:border-box;
+}
+#projectPagesPanel #pageVisualEditor .pages-toolbar{gap:4px;margin:4px 0}
+#projectPagesPanel #pageVisualEditor .pages-toolbar button[title="Bold"]{font-weight:800}
+#projectPagesPanel #pageVisualEditor .pages-toolbar button[title="Italic"]{font-style:italic}
+#projectPagesPanel #pageVisualEditor .pages-toolbar button[title="Underline"]{text-decoration:underline}
+#projectPagesPanel #pageVisualEditor .pages-toolbar button[title="Strikethrough"]{text-decoration:line-through}
+#projectPagesPanel #pageVisualEditor>p{margin:6px 0;font-size:12px;line-height:1.4}
+#projectPagesPanel #pageEditor{min-width:0}
+@media(min-width:851px){
+  #projectPagesPanel .pages-workspace{grid-template-columns:minmax(180px,2fr) minmax(0,3fr);gap:16px}
+}
+
+/* More room for content, without changing the rest of the workspace. */
+#projectPagesPanel #pageEditorTitle{margin:0 0 10px}
+#projectPagesPanel #pageEditor>label.field:has(>#pageName){gap:5px;margin:0 0 10px}
+#projectPagesPanel #pageName{min-height:32px;height:34px;padding:5px 9px}
+#projectPagesPanel #pageTranslations:not([hidden]){
+  display:flex;align-items:center;flex-wrap:wrap;gap:7px 10px;
+  margin:10px 0 12px;padding:8px 10px;
+}
+#projectPagesPanel #pageTranslations .translation-summary{justify-content:flex-start;gap:4px 10px}
+#projectPagesPanel #pageTranslationManage{margin:0}
+#projectPagesPanel #pageTranslationManage[open]{order:3;flex:1 1 100%}
+#projectPagesPanel #pageTranslationPeers{order:2;flex:1 1 100%;margin:0;gap:4px}
+#projectPagesPanel #pageTranslationPeers .button{min-height:25px;padding:3px 7px}
+#projectPagesPanel #pageTranslationStatus:empty{display:none}
+#projectPagesPanel #pageTranslationStatus:not(:empty){order:4;flex:1 1 100%;margin:0!important}
+#projectPagesPanel #pageHtmlTabs{margin:12px 0 9px;gap:4px}
+#projectPagesPanel #pageVisualEditor .pages-toolbar{gap:3px;margin:9px 0 8px}
+#projectPagesPanel #pageVisualEditor .pages-toolbar button{
+  width:28px;min-width:28px;padding:3px;min-height:28px;height:28px;
+}
+#projectPagesPanel #pageVisualEditor>p{margin:8px 0 10px;font-size:12px}
+#projectPagesPanel #pageTree .page-tree-row{padding:8px 10px;gap:3px}
+@media(min-width:851px){
+  #projectPagesPanel .pages-workspace{grid-template-columns:minmax(180px,1fr) minmax(0,2fr);gap:14px}
+}
+
+#projectPagesPanel #pageVisualEditor .pages-toolbar svg{display:block;flex:none;pointer-events:none}
+
+/* Place the language filter label above its controls. */
+#projectPagesPanel .pages-toolbar[aria-label="Filter pages by language"]{row-gap:6px}
+#projectPagesPanel .pages-toolbar[aria-label="Filter pages by language"]>span{flex:0 0 100%;font-weight:600}

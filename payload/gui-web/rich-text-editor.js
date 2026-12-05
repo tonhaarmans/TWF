@@ -81,12 +81,28 @@
   const walk=fragment.ownerDocument.createTreeWalker(fragment,128);return !walk.nextNode(); // no comments
  }
  function create(host,onDirty){
-  let source='',entries=[],active=null,frame=null,ready=false,generation=0;
-  const toolbar=document.createElement('div');toolbar.className='pages-toolbar';toolbar.style.cssText='display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Rich text formatting');
+  let source='',entries=[],active=null,frame=null,ready=false,generation=0,appearanceObserver=null;
+  const toolbar=document.createElement('div');toolbar.className='pages-toolbar';toolbar.style.cssText='display:flex;flex-wrap:wrap;';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Rich text formatting');
   const note=document.createElement('p');note.setAttribute('role','status');note.style.fontSize='0.9em';
   const buttons=[];
+  const icons={
+   createLink:['M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2','M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2'],
+   unlink:['M12 5l2-2a4 4 0 0 1 6 6l-2 2','M12 19l-2 2a4 4 0 0 1-6-6l2-2','M3 3l18 18'],
+   insertUnorderedList:['M9 6h12M9 12h12M9 18h12','M3 6h.01M3 12h.01M3 18h.01'],
+   insertOrderedList:['M10 6h11M10 12h11M10 18h11','M3 3h1v6M3 9h3','M3 12h3v2l-3 4h3'],
+   undo:['M9 5l-5 5 5 5','M4 10h10a6 6 0 0 1 6 6v3'],
+   redo:['M15 5l5 5-5 5','M20 10H10a6 6 0 0 0-6 6v3']
+  };
+  function addIcon(button,paths){
+   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','17');svg.setAttribute('height','17');
+   svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');
+   svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
+   for(const d of paths){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);svg.append(path);}
+   button.replaceChildren(svg);
+  }
   function command(cmd,value,fullOnly=false){
-   const b=document.createElement('button');b.type='button';b.className='button secondary';b.textContent=value.label;b.title=value.title||value.label;
+   const b=document.createElement('button');b.type='button';b.className='button secondary';b.textContent=value.label;b.title=value.title||value.label;b.setAttribute('aria-label',b.title);if(icons[cmd])addIcon(b,icons[cmd]);
    b.addEventListener('mousedown',e=>e.preventDefault());
    b.onclick=()=>{
     if(!ready||!active||!frame||fullOnly&&!active.full)return;
@@ -102,17 +118,25 @@
    };buttons.push({b,fullOnly});toolbar.append(b);
   }
   command('bold',{label:'B',title:'Bold'});command('italic',{label:'I',title:'Italic'});command('underline',{label:'U',title:'Underline'});command('strikeThrough',{label:'S',title:'Strikethrough'});
-  command('createLink',{label:'Link'});command('unlink',{label:'Unlink'});command('removeFormat',{label:'Clear format'});
-  command('formatBlock',{label:'Paragraph',arg:'p'},true);command('formatBlock',{label:'H2',arg:'h2'},true);command('formatBlock',{label:'H3',arg:'h3'},true);
-  command('insertUnorderedList',{label:'• List'},true);command('insertOrderedList',{label:'1. List'},true);command('undo',{label:'Undo'});command('redo',{label:'Redo'});
+  command('createLink',{label:'Link'});command('unlink',{label:'Unlink'});command('removeFormat',{label:'T×',title:'Clear format'});
+  command('formatBlock',{label:'¶',title:'Paragraph',arg:'p'},true);command('formatBlock',{label:'H2',arg:'h2'},true);command('formatBlock',{label:'H3',arg:'h3'},true);
+  command('insertUnorderedList',{label:'• List',title:'Bulleted list'},true);command('insertOrderedList',{label:'1. List',title:'Numbered list'},true);command('undo',{label:'↶',title:'Undo'});command('redo',{label:'↷',title:'Redo'});
   function updateButtons(){for(const {b,fullOnly} of buttons)b.disabled=!ready||!active||fullOnly&&!active.full;}
+  function stopAppearance(){if(appearanceObserver){appearanceObserver.disconnect();appearanceObserver=null;}}
   function open(html){
+   stopAppearance();
    source=html;entries=[];active=null;ready=false;generation++;const epoch=generation;host.replaceChildren(toolbar,note);updateButtons();note.textContent='Loading Visual editor…';
-   frame=document.createElement('iframe');frame.title='Visual rich text editor';frame.setAttribute('sandbox','allow-same-origin');frame.style.cssText='display:block;width:100%;height:420px;border:1px solid var(--line,#888);border-radius:8px;background:#fff;';
+   frame=document.createElement('iframe');frame.title='Visual rich text editor';frame.setAttribute('sandbox','allow-same-origin');frame.style.cssText='display:block;width:100%;height:420px;border:1px solid var(--line,#888);border-radius:8px;background:var(--paper,#fff);';
    frame.onload=()=>{
     if(epoch!==generation||!frame)return;
     try{
      const doc=frame.contentDocument;const main=doc.getElementById('editor');if(!main)throw Error('Visual editor unavailable.');
+     const root=document.documentElement;
+     const syncAppearance=()=>doc.documentElement.setAttribute('data-twf-appearance',root.getAttribute('data-twf-appearance')==='dark'?'dark':'light');
+     syncAppearance();stopAppearance();
+     appearanceObserver=new MutationObserver(syncAppearance);
+     appearanceObserver.observe(root,{attributes:true,attributeFilter:['data-twf-appearance']});
+
      const p=plan(source);let full=false;
      function parsed(html,whole){const t=doc.createElement('template');t.innerHTML=html;return valid(t.content,whole)?t:null;}
      // Full editing only when parsed serialization is already identical to source.
@@ -141,10 +165,10 @@
      doc.addEventListener('auxclick',e=>e.preventDefault());
      doc.addEventListener('dragstart',e=>e.preventDefault());
      ready=true;updateButtons();
-     note.textContent=full?'Edit text and formatting. Switching to HTML preserves the draft.':entries.length?entries.length+' editable text blocks. Layout, images, controls and other markup are protected; use HTML mode for structural changes.':'No safely editable text blocks. Use HTML mode to edit the original source.';
-    }catch(e){ready=false;entries=[];active=null;frame.remove();frame=null;updateButtons();note.textContent='Visual editor unavailable: '+e.message+'. HTML source is unchanged.';}
+     note.textContent=full?'Click the text to format. HTML mode preserves the draft.':entries.length?entries.length+' editable blocks. Click a block to format. Use HTML mode for protected layout.':'No safely editable text blocks. Use HTML mode to edit the original source.';
+    }catch(e){stopAppearance();ready=false;entries=[];active=null;frame.remove();frame=null;updateButtons();note.textContent='Visual editor unavailable: '+e.message+'. HTML source is unchanged.';}
    };
-   frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><style>body{font:15px/1.55 system-ui;color:#222;background:#fff;margin:12px}section{margin:0 0 12px}.label{font:11px system-ui;color:#666;margin-bottom:4px}.editable{min-height:1.5em;padding:8px;border:1px solid #d5d5d5;border-radius:6px;overflow-wrap:anywhere}.editable[data-tag=h1]{font-size:1.5em;font-weight:700}.editable[data-tag=h2]{font-size:1.25em;font-weight:700}.editable[data-tag=h3]{font-size:1.1em;font-weight:700}.editable:focus{outline:2px solid #1769aa}a{color:#1769aa}p{margin:.4em 0}</style></head><body><main id="editor"></main></body></html>';
+   frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><style>body{font:15px/1.55 system-ui;color:#222;background:#e3e8eb;margin:12px}section{margin:0 0 12px}.label{font:11px system-ui;color:#47545b;margin-bottom:4px}.editable{min-height:1.5em;padding:8px;border:1px solid #a4adb2;background:#fff;border-radius:6px;overflow-wrap:anywhere}.editable[data-tag=h1]{font-size:1.5em;font-weight:700}.editable[data-tag=h2]{font-size:1.25em;font-weight:700}.editable[data-tag=h3]{font-size:1.1em;font-weight:700}.editable:focus{outline:2px solid #1769aa}a{color:#1769aa}p{margin:.4em 0}:root{color-scheme:light;background:#e3e8eb}:root[data-twf-appearance=dark]{color-scheme:dark;background:#333a3e}:root[data-twf-appearance=dark] body{color:#ededed;background:#333a3e}:root[data-twf-appearance=dark] .label{color:#aeb5b8}:root[data-twf-appearance=dark] .editable{background:#454e53;border-color:#828c92}:root[data-twf-appearance=dark] .editable:focus{outline-color:#9ed4df}:root[data-twf-appearance=dark] a{color:#9ed4df}</style></head><body><main id="editor"></main></body></html>';
    host.append(frame);
   }
   function flush(){
@@ -160,7 +184,7 @@
    }
    return splice(source,changes);
   }
-  function close(){generation++;ready=false;source='';entries=[];active=null;frame=null;host.replaceChildren();}
+  function close(){stopAppearance();generation++;ready=false;source='';entries=[];active=null;frame=null;host.replaceChildren();}
   return {open,flush,close};
  }
  const api={plan,splice,create};
