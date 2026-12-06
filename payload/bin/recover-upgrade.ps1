@@ -11,11 +11,11 @@ try {
   if($process.ProcessName -in @('TLF','TWF') -or ($process.Path -and $process.Path.StartsWith($root+'\',[StringComparison]::OrdinalIgnoreCase))) {throw 'Close TLF and its background processes before recovery.'}
  }
  $journal=Get-Content -Raw -LiteralPath $transaction | ConvertFrom-Json
- if($journal.version -notin @('0.5.29','1.0.0') -or $journal.installRoot -ne $root -or $journal.state -notin @('applying','recovery-required')) {throw 'Journal is not an interrupted upgrade for this installation.'}
+ if($journal.version -notin @('0.5.29','1.0.0','1.0.1') -or $journal.installRoot -ne $root -or $journal.state -notin @('applying','recovery-required')) {throw 'Journal is not an interrupted upgrade for this installation.'}
  $operations=@()
  foreach($entry in $journal.files) {
   $relative=[string]$entry.path
-  if($relative -notmatch '^(?:(?:app|assets|bin|desktop-source|docs|forms|gui-web|project-templates|runtime|templates|themes|tools)/|(?:ACKNOWLEDGEMENTS\.txt|Microsoft\.Web\.WebView2\.(?:Core|WinForms)\.dll|WebView2Loader\.dll|Start-TLF\.cmd|(?:TLF|TWF)\.exe(?:\.config)?|release-manifest\.json|RELEASE-NOTES-0\.5\.(?:26|27|28|29)\.txt|UPDATE-INSTRUCTIONS-0\.5\.(?:26|27|28|29)\.txt|START-HIER\.txt|BEKENDE-BEPERKINGEN\.txt|READ-ME-FIRST\.html|VERSION\.txt)$)' -or $relative -notmatch '^[A-Za-z0-9_. -]+(?:/[A-Za-z0-9_. -]+)*$' -or @($relative.Split('/') | Where-Object {$_ -eq '.' -or $_ -eq '..' -or $_.EndsWith('.') -or $_.EndsWith(' ')}).Count) {throw 'Invalid recovery program path.'}
+  if($relative -notmatch '^(?:(?:app|assets|bin|desktop-source|docs|forms|gui-web|project-templates|runtime|templates|themes|tools)/|installer-support/(?:install-release\.ps1|release-manifest\.json)$|(?:ACKNOWLEDGEMENTS\.txt|Microsoft\.Web\.WebView2\.(?:Core|WinForms)\.dll|WebView2Loader\.dll|Start-TLF\.cmd|(?:TLF|TWF)\.exe(?:\.config)?|release-manifest\.json|RELEASE-NOTES-0\.5\.(?:26|27|28|29)\.txt|UPDATE-INSTRUCTIONS-0\.5\.(?:26|27|28|29)\.txt|START-HIER\.txt|BEKENDE-BEPERKINGEN\.txt|READ-ME-FIRST\.html|VERSION\.txt)$)' -or $relative -notmatch '^[A-Za-z0-9_. -]+(?:/[A-Za-z0-9_. -]+)*$' -or @($relative.Split('/') | Where-Object {$_ -eq '.' -or $_ -eq '..' -or $_.EndsWith('.') -or $_.EndsWith(' ')}).Count) {throw 'Invalid recovery program path.'}
   $target=[IO.Path]::GetFullPath((Join-Path $root $relative.Replace('/','\')))
   $copy=[IO.Path]::GetFullPath((Join-Path (Join-Path $backup 'files') $relative.Replace('/','\')))
   foreach($path in @($target,$copy,$transaction)) {

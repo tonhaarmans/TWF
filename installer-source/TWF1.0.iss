@@ -2,7 +2,7 @@
 [Setup]
 AppId={{8B96092B-6314-49DB-90EA-4082E805376F}
 AppName={#MyAppName}
-AppVersion=1.0.0
+AppVersion=1.0.1
 AppPublisher=Wide Open Windows
 DefaultDirName={localappdata}\TransLucid Web Factory
 DisableDirPage=yes
@@ -14,7 +14,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir=Output
-OutputBaseFilename=TWF1.0-Setup
+OutputBaseFilename=TWF1.0.1-Setup
 SetupIconFile=TWF.ico
 UninstallDisplayIcon={app}\TWF.exe
 Compression=lzma2
@@ -58,7 +58,7 @@ dutch.ProgressPassed=Laatst voltooide controle:
 [Tasks]
 Name: "desktopicon"; Description: "{cm:DesktopTask}"; Flags: unchecked
 [Files]
-Source: "..\TWF1.0.zip"; Flags: dontcopy
+Source: "..\TWF1.0.1.zip"; Flags: dontcopy
 Source: "Setup-Bridge.ps1"; Flags: dontcopy
 Source: "install-release.ps1"; DestDir: "{app}\installer-support"; Flags: ignoreversion
 Source: "release-manifest.json"; DestDir: "{app}\installer-support"; Flags: ignoreversion
@@ -89,7 +89,7 @@ begin
     InstallProgress.SetText(CustomMessage('ProgressPHP'), Copy(ExtractFileName(S), 1, 80))
   else if Pos('PASS', S) = 1 then
     InstallProgress.SetText(CustomMessage('ProgressTests'), CustomMessage('ProgressPassed') + ' ' + Copy(S, 1, 65))
-  else if Pos('TWF 1.0.0 installed and verified.', S) = 1 then
+  else if Pos('TWF 1.0.1 installed and verified.', S) = 1 then
     InstallProgress.SetText(CustomMessage('ProgressFinish'), '');
 end;
 
@@ -109,9 +109,9 @@ begin
   InstallProgress.Show;
   try
     InstallProgress.Animate;
-    ExtractTemporaryFile('TWF1.0.zip');
+    ExtractTemporaryFile('TWF1.0.1.zip');
     ExtractTemporaryFile('Setup-Bridge.ps1');
-    Args := '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + ExpandConstant('{tmp}\Setup-Bridge.ps1') + '" -InstallRoot "' + ExpandConstant('{app}') + '" -PackageZip "' + ExpandConstant('{tmp}\TWF1.0.zip') + '"';
+    Args := '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + ExpandConstant('{tmp}\Setup-Bridge.ps1') + '" -InstallRoot "' + ExpandConstant('{app}') + '" -PackageZip "' + ExpandConstant('{tmp}\TWF1.0.1.zip') + '"';
     if not ExecAndLogOutput(PSPath, Args, '', SW_HIDE, ewWaitUntilTerminated, Code, @InstallOutput) then
       Result := CustomMessage('InstallFailed')
     else if Code <> 0 then

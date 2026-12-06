@@ -13,7 +13,7 @@ $setupLog = Join-Path ([IO.Path]::GetTempPath()) ('TWF-RC1-setup-' + [Guid]::New
 function LogSetup([string]$Message) {
  try { Add-Content -LiteralPath $setupLog -Value (([DateTime]::UtcNow.ToString('o')) + ' ' + $Message) -Encoding UTF8 } catch { }
 }
-LogSetup 'Starting TWF 1.0.0 Windows setup.'
+LogSetup 'Starting TWF 1.0.1 Windows setup.'
 function Hash([string]$Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
 function SafePath([string]$Relative) {
  if ($Relative -notmatch '^[A-Za-z0-9_. -]+(?:/[A-Za-z0-9_. -]+)*$' -or
@@ -43,7 +43,7 @@ function Journal([string]$State) {
  # A sudden process termination can be recovered without depending on a
  # repeatedly rewritten, ever-growing transaction.json file.
  $journalFiles = if ($State -eq 'applying') { @($planned) } else { @($written.ToArray()) }
- WriteUtf8 (Join-Path $backup 'transaction.json') (([ordered]@{version='1.0.0';installRoot=$root;state=$State;files=$journalFiles}) | ConvertTo-Json -Depth 10)
+ WriteUtf8 (Join-Path $backup 'transaction.json') (([ordered]@{version='1.0.1';installRoot=$root;state=$State;files=$journalFiles}) | ConvertTo-Json -Depth 10)
 }
 try {
  if (-not [IO.Path]::IsPathRooted($InstallRoot)) { throw 'An absolute installation folder is required.' }
@@ -63,7 +63,7 @@ try {
  if ($Uninstall -and -not (Test-Path -LiteralPath (Join-Path $root 'release-manifest.json') -PathType Leaf)) { throw 'No installed release manifest found.' }
  AssertClosed
  $manifest = Get-Content -Raw -LiteralPath (Join-Path $PackageRoot 'release-manifest.json') | ConvertFrom-Json
- if ($manifest.version -ne '1.0.0' -or $manifest.schema_version -ne 1 -or -not $manifest.files.Count) { throw 'Invalid release manifest.' }
+ if ($manifest.version -ne '1.0.1' -or $manifest.schema_version -ne 1 -or -not $manifest.files.Count) { throw 'Invalid release manifest.' }
  $allowedDirs = @('app','assets','bin','desktop-source','docs','forms','gui-web','project-templates','runtime','templates','themes','tools')
  $allowedFiles = @('ACKNOWLEDGEMENTS.txt','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll','Start-TLF.cmd','TWF.exe','TWF.exe.config','release-manifest.json','RELEASE-NOTES-0.5.29.txt','UPDATE-INSTRUCTIONS-0.5.29.txt','START-HIER.txt','BEKENDE-BEPERKINGEN.txt','READ-ME-FIRST.html','VERSION.txt')
  $seen = @{}
@@ -110,7 +110,7 @@ try {
   $oldManifestPath = Join-Path $root 'release-manifest.json'
   if (-not (Test-Path -LiteralPath $oldManifestPath)) { throw 'Existing installation has no release manifest. It was not changed.' }
   $oldManifest = Get-Content -Raw -LiteralPath $oldManifestPath | ConvertFrom-Json
-  if ($oldManifest.version -ne '1.0.0') { throw ('Expected validated 1.0.0 baseline; found ' + $oldManifest.version + '. Installation not changed.') }
+  if ($oldManifest.version -notin @('1.0.0','1.0.1')) { throw ('Expected validated 1.0.0 or 1.0.1 baseline; found ' + $oldManifest.version + '. Installation not changed.') }
  }
  # Full preflight before any program file is written. Refuse unknown edited program files.
  $operations = @()
@@ -140,6 +140,28 @@ try {
   if (-not $manifestExists -or (Hash $manifestTarget) -ne $manifestHash) {
    $operations += [pscustomobject]@{path='release-manifest.json';existed=$manifestExists;sha256=$manifestHash;source=$manifestSource}
   }
+ # When upgrading an Inno-installed copy through the ZIP, keep its uninstall support in sync.
+ # The two support files are journalled with the program, not added to the manifest itself.
+ $support=SafePath 'installer-support'
+ if ($isUpgrade -and (Test-Path -LiteralPath $support -PathType Container)) {
+  $supportScript=SafePath 'installer-support/install-release.ps1'
+  $supportManifest=SafePath 'installer-support/release-manifest.json'
+  $oldScript=@($oldManifest.files | Where-Object {$_.path -eq 'bin/install-release.ps1'})
+  if($oldScript.Count -ne 1){throw 'Installed manifest has no unique installer script.'}
+  $oldSupportHash=Hash $oldManifestPath
+  foreach($item in @(
+   @{path='installer-support/install-release.ps1';source=(Join-Path $PackageRoot 'payload/bin/install-release.ps1');old=$oldScript[0].sha256},
+   @{path='installer-support/release-manifest.json';source=$manifestSource;old=$oldSupportHash}
+  )){
+   $target=SafePath $item.path
+   if(!(Test-Path -LiteralPath $target -PathType Leaf)){throw ('Incomplete installer support: '+$item.path)}
+   $newHash=Hash $item.source
+   $actual=Hash $target
+   if($actual -eq $newHash){continue}
+   if($actual -ne $item.old){throw ('Modified installer support preserved: '+$item.path)}
+   $operations += [pscustomobject]@{path=$item.path;existed=$true;sha256=$newHash;source=$item.source}
+  }
+ }
  # Exercise the shipped runtime and isolated functional tests before modifying the installation.
  $phpRuntime=Join-Path (Join-Path $PackageRoot 'payload') 'runtime/php/php.exe'
  foreach($entry in $manifest.files){
@@ -149,18 +171,25 @@ try {
   }
  }
  LogSetup 'Functional tests starting.'
-  foreach($testName in @('test-multilingual.php','test-website-content.php','test-website-package-refresh.php','test-staging-cleanup.php','test-website-retired-pages.php','test-brain-note-recovery.php')){
+  foreach($testName in @('test-multilingual.php','test-website-content.php','test-website-package-refresh.php','test-staging-cleanup.php','test-website-retired-pages.php','test-brain-note-recovery.php','test-source-languages.php','test-page-content-protection.php')){
   $testScript=Join-Path (Join-Path $PackageRoot 'payload/bin') $testName
   $testPrefix=Join-Path ([IO.Path]::GetTempPath()) ('TWF-test-'+[Guid]::NewGuid().ToString('N'))
-  $stdoutFile=$testPrefix+'.out';$stderrFile=$testPrefix+'.err'
+  $stdoutFile=$testPrefix+'.out';$stderrFile=$testPrefix+'.err';$testIni=$testPrefix+'.ini'
   try {
-   $testProcess=Start-Process -FilePath $phpRuntime -ArgumentList @('-n',('"'+$testScript+'"')) -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
+   $testArgs=@('-n',('"'+$testScript+'"'))
+   if($testName -eq 'test-source-languages.php'){
+    $runtimeDir=Split-Path -Parent $phpRuntime
+    $ini=[IO.File]::ReadAllText((Join-Path $runtimeDir 'tlf-php.ini-template')).Replace('__TLF_EXTENSION_DIR__',(Join-Path $runtimeDir 'ext').Replace('\','/'))
+    WriteUtf8 $testIni $ini
+    $testArgs=@('-c',('"'+$testIni+'"'),('"'+$testScript+'"'))
+   }
+   $testProcess=Start-Process -FilePath $phpRuntime -ArgumentList $testArgs -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
    $testOutput=(Get-Content -LiteralPath $stdoutFile -Raw -ErrorAction SilentlyContinue)+(Get-Content -LiteralPath $stderrFile -Raw -ErrorAction SilentlyContinue)
    Write-Output $testOutput
    LogSetup ('Test '+$testName+' exit '+$testProcess.ExitCode+[Environment]::NewLine+$testOutput)
    if($testProcess.ExitCode -ne 0){throw ('Functional test failed: '+$testName+'. Full test output is in '+$setupLog)}
   } finally {
-   Remove-Item -LiteralPath $stdoutFile,$stderrFile -Force -ErrorAction SilentlyContinue
+   Remove-Item -LiteralPath $stdoutFile,$stderrFile,$testIni -Force -ErrorAction SilentlyContinue
   }
  }
  LogSetup 'ALL FUNCTIONAL TESTS COMPLETED SUCCESSFULLY.'
@@ -228,7 +257,7 @@ try {
  }
  Journal 'complete'
  Remove-Item -LiteralPath $marker -Force; $markerCreated = $false
- Write-Output ('TWF 1.0.0 installed and verified. Program recovery backup: ' + $backup)
+ Write-Output ('TWF 1.0.1 installed and verified. Program recovery backup: ' + $backup)
   LogSetup ('Installation complete. Recovery backup: ' + $backup)
   # Move our install log into the recovery folder, then clear the temporary copy.
   try {

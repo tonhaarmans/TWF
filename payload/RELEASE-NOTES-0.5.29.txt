@@ -1,2 +1,15 @@
-TWF 1.0.0 — release notes
-Eight standard themes, local website creation, content import, site search, preview, SFTP publishing and recovery, file manager, Light/Dark workspace. Final fixes: checkbox sizing, persistent action buttons, explicit Build/Preview workflow, private folders and upload protection, transfer state retry.
+TransLucid Web Factory 1.0.1 — Release notes
+
+NL
+- Bestaande HTML-inhoud wordt beschermd tegen onbedoeld overschrijven.
+- HTML-broncode rechtstreeks bewerken; visuele editor voor tekst en opmaak met behoud van beschermde structuur.
+- Taalfilter All | EN | NL en beheer van gekoppelde vertalingen.
+- Compactere werkruimte, opmaaksymbolen, duidelijk contrast in Light en Dark mode.
+- Regressietests met 34 pagina’s en 17 vertaalparen van de officiële website.
+
+EN
+- Existing HTML content is protected against accidental overwriting.
+- Edit HTML source directly; visual editor for text and formatting while preserving protected structure.
+- All | EN | NL language filter and linked translation management.
+- Compact workspace, formatting icons and clearer contrast in Light and Dark modes.
+- Regression testing with 34 pages and 17 translation pairs from the official website.
