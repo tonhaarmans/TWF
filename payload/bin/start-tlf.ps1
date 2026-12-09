@@ -37,6 +37,11 @@ try {
     $opener = Join-Path $PSScriptRoot 'open-tlf.ps1'
     Start-Process powershell.exe -WindowStyle Hidden -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File', ('"'+$opener+'"'), '-Port', $Port) | Out-Null
     Set-Location -LiteralPath $engine
+    $sessionKey = New-Object byte[] 32
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($sessionKey) } finally { $rng.Dispose() }
+    $env:TWF_QA_SESSION_KEY = [BitConverter]::ToString($sessionKey).Replace('-','').ToLowerInvariant()
+    [Array]::Clear($sessionKey,0,$sessionKey.Length)
     & $php -S "127.0.0.1:$Port" -t $web (Join-Path $PSScriptRoot 'tlf-gui-router.php')
     if ($LASTEXITCODE -ne 0) { throw "TLF server stopped with code $LASTEXITCODE." }
 } catch { Write-Host $_.Exception.Message -ForegroundColor Red; exit 1 }

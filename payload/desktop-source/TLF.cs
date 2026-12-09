@@ -33,6 +33,10 @@ class TWF : Form {
   IntPtr limits=Marshal.AllocHGlobal(144);try{for(int k=0;k<144;k++)Marshal.WriteByte(limits,k,0);Marshal.WriteInt32(limits,16,0x2000);if(!SetInformationJobObject(job,9,limits,144))throw new Exception("Could not configure TLF process cleanup.");}finally{Marshal.FreeHGlobal(limits);}
   ProcessStartInfo si=new ProcessStartInfo(php,"-d opcache.enable=0 -d opcache.enable_cli=0 -S 127.0.0.1:"+port+" -t "+Q(web)+" "+Q(Path.Combine(root,"bin","tlf-gui-router.php")));
   si.UseShellExecute=false;si.CreateNoWindow=true;si.WorkingDirectory=root;si.EnvironmentVariables["PHPRC"]=Path.Combine(root,"runtime","php");si.EnvironmentVariables["PHP_INI_SCAN_DIR"]="";si.EnvironmentVariables["TLF_WORKSPACE_ROOT"]=root;
+  byte[] sessionKey=new byte[32];
+  using(var rng=System.Security.Cryptography.RandomNumberGenerator.Create())rng.GetBytes(sessionKey);
+  si.EnvironmentVariables["TWF_QA_SESSION_KEY"]=BitConverter.ToString(sessionKey).Replace("-","").ToLowerInvariant();
+  Array.Clear(sessionKey,0,sessionKey.Length);
   server=Process.Start(si);if(!AssignProcessToJobObject(job,server.Handle))throw new Exception("Could not attach the local server to TLF process management.");
   bool ready=false;for(int i=0;i<60;i++){if(closing)return;if(server.HasExited)throw new Exception("The local PHP server stopped. Exit code "+server.ExitCode+".");try{HttpWebRequest r=(HttpWebRequest)WebRequest.Create(url+"__tlf_health__");r.Timeout=300;using(WebResponse resp=r.GetResponse())using(StreamReader reader=new StreamReader(resp.GetResponseStream()))ready=reader.ReadToEnd()=="TLF GUI";}catch(WebException){}if(ready)break;await Task.Delay(200);}
   if(!ready)throw new Exception("The local server did not become ready.");

@@ -3118,7 +3118,7 @@ if ($action === 'save-public-url') {
     $p = find_project($projects, (string)($data['projectId'] ?? ''));
     if (!$p) respond(['ok'=>false,'error'=>'Unknown project.'],400);
     if (build_state($p)['status'] === 'building') respond(['ok'=>false,'error'=>'A build is running.'],409);
-        $url = trim((string)$data['publicUrl'] ?? '');
+        $url = trim((string)($data['publicUrl'] ?? ''));
         $parts = parse_url($url);
         if (strlen($url) > 2048 || !filter_var($url, FILTER_VALIDATE_URL) || !is_array($parts)
             || strtolower((string)($parts['scheme'] ?? '')) !== 'https' || empty($parts['host'])
@@ -3134,11 +3134,17 @@ if ($action === 'save-public-url') {
         $cfg['updated_at'] = gmdate('c');
         // Invalidate before committing a new address, so an old package cannot be published.
         rp_invalidate_after_source_change($p);
-        if (file_put_contents($file, json_encode($cfg, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE).PHP_EOL, LOCK_EX) === false) {
-            respond(['ok'=>false,'error'=>'The website address could not be saved.'],500);
+        $tmp = $file.'.url-'.bin2hex(random_bytes(8)).'.tmp';
+        try {
+            $json = json_encode($cfg, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR).PHP_EOL;
+            if (file_put_contents($tmp, $json, LOCK_EX) !== strlen($json) || !rename($tmp, $file)) {
+                throw new RuntimeException('The website address could not be saved. Existing settings retained.');
+            }
+        } finally {
+            if (is_file($tmp)) @unlink($tmp);
         }
     }
-    respond(['ok'=>true,'message'=>'Website address saved. Build and preview before publishing.']);
+    respond(['ok'=>true,'publicUrl'=>$url,'message'=>'Website address saved. Build and preview before publishing.']);
 }
 
 if ($action === 'build') {

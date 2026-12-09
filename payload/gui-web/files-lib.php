@@ -38,12 +38,12 @@ function ff_ftp_rows(string $raw): array {
 }
 final class TlfRemoteFiles {
  private ?object $sftp=null;
- public function __construct(private array $settings,private string $password,private string $jobdir){if($settings['protocol']==='sftp')$this->sftp=tf_sftp($settings,$password);}
+ public function __construct(private array $settings,private string $password,private string $jobdir,private bool $cleanupMode=false){if($settings['protocol']==='sftp')$this->sftp=tf_sftp($settings,$password);}
  public function listing(string $path): array {
   $path=tf_path($path);tf_cancel($this->jobdir);
   if($this->sftp){$raw=$this->sftp->rawlist($path);if($raw===false)throw new RuntimeException('Cannot open remote folder: '.$path);$rows=[];foreach($raw as $name=>$item){if($name==='.'||$name==='..')continue;ff_name((string)$name);$type=($item['type']??0)===2?'dir':(($item['type']??0)===3?'link':'file');$rows[]=ff_row((string)$name,$type,(int)($item['size']??0),(int)($item['mtime']??0));}return ff_sort($rows);}
-  try {$raw=tf_curl($this->settings,$this->password,rtrim($path,'/').'/', $this->jobdir,null,[],null,['request'=>'MLSD']);}
-  catch(RuntimeException $e){if(str_contains($e->getMessage(),'FTPS failed (21)')||str_contains($e->getMessage(),'500')||str_contains($e->getMessage(),'502'))$raw=tf_curl($this->settings,$this->password,rtrim($path,'/').'/', $this->jobdir,null,[],null,['request'=>'LIST']);else throw $e;}
+  try {$raw=tf_curl($this->settings,$this->password,rtrim($path,'/').'/', $this->jobdir,null,[],null,['request'=>'MLSD','maxTime'=>$this->cleanupMode?30:1800]);}
+  catch(RuntimeException $e){if(str_contains($e->getMessage(),'FTPS failed (21)')||str_contains($e->getMessage(),'500')||str_contains($e->getMessage(),'502'))$raw=tf_curl($this->settings,$this->password,rtrim($path,'/').'/', $this->jobdir,null,[],null,['request'=>'LIST','maxTime'=>$this->cleanupMode?30:1800]);else throw $e;}
   return ff_ftp_rows($raw);
  }
  public function info(string $path): ?array {$path=tf_path($path);if($path==='/')return ff_row('/','dir',0,0);if($this->sftp){$row=$this->sftp->lstat($path);if($row===false)return null;return ff_row(basename($path),($row['type']??0)===2?'dir':(($row['type']??0)===3?'link':'file'),(int)($row['size']??0),(int)($row['mtime']??0));}foreach($this->listing(ff_remote_parent($path)) as $row)if($row['name']===basename($path))return $row;return null;}
@@ -72,9 +72,35 @@ final class TlfRemoteFiles {
  }
  public function get(string $remote,string $local,?callable $progress=null,?int $limit=null): void {tf_cancel($this->jobdir);if($this->sftp){if(!$this->sftp->get($remote,$local,0,-1,$progress))throw new RuntimeException('Cannot download remote file: '.$remote);}else tf_curl($this->settings,$this->password,$remote,$this->jobdir,null,[],$progress,array_filter(['download'=>$local,'maxBytes'=>$limit],fn($v)=>$v!==null));if($limit!==null&&filesize($local)>$limit)throw new RuntimeException('The text editor supports files up to 2 MB.');}
  public function read(string $path): string {$info=$this->info($path);if(!$info||$info['type']!=='file'||$info['size']>TLF_EDIT_LIMIT)throw new RuntimeException('Choose a regular text file up to 2 MB.');$local=$this->jobdir.'/remote-edit.txt';try{$this->get($path,$local,null,TLF_EDIT_LIMIT);$text=file_get_contents($local);if($text===false)throw new RuntimeException('Cannot read downloaded text.');return ff_text($text);}finally{@unlink($local);}}
- public function put(string $local,string $remote,?callable $progress=null): void {$temp=$remote.'.tlf-'.basename($this->jobdir).'.part';tf_cancel($this->jobdir);
-  if($this->sftp){if(!$this->sftp->put($temp,$local,\phpseclib3\Net\SFTP::SOURCE_LOCAL_FILE,-1,-1,$progress))throw new RuntimeException('Cannot upload file: '.$remote);if($this->sftp->filesize($temp)!==filesize($local))throw new RuntimeException('Remote size verification failed: '.$remote);tf_sftp_replace($this->sftp,$temp,$remote);}
-  else tf_curl($this->settings,$this->password,$temp,$this->jobdir,$local,['-RNFR '.$temp,'-RNTO '.$remote],$progress);
+ // Remove only this attempt's staging file, not the live destination or a replacement backup.
+ private function cleanupUploadPart(string $temp): void {
+  // A cancelled SFTP callback can leave unread replies. Close the old channel first.
+  try{$this->disconnect();}finally{$this->sftp=null;}
+  $cleanupDir=$this->jobdir.'/cleanup-'.bin2hex(random_bytes(8));
+  if(!mkdir($cleanupDir,0700))throw new RuntimeException('Cannot create cleanup context.');
+  $clean=null;
+  try {
+   $clean=new self($this->settings,$this->password,$cleanupDir,true);
+   // Exact filename only; never recurse, never remove the live file.
+   $row=$clean->info($temp);
+   if($row){if($row['type']!=='file')throw new RuntimeException('Staging path is not a regular file.');$clean->removeUploadPart($temp);}
+   if($clean->info($temp))throw new RuntimeException('Staging file still exists.');
+  }finally{if($clean)$clean->disconnect();@rmdir($cleanupDir);}
+ }
+ private function removeUploadPart(string $temp): void {
+  if($this->sftp){if(!$this->sftp->delete($temp,false))throw new RuntimeException('Cannot delete staging file.');}
+  else tf_curl($this->settings,$this->password,rtrim(ff_remote_parent($temp),'/').'/', $this->jobdir,null,[],null,['commands'=>['DELE '.$temp],'maxTime'=>30]);
+ }
+ public function put(string $local,string $remote,?callable $progress=null): void {
+  $temp=$remote.'.tlf-'.basename($this->jobdir).'-'.bin2hex(random_bytes(8)).'.part';tf_cancel($this->jobdir);
+  try {
+   if($this->sftp){if(!$this->sftp->put($temp,$local,\phpseclib3\Net\SFTP::SOURCE_LOCAL_FILE,-1,-1,$progress))throw new RuntimeException('Cannot upload file: '.$remote);if($this->sftp->filesize($temp)!==filesize($local))throw new RuntimeException('Remote size verification failed: '.$remote);tf_cancel($this->jobdir);tf_sftp_replace($this->sftp,$temp,$remote);}
+   else tf_curl($this->settings,$this->password,$temp,$this->jobdir,$local,['-RNFR '.$temp,'-RNTO '.$remote],$progress);
+  }catch(Throwable $e){
+   try{$this->cleanupUploadPart($temp);}
+   catch(Throwable $cleanup){throw new RuntimeException($e->getMessage().' Temporary upload could not be removed or verified: '.$temp.'. Refresh the server folder and remove this staging file only if present.',0,$e);}
+   throw $e;
+  }
  }
  public function disconnect(): void {if($this->sftp)$this->sftp->disconnect();}
 }
@@ -103,11 +129,12 @@ function ff_remote_action(array $c,array $s,string $password,string $dir,array &
     elseif($upload){$existing=$r->info($i['remote']);if($existing&&($existing['type']!=='file'||!$overwrite))throw new RuntimeException('Remote destination exists: '.$i['remote'].'. Allow replacement or choose another folder.');}
     elseif(file_exists($i['local'])&&(!is_file($i['local'])||!$overwrite))throw new RuntimeException('Local destination exists: '.$i['local'].'. Allow replacement or choose another folder.');
    }
-   $files=array_values(array_filter($plan,fn($i)=>$i['type']==='file'));$state['total']=count($files);$state['bytesTotal']=array_sum(array_column($files,'size'));$save();
-   foreach($files as $i){tf_cancel($dir);$state['file']=$upload?$i['remote']:$i['local'];$state['message']=($upload?'Uploading ':'Downloading ').basename($state['file']);$base=$state['bytesDone'];$last=0;$progress=function($n)use(&$state,$save,$base,&$last,$dir){tf_cancel($dir);if(microtime(true)-$last>.3){$state['bytesDone']=$base+$n;$save();$last=microtime(true);}};$save();
-    if($upload)$r->put($i['local'],$i['remote'],$progress);else{$tmp=$i['local'].'.tlf-'.basename($dir).'.part';try{$r->get($i['remote'],$tmp,$progress);if(filesize($tmp)!==$i['size'])throw new RuntimeException('Downloaded size differs from the selected remote file.');if(!$overwrite&&file_exists($i['local']))throw new RuntimeException('Local destination appeared while downloading. Refresh and try again.');if(!rename($tmp,$i['local']))throw new RuntimeException('Cannot replace local destination.');if($i['mtime']>0)@touch($i['local'],$i['mtime']);}finally{@unlink($tmp);}}
-    $state['done']++;$state['bytesDone']=$base+$i['size'];$save();
+   $files=array_values(array_filter($plan,fn($i)=>$i['type']==='file'));$state['total']=count($files);$state['bytesTotal']=array_sum(array_column($files,'size'));$state['phase']='transfer';$state['transferStartedAt']=date(DATE_ATOM);$save();
+   foreach($files as $i){tf_cancel($dir);$state['file']=$upload?$i['remote']:$i['local'];$state['message']=($upload?'Uploading ':'Downloading ').basename($state['file']);$base=$state['bytesDone'];$size=$i['size'];$state['fileBytesTotal']=$size;$state['fileBytesDone']=0;$last=0;$progress=function($n)use(&$state,$save,$base,&$last,$dir,$size){tf_cancel($dir);if(microtime(true)-$last>.3){$state['fileBytesDone']=min($size,max(0,(int)$n));$state['bytesDone']=$base+$state['fileBytesDone'];$save();$last=microtime(true);}};$save();
+    if($upload)$r->put($i['local'],$i['remote'],$progress);else{$tmp=$i['local'].'.tlf-'.basename($dir).'.part';try{$r->get($i['remote'],$tmp,$progress);clearstatcache(true,$tmp);if(filesize($tmp)!==$i['size'])throw new RuntimeException('Downloaded size differs from the selected remote file.');if(!$overwrite&&file_exists($i['local']))throw new RuntimeException('Local destination appeared while downloading. Refresh and try again.');if(!rename($tmp,$i['local']))throw new RuntimeException('Cannot replace local destination.');if($i['mtime']>0)@touch($i['local'],$i['mtime']);}finally{@unlink($tmp);}}
+    $state['done']++;$state['fileBytesDone']=$size;$state['bytesDone']=$base+$size;$save();
    }
+   $state['phase']='refresh';$state['message']='Refreshing file lists…';$save();
    return ['side'=>'both','remote'=>['side'=>'remote','path'=>$path,'parent'=>ff_remote_parent($path),'rows'=>$r->listing($path)],'local'=>ff_list_local($local),'transferred'=>count($files)];
   }else throw new RuntimeException('Unknown remote file action.');
   return ['side'=>'remote','path'=>$path,'parent'=>ff_remote_parent($path),'rows'=>$r->listing($path)];

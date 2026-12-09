@@ -1,5 +1,14 @@
 ﻿param([Parameter(Mandatory=$true)][string]$InstallRoot,[Parameter(Mandatory=$true)][string]$TransactionFile)
 $ErrorActionPreference='Stop'
+function Hash([string]$Path) {
+ # Streaming SHA-256 via .NET; no PowerShell hashing cmdlet required.
+ $sha=[System.Security.Cryptography.SHA256]::Create()
+ try {
+  $stream=[IO.File]::OpenRead($Path)
+  try { return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','').ToLowerInvariant() }
+  finally { $stream.Dispose() }
+ } finally { $sha.Dispose() }
+}
 $lock=$null
 try {
  $root=[IO.Path]::GetFullPath($InstallRoot).TrimEnd('\')
@@ -11,7 +20,7 @@ try {
   if($process.ProcessName -in @('TLF','TWF') -or ($process.Path -and $process.Path.StartsWith($root+'\',[StringComparison]::OrdinalIgnoreCase))) {throw 'Close TLF and its background processes before recovery.'}
  }
  $journal=Get-Content -Raw -LiteralPath $transaction | ConvertFrom-Json
- if($journal.version -notin @('0.5.29','1.0.0','1.0.1') -or $journal.installRoot -ne $root -or $journal.state -notin @('applying','recovery-required')) {throw 'Journal is not an interrupted upgrade for this installation.'}
+ if($journal.version -notin @('0.5.29','1.0.0','1.0.1','1.0.2') -or $journal.installRoot -ne $root -or $journal.state -notin @('applying','recovery-required')) {throw 'Journal is not an interrupted upgrade for this installation.'}
  $operations=@()
  foreach($entry in $journal.files) {
   $relative=[string]$entry.path
@@ -25,9 +34,9 @@ try {
     $cursor=Split-Path -Parent $cursor
    }
   }
-  if($entry.existed -and ((Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.previous_sha256)) {throw 'Recovery backup checksum failed.'}
+  if($entry.existed -and ((Hash $copy) -ne $entry.previous_sha256)) {throw 'Recovery backup checksum failed.'}
   if(Test-Path -LiteralPath $target) {
-   $actual=(Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant()
+   $actual=(Hash $target)
    if($actual -notin @($entry.sha256,$entry.previous_sha256)) {throw ('Program file changed since the interrupted upgrade; preserved: '+$relative)}
   }
   $operations += [pscustomobject]@{entry=$entry;target=$target;copy=$copy}
@@ -36,7 +45,7 @@ try {
   $op=$operations[$i]
   if($op.entry.existed) {
    Copy-Item -LiteralPath $op.copy -Destination $op.target -Force
-   if((Get-FileHash -LiteralPath $op.target -Algorithm SHA256).Hash.ToLowerInvariant() -ne $op.entry.previous_sha256) {throw 'Restored program checksum failed.'}
+   if((Hash $op.target) -ne $op.entry.previous_sha256) {throw 'Restored program checksum failed.'}
   } elseif(Test-Path -LiteralPath $op.target) {Remove-Item -LiteralPath $op.target -Force}
  }
  $journal.state='rolled-back'

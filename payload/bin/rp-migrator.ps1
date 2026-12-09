@@ -5,6 +5,14 @@
 )
 
 $ErrorActionPreference = 'Stop'
+function Hash([string]$Path) {
+ $sha=[System.Security.Cryptography.SHA256]::Create()
+ try {
+  $stream=[IO.File]::OpenRead($Path)
+  try { return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','').ToLowerInvariant() }
+  finally { $stream.Dispose() }
+ } finally { $sha.Dispose() }
+}
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
@@ -615,7 +623,7 @@ function Test-MigrationParity([string]$Source,[string]$EngineRoot,$Requirements)
         $map=@{}
         foreach($f in @($Files)) {
             try {
-                $h=(Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash
+                $h=(Hash $f.FullName).ToUpperInvariant()
                 if(-not $map.ContainsKey($h)){$map[$h]=New-Object System.Collections.ArrayList}
                 [void]$map[$h].Add((Get-Relative $Base $f.FullName))
             } catch {}
@@ -638,9 +646,9 @@ function Test-MigrationParity([string]$Source,[string]$EngineRoot,$Requirements)
             [void]$evidence.Add("Source retained: $sourceItem")
         }
         elseif($r.category -eq 'Preservation' -and (Test-Path -LiteralPath $sourceItem -PathType Leaf)) {
-            $srcHash=(Get-FileHash -LiteralPath $sourceItem -Algorithm SHA256).Hash
+            $srcHash=(Hash $sourceItem).ToUpperInvariant()
             if(Test-Path -LiteralPath $targetItem -PathType Leaf) {
-                $dstHash=(Get-FileHash -LiteralPath $targetItem -Algorithm SHA256).Hash
+                $dstHash=(Hash $targetItem).ToUpperInvariant()
                 [void]$evidence.Add("source SHA256: $srcHash")
                 [void]$evidence.Add("target SHA256: $dstHash")
                 if($srcHash -eq $dstHash) {$status='pass';$detail='File is present unchanged at the same public path.'}
@@ -698,9 +706,9 @@ function Test-MigrationParity([string]$Source,[string]$EngineRoot,$Requirements)
             }
         }
         elseif($r.category -eq 'Content/assets' -and (Test-Path -LiteralPath $sourceItem -PathType Leaf)) {
-            $srcHash=(Get-FileHash -LiteralPath $sourceItem -Algorithm SHA256).Hash
+            $srcHash=(Hash $sourceItem).ToUpperInvariant()
             if(Test-Path -LiteralPath $targetItem -PathType Leaf) {
-                $dstHash=(Get-FileHash -LiteralPath $targetItem -Algorithm SHA256).Hash
+                $dstHash=(Hash $targetItem).ToUpperInvariant()
                 if($srcHash -eq $dstHash){$status='pass';$detail='Asset exists unchanged at the same public path.'}
                 else {$status='partial';$detail='Asset exists at the same path but differs; transformed/rebuilt asset parity requires review.'}
             } elseif($targetHashMap.ContainsKey($srcHash)) {
@@ -718,9 +726,9 @@ function Test-MigrationParity([string]$Source,[string]$EngineRoot,$Requirements)
             foreach($sf in $srcFiles) {
                 $rel=Get-Relative $sourceItem $sf.FullName
                 $same=Join-Path $targetItem $rel
-                $srcHash=(Get-FileHash -LiteralPath $sf.FullName -Algorithm SHA256).Hash
+                $srcHash=(Hash $sf.FullName).ToUpperInvariant()
                 if(Test-Path -LiteralPath $same -PathType Leaf) {
-                    $dstHash=(Get-FileHash -LiteralPath $same -Algorithm SHA256).Hash
+                    $dstHash=(Hash $same).ToUpperInvariant()
                     if($srcHash -eq $dstHash){$samePath++}
                     elseif($targetHashMap.ContainsKey($srcHash)){$relocated++}
                     else {$missing++; if($missingSamples.Count -lt 8){[void]$missingSamples.Add($rel)}}
@@ -860,8 +868,8 @@ function Invoke-SafeMigrationActions([string]$Source,[string]$EngineRoot,$Requir
 
             Copy-Item -LiteralPath $a.source -Destination $a.target -Force
 
-            $srcHash=(Get-FileHash -LiteralPath $a.source -Algorithm SHA256).Hash
-            $dstHash=(Get-FileHash -LiteralPath $a.target -Algorithm SHA256).Hash
+            $srcHash=(Hash $a.source).ToUpperInvariant()
+            $dstHash=(Hash $a.target).ToUpperInvariant()
             if($srcHash -ne $dstHash){ throw "SHA-256 verification failed after copy." }
 
             $a.status='applied'
@@ -1027,8 +1035,8 @@ function Invoke-UrlAndSitemapParity([string]$Source,[string]$EngineRoot,[string]
                 $parent=Split-Path -Parent $dstFile
                 if($parent){New-Item -ItemType Directory -Force -Path $parent | Out-Null}
                 Copy-Item -LiteralPath $srcFile -Destination $dstFile -Force
-                $srcHash=(Get-FileHash -LiteralPath $srcFile -Algorithm SHA256).Hash
-                $dstHash=(Get-FileHash -LiteralPath $dstFile -Algorithm SHA256).Hash
+                $srcHash=(Hash $srcFile).ToUpperInvariant()
+                $dstHash=(Hash $dstFile).ToUpperInvariant()
                 if($srcHash -eq $dstHash) {
                     $t=[pscustomobject]@{exists=$true;target=$rel}
                 }

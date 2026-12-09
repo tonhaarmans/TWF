@@ -13,8 +13,16 @@ $setupLog = Join-Path ([IO.Path]::GetTempPath()) ('TWF-RC1-setup-' + [Guid]::New
 function LogSetup([string]$Message) {
  try { Add-Content -LiteralPath $setupLog -Value (([DateTime]::UtcNow.ToString('o')) + ' ' + $Message) -Encoding UTF8 } catch { }
 }
-LogSetup 'Starting TWF 1.0.1 Windows setup.'
-function Hash([string]$Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
+LogSetup 'Starting TWF 1.0.2 Windows setup.'
+function Hash([string]$Path) {
+ # Streaming SHA-256 via .NET; no PowerShell hashing cmdlet required.
+ $sha=[System.Security.Cryptography.SHA256]::Create()
+ try {
+  $stream=[IO.File]::OpenRead($Path)
+  try { return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','').ToLowerInvariant() }
+  finally { $stream.Dispose() }
+ } finally { $sha.Dispose() }
+}
 function SafePath([string]$Relative) {
  if ($Relative -notmatch '^[A-Za-z0-9_. -]+(?:/[A-Za-z0-9_. -]+)*$' -or
      @($Relative.Split('/') | Where-Object { $_ -eq '.' -or $_ -eq '..' -or $_.EndsWith('.') -or $_.EndsWith(' ') }).Count) { throw "Unsafe package path: $Relative" }
@@ -43,7 +51,7 @@ function Journal([string]$State) {
  # A sudden process termination can be recovered without depending on a
  # repeatedly rewritten, ever-growing transaction.json file.
  $journalFiles = if ($State -eq 'applying') { @($planned) } else { @($written.ToArray()) }
- WriteUtf8 (Join-Path $backup 'transaction.json') (([ordered]@{version='1.0.1';installRoot=$root;state=$State;files=$journalFiles}) | ConvertTo-Json -Depth 10)
+ WriteUtf8 (Join-Path $backup 'transaction.json') (([ordered]@{version='1.0.2';installRoot=$root;state=$State;files=$journalFiles}) | ConvertTo-Json -Depth 10)
 }
 try {
  if (-not [IO.Path]::IsPathRooted($InstallRoot)) { throw 'An absolute installation folder is required.' }
@@ -59,11 +67,18 @@ try {
  if ($root -ine $publicRoot -and -not $isQA) { throw 'Use the standard per-user TWF folder or an isolated QA folder.' }
  $packageFull = [IO.Path]::GetFullPath($PackageRoot).TrimEnd('\')
  if ($packageFull -ieq $root -or $packageFull.StartsWith($root + '\',[StringComparison]::OrdinalIgnoreCase) -or $root.StartsWith($packageFull + '\',[StringComparison]::OrdinalIgnoreCase)) { throw 'Keep the extracted installer separate from the installation.' }
- if ((Test-Path -LiteralPath $root) -and @(Get-ChildItem -LiteralPath $root -Force).Count -and -not (Test-Path -LiteralPath (Join-Path $root 'release-manifest.json') -PathType Leaf)) { throw 'Existing nonempty folder has no release manifest. It was not changed.' }
+ # A failed preflight can leave only the install lock in a new application folder.
+ # Allow that precise retry case, but never ignore unknown files or recovery data.
+ if ((Test-Path -LiteralPath $root) -and -not (Test-Path -LiteralPath (Join-Path $root 'release-manifest.json') -PathType Leaf)) {
+  $unexpected=@(Get-ChildItem -LiteralPath $root -Force | Where-Object {
+   $_.Name -ine '.twf-install.lock' -or $_.PSIsContainer -or ($_.Attributes -band [IO.FileAttributes]::ReparsePoint)
+  })
+  if($unexpected.Count){throw 'Existing nonempty folder has no release manifest. It was not changed.'}
+ }
  if ($Uninstall -and -not (Test-Path -LiteralPath (Join-Path $root 'release-manifest.json') -PathType Leaf)) { throw 'No installed release manifest found.' }
  AssertClosed
  $manifest = Get-Content -Raw -LiteralPath (Join-Path $PackageRoot 'release-manifest.json') | ConvertFrom-Json
- if ($manifest.version -ne '1.0.1' -or $manifest.schema_version -ne 1 -or -not $manifest.files.Count) { throw 'Invalid release manifest.' }
+ if ($manifest.version -ne '1.0.2' -or $manifest.schema_version -ne 1 -or -not $manifest.files.Count) { throw 'Invalid release manifest.' }
  $allowedDirs = @('app','assets','bin','desktop-source','docs','forms','gui-web','project-templates','runtime','templates','themes','tools')
  $allowedFiles = @('ACKNOWLEDGEMENTS.txt','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll','Start-TLF.cmd','TWF.exe','TWF.exe.config','release-manifest.json','RELEASE-NOTES-0.5.29.txt','UPDATE-INSTRUCTIONS-0.5.29.txt','START-HIER.txt','BEKENDE-BEPERKINGEN.txt','READ-ME-FIRST.html','VERSION.txt')
  $seen = @{}
@@ -110,7 +125,7 @@ try {
   $oldManifestPath = Join-Path $root 'release-manifest.json'
   if (-not (Test-Path -LiteralPath $oldManifestPath)) { throw 'Existing installation has no release manifest. It was not changed.' }
   $oldManifest = Get-Content -Raw -LiteralPath $oldManifestPath | ConvertFrom-Json
-  if ($oldManifest.version -notin @('1.0.0','1.0.1')) { throw ('Expected validated 1.0.0 or 1.0.1 baseline; found ' + $oldManifest.version + '. Installation not changed.') }
+  if ($oldManifest.version -notin @('1.0.0','1.0.1','1.0.2')) { throw ('Expected validated 1.0.0, 1.0.1 or 1.0.2 baseline; found ' + $oldManifest.version + '. Installation not changed.') }
  }
  # Full preflight before any program file is written. Refuse unknown edited program files.
  $operations = @()
@@ -164,6 +179,47 @@ try {
  }
  # Exercise the shipped runtime and isolated functional tests before modifying the installation.
  $phpRuntime=Join-Path (Join-Path $PackageRoot 'payload') 'runtime/php/php.exe'
+ # Probe PHP once, after manifest verification, before the PHP lint loop.
+ # A fresh Windows PC may lack the VC++ x64 runtime even when the ZIP is valid.
+ LogSetup 'Checking PHP process startup (php -n -v).'
+ # Keep the original .NET Process object and its handle alive until ExitCode
+ # is read. Start-Process -PassThru may return an object with a null ExitCode.
+ $probeInfo=[Diagnostics.ProcessStartInfo]::new()
+ $probeInfo.FileName=$phpRuntime
+ $probeInfo.Arguments='-n -v'
+ $probeInfo.UseShellExecute=$false
+ $probeInfo.CreateNoWindow=$true
+ $probeInfo.RedirectStandardOutput=$true
+ $probeInfo.RedirectStandardError=$true
+ $probe=[Diagnostics.Process]::new()
+ $probe.StartInfo=$probeInfo
+ try {
+  if(-not $probe.Start()){throw 'PHP process could not be started.'}
+  # Drain both streams concurrently so neither can block the child process.
+  $stdoutTask=$probe.StandardOutput.ReadToEndAsync()
+  $stderrTask=$probe.StandardError.ReadToEndAsync()
+  if(-not $probe.WaitForExit(30000)){
+   # Stop only the process started by this probe.
+   try { if(-not $probe.HasExited){$probe.Kill();[void]$probe.WaitForExit(5000)} } catch { }
+   throw 'PHP startup timed out. Check Windows runtime prerequisites and security software.'
+  }
+  $rawCode=$probe.ExitCode
+  if($null -eq $rawCode){throw 'PHP startup check could not retrieve the exit code. No installation changes made.'}
+  $probeCode=[int]$rawCode
+  $probeHex=[BitConverter]::ToUInt32([BitConverter]::GetBytes($probeCode),0).ToString('X8')
+  if(-not $stdoutTask.Wait(5000) -or -not $stderrTask.Wait(5000)){throw 'PHP startup output could not be collected.'}
+  $probeText=$stdoutTask.Result+[Environment]::NewLine+$stderrTask.Result
+  LogSetup ('PHP startup exit '+$probeCode+' (0x'+$probeHex+')'+[Environment]::NewLine+$probeText)
+  if($probeCode -ne 0 -or $probeText -notmatch '(?m)^PHP [0-9]+[.]'){
+   if($probeHex -in @('C0000135','C000007B','C0000142')){
+    throw ('PHP cannot start (0x'+$probeHex+'). Install or repair Microsoft Visual C++ Redistributable x64: https://aka.ms/vc14/vc_redist.x64.exe. If it still fails, send the setup log.')
+   }
+   throw ('PHP startup failed (0x'+$probeHex+'). See the setup log for diagnostics.')
+  }
+ } finally {
+  $probe.Dispose()
+ }
+ Write-Output 'PASS: PHP process startup'
  foreach($entry in $manifest.files){
   if([IO.Path]::GetExtension([string]$entry.path) -eq '.php'){
    & $phpRuntime -n -l (Join-Path (Join-Path $PackageRoot 'payload') ([string]$entry.path))
@@ -257,7 +313,7 @@ try {
  }
  Journal 'complete'
  Remove-Item -LiteralPath $marker -Force; $markerCreated = $false
- Write-Output ('TWF 1.0.1 installed and verified. Program recovery backup: ' + $backup)
+ Write-Output ('TWF 1.0.2 installed and verified. Program recovery backup: ' + $backup)
   LogSetup ('Installation complete. Recovery backup: ' + $backup)
   # Move our install log into the recovery folder, then clear the temporary copy.
   try {
@@ -285,6 +341,7 @@ try {
   if ($recoveryErrors.Count) { Journal 'recovery-required' } else { Journal 'rolled-back' }
  }
  if ($markerCreated -and -not $recoveryErrors.Count) { Remove-Item -LiteralPath $marker -Force -ErrorAction SilentlyContinue }
+ Write-Output ('TWF_ERROR: ' + ($failure -replace '[\r\n]+',' '))
  Write-Output ('Installation stopped: ' + $failure)
  Write-Output ('Full error log: ' + $setupLog)
  if ($recoveryErrors.Count) { Write-Output ('Manual program recovery required: ' + ($recoveryErrors -join ', ') + '. Backup: ' + $backup) }

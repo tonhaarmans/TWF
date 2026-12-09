@@ -1,6 +1,6 @@
 # Build and development notes (Windows)
 
-This document describes the inspected TWF 1.0.1 source layout and the known prerequisites. It is not yet a verified end-to-end build recipe.
+This document describes the inspected TWF 1.0.2 source layout and the known prerequisites. It is not yet a verified end-to-end build recipe.
 
 ## Prerequisites
 
@@ -25,7 +25,7 @@ The host starts a local PHP server bound to loopback. Do not expose the local ad
 
 The installer sources are `installer-source/TWF1.0.iss`, `installer-source/Setup-Bridge.ps1` and `installer-source/install-release.ps1`.
 
-The Inno Setup definition expects a populated `TWF1.0.1.zip` in the repository root. The release manifest records file integrity and installation policies. A new package requires a matching manifest; do not reuse old hashes for changed files.
+The Inno Setup definition expects a populated `TWF1.0.2.zip` in the repository root. The release manifest records file integrity and installation policies. A new package requires a matching manifest; do not reuse old hashes for changed files.
 
 Compiled binaries and the runtime are excluded from Git. The source ZIP alone cannot be installed as a complete application. Reproducing the installer also requires the original runtime configuration, compilation and package assembly instructions, and the applicable distribution notices.
 

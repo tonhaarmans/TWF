@@ -58,12 +58,12 @@ function tf_curl(array $s,string $password,string $path,string $dir,?string $fil
  $url=($s['protocol']==='ftps-implicit'?'ftps':'ftp').'://'.$s['host'].':'.$s['port'].'/'.implode('/',array_map('rawurlencode',explode('/', $path)));
  $escape=fn($v)=>str_replace(['\\','"',"\n","\r"],['\\\\','\\"','\\n','\\r'],$v);
  $config='user = "'.$escape($s['username'].':'.$password).'"'."\n";
- $cmd=[$exe,'--config','-','--show-error','--ssl-reqd','--connect-timeout','20','--max-time','1800','--url',$url];
+ $cmd=[$exe,'--config','-','--show-error','--ssl-reqd','--connect-timeout','20','--max-time',(string)($extra['maxTime']??1800),'--url',$url];
  if($file===null){$cmd[]='--silent';if(!isset($extra['download'])&&!isset($extra['request']))$cmd[]='--list-only';}else{$cmd[]='--progress-bar';array_push($cmd,'--ftp-create-dirs','--upload-file',$file);foreach($quotes as $q)array_push($cmd,'--quote',$q);}
  if(isset($extra['request']))array_push($cmd,'--request',(string)$extra['request']);if(isset($extra['download']))array_push($cmd,'--output',(string)$extra['download']);if(isset($extra['maxBytes']))array_push($cmd,'--max-filesize',(string)$extra['maxBytes']);foreach($extra['commands']??[] as $q)array_push($cmd,'--quote',$q);
  $p=proc_open($cmd,[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes,null,null,['bypass_shell'=>true]);if(!is_resource($p))throw new RuntimeException('Could not start the FTPS client.');
  fwrite($pipes[0],$config);fclose($pipes[0]);stream_set_blocking($pipes[1],false);stream_set_blocking($pipes[2],false);$out='';$err='';$exit=-1;
- try {do {$out.=stream_get_contents($pipes[1]);$err.=stream_get_contents($pipes[2]);if($progress&&$file!==null&&preg_match_all('/(\d+(?:\.\d+)?)%/',$err,$matches)){$progress((int)(filesize($file)*(float)end($matches[1])/100));$err=substr($err,-8192);}tf_cancel($dir);$st=proc_get_status($p);if(!$st['running']){$exit=$st['exitcode'];break;}usleep(100000);}while(true);$out.=stream_get_contents($pipes[1]);$err.=stream_get_contents($pipes[2]);}
+ try {do {$out.=stream_get_contents($pipes[1]);$err.=stream_get_contents($pipes[2]);if($progress&&$file!==null&&preg_match_all('/(\d+(?:\.\d+)?)%/',$err,$matches)){$progress((int)(filesize($file)*(float)end($matches[1])/100));$err=substr($err,-8192);}elseif($progress&&isset($extra['download'])){clearstatcache(true,$extra['download']);$n=@filesize($extra['download']);if($n!==false)$progress($n);}tf_cancel($dir);$st=proc_get_status($p);if(!$st['running']){$exit=$st['exitcode'];break;}usleep(100000);}while(true);$out.=stream_get_contents($pipes[1]);$err.=stream_get_contents($pipes[2]);}
  catch(Throwable $e){proc_terminate($p);throw $e;}finally{fclose($pipes[1]);fclose($pipes[2]);$close=proc_close($p);if($exit<0)$exit=$close;}
  if($exit!==0){$err=$password!==''?str_replace($password,'[redacted]',$err):$err;throw new RuntimeException('FTPS failed ('.$exit.'): '.trim($err));}return $out;
 }

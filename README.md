@@ -4,7 +4,7 @@
 
 TransLucid Web Factory is an independent, extensible website workshop for Windows. It turns existing knowledge and new content into customizable websites that you can build locally and publish to a hosting provider of your choice.
 
-**Current stable release: 1.0.1 — 6 December 2026.**
+**Current stable release: 1.0.2 — 9 December 2026.**
 
 [Official website, installer and user guide (English / Nederlands)](https://lucid.wideopenwindows.be/)
 
@@ -33,7 +33,7 @@ Optional server-side features such as forms require suitable hosting and configu
 2. Follow the installation and first-website instructions in the user guide.
 3. Create or import a project, choose a theme, build, preview and publish.
 
-The current application targets 64-bit Windows 10/11 and requires Microsoft Edge WebView2 Runtime. The 1.0.1 setup is unsigned. Back up existing projects before updating.
+The current application targets 64-bit Windows 10/11 and requires Microsoft Edge WebView2 Runtime. The 1.0.2 setup is unsigned. Back up existing projects before updating.
 
 Use the official installer rather than GitHub's automatically generated source ZIP: the source tree is not a ready-to-run Windows distribution.
 
@@ -59,7 +59,7 @@ Never attach hosting credentials, passwords, private project data or unredacted 
 
 ## Roadmap
 
-Future development is intended to include visual design tools, extensible components and forms, broader migration/import capabilities, and Linux/macOS support. These are plans, not features of version 1.0.1.
+Future development is intended to include visual design tools, extensible components and forms, broader migration/import capabilities, and Linux/macOS support. These are plans, not features of version 1.0.2.
 
 ## License and donationware
 

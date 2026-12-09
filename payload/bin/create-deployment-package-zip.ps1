@@ -3,6 +3,14 @@ param(
     [Parameter(Mandatory=$true)][string]$ProjectId
 )
 $ErrorActionPreference = 'Stop'
+function Hash([string]$Path) {
+ $sha=[System.Security.Cryptography.SHA256]::Create()
+ try {
+  $stream=[IO.File]::OpenRead($Path)
+  try { return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','').ToLowerInvariant() }
+  finally { $stream.Dispose() }
+ } finally { $sha.Dispose() }
+}
 
 $projectsRoot = Join-Path $EngineRoot 'projects'
 $matches = @(Get-ChildItem -LiteralPath $projectsRoot -Directory | Where-Object { $_.Name -ieq $ProjectId })
@@ -28,7 +36,7 @@ $sourceFiles = @(Get-ChildItem -LiteralPath $packageDir.FullName -File -Recurse)
 $sourceMap = @{}
 foreach ($file in $sourceFiles) {
     $rel = $file.FullName.Substring($packageDir.FullName.Length).TrimStart('\','/').Replace('\','/')
-    $sourceMap[$rel] = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+    $sourceMap[$rel] = (Hash $file.FullName)
 }
 
 $archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath)

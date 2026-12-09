@@ -30,32 +30,34 @@ function rp_release(array $job,string $dir,array &$state,callable $save,bool $re
  if($restore){foreach(rp_history(dirname($dir,2)) as $other)if($other['target']===$m['target']&&$other['id']!==$id&&$other['createdAt']>$m['createdAt']&&$other['status']!=='restored')throw new RuntimeException('Restore newer Publish changes for this destination first.');}
  $chosen=$restore?array_values(array_filter($m['items'],fn($i)=>in_array($i['index'],$m['touched'],true))):array_values(array_filter($m['items'],fn($i)=>$i['change']!=='unchanged'));
  // Verify every stored payload and every remote destination before changing any file.
- $r=new TlfRemoteFiles($s,$job['password'],$dir);$cache=[];$tasks=[];$state['total']=count($chosen);$state['bytesTotal']=0;$save();
+ $r=new TlfRemoteFiles($s,$job['password'],$dir);$cache=[];$tasks=[];$state['total']=count($chosen);$state['bytesTotal']=0;$state['phase']='verify';$state['checked']=0;$state['checkTotal']=count($restore?$chosen:$m['items']);$save();
  try {
  foreach($restore?$chosen:$m['items'] as $i){tf_cancel($dir);$state['file']=$i['relative'];$state['message']=($restore?'Checking restore destination ':'Checking reviewed destination ').$i['relative'];$save();
  $local=$base.'/'.($restore?'before':'after').'/'.$i['index'];$expected=$restore?$i['before']:$i['after'];if($expected!==null&&(!is_file($local)||!hash_equals($expected,(string)hash_file('sha256',$local))))throw new RuntimeException('Local recovery file is missing or damaged: '.$i['relative']);
  $current=rp_hash($r,$i['remote'],$dir,$cache);
+ $state['checked']++;$save();
  if(!$restore){if($current!==$i['before'])throw new RuntimeException('Remote file changed since review: '.$i['relative'].'. Review again before uploading.');if($i['change']==='unchanged')continue;}
  else {if($current===$i['before'])continue;if($current!==$i['after'])throw new RuntimeException('Restore blocked: remote file changed after Publish: '.$i['relative'].'. Download the changed file before deciding how to recover.');}
  $tasks[]=$i;$state['bytesTotal']+=$expected===null?0:filesize($local);
  }
- $state['total']=count($tasks);$m['status']=$restore?'restoring':'uploading';tf_write($file,$m);$state['recoveryId']=$id;$save();
- foreach($tasks as $i){tf_cancel($dir);$fresh=[];$expectedCurrent=$restore?$i['after']:$i['before'];if(rp_hash($r,$i['remote'],$dir,$fresh)!==$expectedCurrent)throw new RuntimeException('Remote file changed during transfer: '.$i['relative'].'. Operation stopped to protect that change.');$state['file']=$i['relative'];$state['message']=($restore?'Restoring ':'Uploading ').$i['relative'];$save();
+ $state['total']=count($tasks);$state['phase']='transfer';$state['transferStartedAt']=date(DATE_ATOM);$m['status']=$restore?'restoring':'uploading';tf_write($file,$m);$state['recoveryId']=$id;$save();
+ foreach($tasks as $i){tf_cancel($dir);$fresh=[];$expectedCurrent=$restore?$i['after']:$i['before'];if(rp_hash($r,$i['remote'],$dir,$fresh)!==$expectedCurrent)throw new RuntimeException('Remote file changed during transfer: '.$i['relative'].'. Operation stopped to protect that change.');$state['file']=$i['relative'];$state['message']=($restore?'Restoring ':'Uploading ').$i['relative'];$state['fileBytesDone']=0;$state['fileBytesTotal']=0;$save();
  if(!$restore&&!in_array($i['index'],$m['touched'],true)){$m['touched'][]=$i['index'];tf_write($file,$m);}
  $expected=$restore?$i['before']:$i['after'];$local=$base.'/'.($restore?'before':'after').'/'.$i['index'];
  if($expected===null){$count=0;$r->remove($i['remote'],$count);}else {if(!$restore){$parent=ff_remote_parent($i['remote']);$missing=[];$probeCache=[];while($parent!=='/'&&!rp_info($r,$parent,$probeCache)){$missing[]=$parent;$parent=ff_remote_parent($parent);}foreach(array_reverse($missing) as $folder){$r->createPublishFolder($folder);$m['createdFolders'][]=$folder;tf_write($file,$m);}}
- $byteBase=$state['bytesDone'];$last=0;$progress=function($n)use(&$state,$save,$dir,$byteBase,&$last){tf_cancel($dir);if(microtime(true)-$last>.3){$state['bytesDone']=$byteBase+$n;$save();$last=microtime(true);}};$r->put($local,$i['remote'],$progress);$state['bytesDone']=$byteBase+filesize($local);}
+ $byteBase=$state['bytesDone'];$size=filesize($local);$state['fileBytesTotal']=$size;$save();$last=0;$progress=function($n)use(&$state,$save,$dir,$byteBase,&$last,$size){tf_cancel($dir);if(microtime(true)-$last>.3){$state['fileBytesDone']=min($size,max(0,(int)$n));$state['bytesDone']=$byteBase+$state['fileBytesDone'];$save();$last=microtime(true);}};$r->put($local,$i['remote'],$progress);$state['bytesDone']=$byteBase+$size;$state['fileBytesDone']=$size;$save();}
  $verify=[];if(rp_hash($r,$i['remote'],$dir,$verify)!==$expected)throw new RuntimeException('Transferred file verification failed: '.$i['relative']);$state['done']++;$save();
  }
  if($restore){
-  $folders=array_unique($m['createdFolders']??[]);usort($folders,fn($a,$b)=>strlen($b)<=>strlen($a));$kept=[];
-  foreach($folders as $folder){tf_cancel($dir);$fresh=[];$info=rp_info($r,$folder,$fresh);if(!$info)continue;
+  $folders=array_unique($m['createdFolders']??[]);usort($folders,fn($a,$b)=>strlen($b)<=>strlen($a));$kept=[];$state['phase']='cleanup';$state['foldersDone']=0;$state['foldersTotal']=count($folders);$state['file']='';$state['message']='Checking and removing empty Publish folders…';$save();
+  foreach($folders as $folder){tf_cancel($dir);$state['message']='Checking empty Publish folder: '.$folder;$save();try{$fresh=[];$info=rp_info($r,$folder,$fresh);if(!$info)continue;
    // Recovery may remove only recorded descendants, never either destination root.
    $owned=false;foreach(array_filter([$s['publicPath'],$s['privatePath']]) as $root)if(str_starts_with($folder,rtrim($root,'/').'/')&&$folder!==$root)$owned=true;
    if(!$owned||$info['type']!=='dir'||$r->listing($folder)){$kept[]=$folder;continue;}
    try{$r->removeEmptyPublishFolder($folder);}catch(RuntimeException $e){tf_cancel($dir);$kept[]=$folder;}
-  }$m['retainedFolders']=$kept;$state['retainedFolders']=$kept;
+  }finally{$state['foldersDone']++;$save();}}$m['retainedFolders']=$kept;$state['retainedFolders']=$kept;
  }
+ $state['phase']='finalize';$state['file']='';$state['message']=$restore?'Saving verified recovery result…':'Saving verified publish result…';$save();
  $m['status']=$restore?'restored':'uploaded';$m['finishedAt']=date(DATE_ATOM);tf_write($file,$m);$state['message']=$restore?'Previous file contents restored. New files and empty folders created by this Publish were removed.'.(!empty($m['retainedFolders'])?' Some folders were retained; see the result details.':''):'Publish completed and verified. Recovery backup is available.';
  }finally{$r->disconnect();}
 }

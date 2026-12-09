@@ -161,6 +161,12 @@ function installWorkflowReopeners(){
   }
 }
 
+function twfLocalBuildText(p) {
+  const labels={success:'Successful',failed:'Failed',existing:'Existing build',stale:'Build again required'};
+  const date=new Date(Number(p.buildStamp)*1000);
+  return labels[p.buildStatus]&&Number(p.buildStamp)>0&&!Number.isNaN(date.getTime()) ? labels[p.buildStatus]+' - '+date.toLocaleString(undefined,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}) : p.buildText;
+}
+
 function render(s) {
   installWorkflowReopeners();
   state = s;
@@ -184,7 +190,7 @@ function render(s) {
 
   $('projectName').textContent = p.name;
   $('projectMeta').textContent = `Source: ${p.source} | Theme: ${p.theme} | Type: ${p.type}`;
-  $('lastBuild').textContent = `Last build: ${p.buildText}`;
+  $('lastBuild').textContent = `Last build: ${twfLocalBuildText(p)}`;
   $('sourceStatus').textContent = p.sourceText || '—';
   const sr = $('sourceResult');
   const sm = $('sourceMeta');
@@ -251,7 +257,7 @@ function render(s) {
   $('sourceUpdateNotice').hidden = !(isBrainSource || isSpreadsheetSource || isRpJsonSource || isDocumentSource);
   $('openSourceFolderBtn').disabled = false;
   $('openSourceFolderBtn').textContent = (isBrainSource || isSpreadsheetSource || isRpJsonSource || isDocumentSource) ? 'Open source folder' : 'Open project folder';
-  $('buildStatus').textContent = p.buildText;
+  $('buildStatus').textContent = twfLocalBuildText(p);
 
   const rb = $('preflightResult');
   if (p.preflightStatus === 'success') {
@@ -337,12 +343,14 @@ function render(s) {
 }
 
 let twfAddressEpoch = 0;
+let twfRefreshIssued = 0, twfRefreshRendered = 0;
 async function refresh(addressFinal = false) {
   if (window.twfAddressSavePending && addressFinal !== true) return;
-  const epoch = twfAddressEpoch;
+  const epoch = twfAddressEpoch, sequence = ++twfRefreshIssued;
   try {
     const data = await api('/api.php?action=state');
-    if ((window.twfAddressSavePending && addressFinal !== true) || epoch !== twfAddressEpoch) return;
+    if ((window.twfAddressSavePending && addressFinal !== true) || epoch !== twfAddressEpoch || sequence < twfRefreshRendered) return;
+    twfRefreshRendered = sequence;
     render(data);
     window.TwfWorkspace?.render();
   } catch (e) {

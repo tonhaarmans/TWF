@@ -17,8 +17,32 @@ try {
  if(($state['status']??'')==='running'&&time()-(int)($state['updatedAt']??0)>60){$wl=@fopen($jobdir.'/worker.lock','c');if($wl&&flock($wl,LOCK_EX|LOCK_NB)){@unlink($jobdir.'/job.json');$state['status']='failed';$state['message']='Transfer worker stopped unexpectedly. Test the connection and retry.';tf_write($jobdir.'/state.json',$state);flock($wl,LOCK_UN);}@fclose($wl);}
  $settings=tf_read($dir.'/settings.json');$action=(string)($d['action']??'status');
  $projectConfig=tf_read($root.'/project.json');if(!empty($projectConfig['publication_confirmation_required'])&&!in_array($action,['status','cancel','local-files'],true))throw new RuntimeException('Confirm a new publication destination for this copied project in Project Settings first.');
- if($action==='status')tf_reply(['ok'=>true,'settings'=>$settings,'transfer'=>$state,'recoveries'=>rp_history($dir),'review'=>tf_read($dir.'/releases/'.(tf_read($dir.'/review.json')['id']??'none').'/manifest.json')?rp_summary(tf_read($dir.'/releases/'.(tf_read($dir.'/review.json')['id']??'none').'/manifest.json')):null]);
+ if($action==='status'){ $manifest=tf_read($dir.'/releases/'.(tf_read($dir.'/review.json')['id']??'none').'/manifest.json'); $review=$manifest&&$settings&&hash_equals((string)$manifest['target'],rp_target($settings))?rp_summary($manifest):null; tf_reply(['ok'=>true,'settings'=>$settings,'transfer'=>$state,'recoveries'=>rp_history($dir),'review'=>$review]);}
  if(!$post)tf_reply(['ok'=>false,'error'=>'POST required.'],405);
+ if(in_array($action,['session-store','session-read'],true)){
+  if($origin!=='http://'.($_SERVER['HTTP_HOST']??'')||($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')!=='same-origin')tf_reply(['ok'=>false,'error'=>'Same-origin request required.'],403);
+  try {
+  $rawKey=(string)getenv('TWF_QA_SESSION_KEY');$key=preg_match('/^[a-f0-9]{64}$/D',$rawKey)?hex2bin($rawKey):false;
+  if($key===false||strlen($key)!==32||!function_exists('openssl_encrypt'))tf_reply(['ok'=>true]);
+  $input=$d['settings']??[];unset($input['fingerprint']);$ss=tf_settings($input);
+  $trusted=tf_trusted_host($engine,$ss);$ss['fingerprint']=(string)($trusted['fingerprint']??'');
+  $identity=hash('sha256',json_encode(array_intersect_key($ss,array_flip(['protocol','host','port','username','keyPath']))));
+  $hash=hash('sha256',json_encode($ss));
+  $file=$dir.'/session-credential.json';
+  $aad=$root.'|'.$identity;
+  if($action==='session-store'){
+   if(($state['operation']??'')!=='test'||($state['status']??'')!=='success'||($state['jobId']??'')!==($d['jobId']??'')||!hash_equals((string)(tf_read($dir.'/verified-settings.json')['hash']??''),$hash))tf_reply(['ok'=>true]);
+   $iv=random_bytes(12);$tag='';$cipher=openssl_encrypt(json_encode(['password'=>(string)($d['password']??''),'hash'=>$hash]),'aes-256-gcm',$key,OPENSSL_RAW_DATA,$iv,$tag,$aad);
+   if($cipher!==false)tf_write($file,['iv'=>base64_encode($iv),'tag'=>base64_encode($tag),'cipher'=>base64_encode($cipher)]);
+   tf_reply(['ok'=>true]);
+  }
+  $cached=tf_read($file);
+  if(!$cached)tf_reply(['ok'=>true]);
+  $plain=openssl_decrypt(base64_decode($cached['cipher']??''),'aes-256-gcm',$key,OPENSSL_RAW_DATA,base64_decode($cached['iv']??''),base64_decode($cached['tag']??''),$aad);
+  $value=$plain===false?[]:json_decode($plain,true);
+  tf_reply(['ok'=>true,'password'=>$value['password']??'','verified'=>isset($value['hash'])&&hash_equals($value['hash'],$hash)&&hash_equals((string)(tf_read($dir.'/verified-settings.json')['hash']??''),$hash)]);
+  }catch(Throwable $e){tf_reply(['ok'=>true]);}
+ }
  if($action==='cancel'){if(($state['status']??'')==='running')file_put_contents($jobdir.'/cancel','1');elseif(($state['status']??'')==='awaiting-trust'){$state['status']='cancelled';$state['message']='Server was not trusted. No password or files were sent.';unset($state['challengeId']);@unlink($jobdir.'/command.json');tf_write($jobdir.'/state.json',$state);}tf_reply(['ok'=>true]);}
  if($action==='local-files'){ $command=$d['command']??[];if(!is_array($command))throw new RuntimeException('Invalid file command.');tf_reply(['ok'=>true,'result'=>ff_local_action($command,$root,$engine)]);}
  if(($state['status']??'')==='running')tf_reply(['ok'=>false,'error'=>'A transfer is already running for this project.'],409);
@@ -30,7 +54,7 @@ try {
   tf_store_trust($engine,$s,(string)$server['fingerprint']);$s['fingerprint']=(string)$server['fingerprint'];$state['status']='trusted';unset($state['challengeId']);tf_write($jobdir.'/state.json',$state);$action=(string)($state['operation']??'test');if($action==='files'){$d['command']=tf_read($jobdir.'/command.json');@unlink($jobdir.'/command.json');}if(in_array($action,['upload','restore'],true)){$d['releaseId']=$state['releaseId']??'';$d['refreshPath']=$state['refreshPath']??'';}
  }
 
- if($action==='save'){if(!hash_equals((string)(tf_read($dir.'/verified-settings.json')['hash']??''),hash('sha256',json_encode($s))))throw new RuntimeException('Test these hosting settings successfully before saving.');tf_write($dir.'/settings.json',$s);tf_reply(['ok'=>true,'message'=>'Hosting settings saved. Passwords are not stored with these settings.']);}
+ if($action==='save'){if(!hash_equals((string)(tf_read($dir.'/verified-settings.json')['hash']??''),hash('sha256',json_encode($s))))throw new RuntimeException('Test these hosting settings successfully before saving.');if(!$settings||rp_target($settings)!==rp_target($s))@unlink($dir.'/review.json');tf_write($dir.'/settings.json',$s);tf_reply(['ok'=>true,'message'=>'Hosting settings saved. Passwords are not stored with these settings.']);}
  if(!in_array($action,['test','upload','files','review','restore'],true))throw new RuntimeException('Unknown transfer action.');
  $command=$action==='files'?($d['command']??[]):[];if(!is_array($command)||($action==='files'&&!in_array($command['op']??'', ['list','mkdir','rename','delete','read','write','upload','download'],true)))throw new RuntimeException('Invalid file command.');
  $releaseId=in_array($action,['upload','restore'],true)?rp_id((string)($d['releaseId']??'')):'';

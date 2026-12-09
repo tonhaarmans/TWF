@@ -1,6 +1,14 @@
 param([switch]$Quiet)
 
 $ErrorActionPreference = 'Stop'
+function Hash([string]$Path) {
+ $sha=[System.Security.Cryptography.SHA256]::Create()
+ try {
+  $stream=[IO.File]::OpenRead($Path)
+  try { return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','').ToLowerInvariant() }
+  finally { $stream.Dispose() }
+ } finally { $sha.Dispose() }
+}
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $runtimeDir = Join-Path $projectRoot 'runtime\php'
 $phpExe = Join-Path $runtimeDir 'php.exe'
@@ -13,27 +21,29 @@ if (Test-Path $phpExe) {
 $version = '8.5.9'
 $url = "https://downloads.php.net/~windows/releases/php-$version-nts-Win32-vs17-x64.zip"
 $expectedSha256 = '516c2d72231bd035c8a910120834add0ad208098b790b4909b2cbeb93ce135fc'
-$tempZip = Join-Path $env:TEMP "wow-publisher-php-$version.zip"
-$tempDir = Join-Path $env:TEMP "wow-publisher-php-$version"
+$stamp = [guid]::NewGuid().ToString('N')
+$tempZip = Join-Path $env:TEMP "wow-publisher-php-$version-$stamp.zip"
+$tempDir = Join-Path $env:TEMP "wow-publisher-php-$version-$stamp"
 
 Write-Host 'WOW Publisher needs its private PHP runtime.'
 Write-Host "Downloading PHP $version from php.net..."
 
 try {
     Invoke-WebRequest -Uri $url -OutFile $tempZip -UseBasicParsing
-    $actualSha256 = (Get-FileHash -Path $tempZip -Algorithm SHA256).Hash.ToLowerInvariant()
+    $actualSha256 = (Hash $tempZip)
     if ($actualSha256 -ne $expectedSha256) {
         throw "Runtime checksum did not match the official PHP release. Download aborted."
     }
 
-    if (Test-Path $tempDir) { Remove-Item $tempDir -Recurse -Force }
-    New-Item -ItemType Directory -Path $tempDir | Out-Null
-    Expand-Archive -Path $tempZip -DestinationPath $tempDir -Force
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    # The exact archive SHA-256 has already been verified. Extract to a new unique directory.
+    [IO.Compression.ZipFile]::ExtractToDirectory($tempZip,$tempDir)
+    if (-not (Test-Path -LiteralPath (Join-Path $tempDir 'php.exe') -PathType Leaf)) { throw 'Verified archive lacks php.exe.' }
 
     $runtimeParent = Split-Path -Parent $runtimeDir
     if (-not (Test-Path $runtimeParent)) { New-Item -ItemType Directory -Path $runtimeParent -Force | Out-Null }
-    if (Test-Path $runtimeDir) { Remove-Item $runtimeDir -Recurse -Force }
-    Move-Item -Path $tempDir -Destination $runtimeDir
+    if (Test-Path -LiteralPath $runtimeDir) { throw "Existing runtime directory preserved: $runtimeDir. Repair it manually before retrying." }
+    [IO.Directory]::Move($tempDir,$runtimeDir)
 
     if (-not (Test-Path $phpExe)) { throw 'php.exe was not found after extracting the runtime.' }
 
