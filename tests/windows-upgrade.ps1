@@ -13,6 +13,11 @@ function Bridge($dest,$zip,$expected=0){
  & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$repo/installer-source/Setup-Bridge.ps1" -InstallRoot $dest -PackageZip $zip
  if($LASTEXITCODE -ne $expected){throw "Unexpected installer exit: $LASTEXITCODE (expected $expected)"}
 }
+if($env:TWF_BASELINE_ZIP){
+ $original=(Resolve-Path $env:TWF_BASELINE_ZIP).Path
+ Check ((Hash $original) -eq '761c6b85d95c750a39dd302404717b3e5cfd3e9104171996370a8e613d45fc3e') 'Embedded package SHA-256 mismatch'
+ Bridge $target $original
+}else{
 $setup=Join-Path $work 'TWF1.0.2-Setup.exe'
 & gh release download v1.0.2 --repo tonhaarmans/TWF --pattern TWF1.0.2-Setup.exe --dir $work
 Check ($LASTEXITCODE -eq 0) 'Could not download the public installer'
@@ -20,6 +25,7 @@ Check ((Hash $setup) -eq '6496466f946ccb210d429517e99e818fa440726668fdd8c862944c
 $p=Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',('/DIR="'+$target+'"'),('/LOG="'+$work+'/baseline.log"')) -PassThru -Wait
 if($p.ExitCode -ne 0){Get-Content -LiteralPath "$work/baseline.log" -Tail 100 -ErrorAction SilentlyContinue; Get-ChildItem $env:TEMP -Filter "TWF-Setup-Bridge-*.log" | Sort-Object LastWriteTime -Descending | Select-Object -First 1 | ForEach-Object {Get-Content -LiteralPath $_.FullName -Tail 60}}
 Check ($p.ExitCode -eq 0) "Baseline setup failed: $($p.ExitCode)"
+}
 $manifest=Get-Content -Raw "$target/release-manifest.json"|ConvertFrom-Json
 Check ($manifest.version -eq '1.0.2') 'Unexpected baseline version'
 $package=Join-Path $work 'candidate'
