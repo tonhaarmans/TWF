@@ -3,7 +3,8 @@ $ErrorActionPreference='Stop'
 if($env:GITHUB_ACTIONS -ne 'true'){throw 'This test may only run on a disposable GitHub runner.'}
 $repo=(Resolve-Path "$PSScriptRoot/..").Path
 $work=Join-Path $env:RUNNER_TEMP ('twf-qa-'+[guid]::NewGuid().ToString('N'))
-$target=Join-Path $env:TEMP ('TWF-RC1-QA-Run-'+[guid]::NewGuid().ToString('N'))
+$target=Join-Path $env:LOCALAPPDATA 'TransLucid Web Factory'
+if(Test-Path -LiteralPath $target){throw 'Unexpected existing installation on CI runner'}
 $clean=Join-Path $env:TEMP ('TWF-RC1-QA-Run-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work|Out-Null
 function Hash($p){(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()}
@@ -17,6 +18,7 @@ $setup=Join-Path $work 'TWF1.0.2-Setup.exe'
 Check ($LASTEXITCODE -eq 0) 'Could not download the public installer'
 Check ((Hash $setup) -eq '6496466f946ccb210d429517e99e818fa440726668fdd8c862944c56e06bbd7e') 'Baseline installer SHA-256 mismatch'
 $p=Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',('/DIR="'+$target+'"'),('/LOG="'+$work+'/baseline.log"')) -PassThru -Wait
+if($p.ExitCode -ne 0){Get-Content -LiteralPath "$work/baseline.log" -Tail 100 -ErrorAction SilentlyContinue; Get-ChildItem $env:TEMP -Filter "TWF-Setup-Bridge-*.log" | Sort-Object LastWriteTime -Descending | Select-Object -First 1 | ForEach-Object {Get-Content -LiteralPath $_.FullName -Tail 60}}
 Check ($p.ExitCode -eq 0) "Baseline setup failed: $($p.ExitCode)"
 $manifest=Get-Content -Raw "$target/release-manifest.json"|ConvertFrom-Json
 Check ($manifest.version -eq '1.0.2') 'Unexpected baseline version'
