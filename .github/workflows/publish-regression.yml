@@ -26,3 +26,7 @@ jobs:
       - name: Real isolated SFTP round trip
         if: runner.os == 'Linux'
         run: bash tests/start-sftp-fixture.sh
+
+      - name: Real isolated FTPS round trip
+        if: runner.os == 'Linux'
+        run: bash tests/start-ftps-fixture.sh
