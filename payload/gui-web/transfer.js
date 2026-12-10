@@ -71,6 +71,7 @@ function twfHostingTransferMessage(t, verified) {
    localNotice={jobId:lastJob,text:'Disconnected. Test the connection again. Your session password is retained.',kind:'neutral'};
    message(localNotice.text);
    controls();
+   window.dispatchEvent(new CustomEvent('tlf-transfer',{detail:{projectId:project,transfer:lastSnapshot||{}}}));
   }
   el('disconnectHosting').onclick=disconnect;
   function controls(){const s=current();panel.hidden=!s;const ready=!!s?.publishCurrent;const waiting=!!challenge;const locked=busy||loading||waiting||confirming||requestPending;el('transferUpload').disabled=locked||!ready;el('transferSave').disabled=locked;el('transferTest').disabled=locked;const saved=savedSettings();
@@ -115,5 +116,5 @@ if(!form.checkValidity()){const invalid=[...form.elements].find(n=>n.validity&&!
   el('editHosting').onclick=()=>{editingSettings=true;controls();window.dispatchEvent(new CustomEvent('twf-edit-hosting'));form.elements.protocol.focus();};
   el('transferOpenFiles').onclick=()=>window.dispatchEvent(new CustomEvent('twf-show-files'));el('transferSave').onclick=()=>act('save');el('transferTest').onclick=()=>act('test');el('transferUpload').onclick=()=>act('review');async function cancel(){if(!busy||requestPending)return false;try{await call('cancel');message('Cancelling transfer…');return true;}catch(e){message(e.message,'fail');return false;}}
   el('transferCancel').onclick=cancel;
-  window.TlfTransfer={run:act,disconnect,cancel,context:()=>({projectId:project,hostingConfigured:!!lastSettings.host&&lastLoaded===project,connectionVerified:!sessionLocked&&tested===connectionKey()&&savedSettings()&&!editingSettings,settings:settings(),publishCurrent:!!current()?.publishCurrent,locked:busy||loading||!!challenge||confirming||requestPending})};setInterval(poll,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});window.addEventListener('focus',poll);poll();
+  window.TlfTransfer={run:act,disconnect,cancel,context:()=>({projectId:project,hostingConfigured:!!lastSettings.host&&lastLoaded===project,connectionVerified:project===current()?.id&&!sessionLocked&&tested===connectionKey()&&savedSettings()&&!editingSettings,settings:settings(),publishCurrent:!!current()?.publishCurrent,locked:project!==current()?.id||busy||loading||!!challenge||confirming||requestPending})};setInterval(poll,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});window.addEventListener('focus',poll);poll();
 })();
