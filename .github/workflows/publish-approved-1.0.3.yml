@@ -1,0 +1,33 @@
+name: Publish approved TWF 1.0.3
+on:
+  push:
+    branches: [release/1.0.3-draft]
+    paths: [.github/workflows/publish-approved-1.0.3.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: tonhaarmans/TWF
+    steps:
+      - name: Verify draft and publish exact approved assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          target='d8c2a4a5a16a15330843a3696a6d75ebb5797b2f'
+          digest='sha256:83c2c08b62b0f29bce49bde358191e0e51ae2733404428730ad535eb6bd4436c'
+          checksum='sha256:ebf167ab283fe6b950076efdedbe996edb5a262b335f22d37a7967b62ff27bc2'
+          release=$(gh api repos/tonhaarmans/TWF/releases --paginate | jq -se '[.[][] | select(.tag_name=="v1.0.3")] | if length==1 then .[0] else error("Expected exactly one release") end')
+          echo "$release" | jq -e --arg target "$target" --arg digest "$digest" --arg checksum "$checksum" '.draft == true and .prerelease == false and .target_commitish == $target and (.assets | length == 2) and any(.assets[]; .name=="TWF1.0.3-Setup.exe" and .id==860823083 and .size==71017799 and .digest==$digest) and any(.assets[]; .name=="TWF1.0.3-Setup.sha256" and .id==860823082 and .digest==$checksum)'
+          id=$(echo "$release" | jq -r .id)
+          gh api --method PATCH "repos/tonhaarmans/TWF/releases/$id" -F draft=false -f make_latest=true > published.json
+          jq -e --arg target "$target" --arg digest "$digest" '.draft == false and .tag_name=="v1.0.3" and .target_commitish==$target and any(.assets[]; .name=="TWF1.0.3-Setup.exe" and .digest==$digest)' published.json
+          jq '{html_url,tag_name,draft,target_commitish,assets:[.assets[]|{name,size,digest,browser_download_url}]}' published.json
+          ref=$(gh api repos/tonhaarmans/TWF/git/ref/tags/v1.0.3)
+          if [[ $(jq -r .object.type <<< "$ref") == tag ]]; then
+            ref=$(gh api "repos/tonhaarmans/TWF/git/tags/$(jq -r .object.sha <<< "$ref")")
+          fi
+          jq -e --arg target "$target" '.object.type=="commit" and .object.sha==$target' <<< "$ref"
+          gh api repos/tonhaarmans/TWF/releases/latest --jq '.tag_name' | grep -Fx v1.0.3
