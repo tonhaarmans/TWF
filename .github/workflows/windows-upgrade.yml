@@ -3,13 +3,37 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Extract exact public release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.0.2 --repo tonhaarmans/TWF --pattern TWF1.0.2-Setup.exe
+          echo '6496466f946ccb210d429517e99e818fa440726668fdd8c862944c56e06bbd7e  TWF1.0.2-Setup.exe' | sha256sum -c
+          sudo apt-get update -qq
+          sudo apt-get install -y innoextract
+          innoextract --extract --output-dir extracted TWF1.0.2-Setup.exe
+          find extracted -iname 'TWF1.0.2.zip' -exec cp {} baseline.zip \;
+          echo '761c6b85d95c750a39dd302404717b3e5cfd3e9104171996370a8e613d45fc3e  baseline.zip' | sha256sum -c
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baseline
+          path: baseline.zip
+          retention-days: 1
   installer:
+    needs: extract
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: baseline
+          path: baseline
       - name: Verified baseline and isolated upgrade
         shell: powershell
         env:
-          GH_TOKEN: ${{ github.token }}
+          TWF_BASELINE_ZIP: baseline/baseline.zip
         run: .\tests\windows-upgrade.ps1
