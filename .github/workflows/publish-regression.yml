@@ -1,0 +1,20 @@
+name: Publish regression
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP syntax and lifecycle
+        run: |
+          php -l payload/gui-web/transfer-api.php
+          php -l payload/gui-web/recovery-lib.php
+          php -l payload/gui-web/transfer-worker.php
+          php tests/publish-lifecycle.php
+      - name: JavaScript syntax and progress
+        run: |
+          node --check payload/gui-web/transfer.js
+          node --check payload/gui-web/step-workflow.js
+          node tests/publish-progress.test.js
