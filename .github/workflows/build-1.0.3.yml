@@ -2,6 +2,7 @@ name: Windows 1.0.3 candidate
 on: [push, pull_request]
 permissions:
   contents: read
+  actions: read
 jobs:
   candidate:
     runs-on: windows-latest

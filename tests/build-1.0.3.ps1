@@ -20,6 +20,24 @@ Check ((Hash $setup) -eq '6496466f946ccb210d429517e99e818fa440726668fdd8c862944c
 $p=Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',('/DIR="'+$target+'"'),('/LOG="'+$work+'/baseline.log"')) -PassThru -Wait
 if($p.ExitCode -ne 0){Get-Content -LiteralPath "$work/baseline.log" -Tail 100 -ErrorAction SilentlyContinue; Get-ChildItem $env:TEMP -Filter "TWF-Setup-Bridge-*.log" | Sort-Object LastWriteTime -Descending | Select-Object -First 1 | ForEach-Object {Get-Content -LiteralPath $_.FullName -Tail 60}}
 Check ($p.ExitCode -eq 0) "Baseline setup failed: $($p.ExitCode)"
+# Also accept and test the previously distributed 1.0.3 candidate, not arbitrary local edits.
+$priorZip=Join-Path $work 'previous-candidate.zip'
+$priorDir=Join-Path $work 'previous-candidate'
+& curl.exe -fsSL -H "Authorization: Bearer $env:GH_TOKEN" -H "Accept: application/vnd.github+json" -o $priorZip https://api.github.com/repos/tonhaarmans/TWF/actions/artifacts/16375721691/zip
+Check ($LASTEXITCODE -eq 0) 'Could not download previous verified candidate artifact'
+Check ((Hash $priorZip) -eq '2687b1a27cf92a98d8c947db95e03beec4825675f8b7a06999d7f1fdbd4832f4') 'Previous candidate artifact SHA-256 mismatch'
+Expand-Archive -LiteralPath $priorZip -DestinationPath $priorDir
+$priorSetup=Join-Path $priorDir 'TWF1.0.3-Setup.exe'
+$priorRoot=Join-Path $env:RUNNER_TEMP ('twf-prior-'+[guid]::NewGuid().ToString('N'))
+$p=Start-Process -FilePath $priorSetup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',('/DIR="'+$priorRoot+'"'),('/LOG="'+$work+'/previous.log"')) -PassThru -Wait
+Check ($p.ExitCode -eq 0) 'Previous candidate setup failed'
+$priorManifest=Get-Content -Raw "$priorRoot/release-manifest.json"|ConvertFrom-Json
+Check ($priorManifest.version -eq '1.0.3') 'Unexpected previous candidate version'
+$priorHashes=@{}
+foreach($entry in $priorManifest.files){
+ Check ((Hash (Join-Path $priorRoot $entry.path)) -eq $entry.sha256) "Previous candidate payload differs: $($entry.path)"
+ $priorHashes[$entry.path]=$entry.sha256
+}
 $manifest=Get-Content -Raw "$target/release-manifest.json"|ConvertFrom-Json
 Check ($manifest.version -eq '1.0.2') 'Unexpected baseline version'
 $package=Join-Path $work 'candidate'
@@ -50,14 +68,14 @@ $p=Join-Path $payload 'bin/recover-upgrade.ps1'
 WriteText $p ((Get-Content -Raw $p).Replace("'1.0.1','1.0.3'","'1.0.1','1.0.2','1.0.3'"))
 $p=Join-Path $payload 'gui-web/version.json'
 $v=Get-Content -Raw $p|ConvertFrom-Json
-$v.release_revision=32;$v.feature_update='1.0.3-publish-reliability'
+$v.release_revision=33;$v.feature_update='1.0.3-publish-reliability'
 WriteText $p ($v|ConvertTo-Json -Depth 10)
 WriteText "$payload/VERSION.txt" "TransLucid Web Factory 1.0.3
 Windows build 1.0.3
 Final release
-Revision 32
+Revision 33
 "
-WriteText "$payload/gui-web/release-notes.html" '<!doctype html><html lang="en"><meta charset="utf-8"><title>TWF 1.0.3</title><h1>TransLucid Web Factory 1.0.3</h1><h2>Changes</h2><ul><li>Publication status and review belong to the current package.</li><li>Reliable hosting connection status and upload availability.</li><li>Actual byte progress during file transfers.</li></ul><h2>Wijzigingen</h2><ul><li>Publicatiestatus en vergelijking horen bij het actuele pakket.</li><li>Betrouwbare hostingstatus en uploadknop.</li><li>Werkelijke bytevoortgang bij overdrachten.</li></ul></html>'
+WriteText "$payload/gui-web/release-notes.html" '<!doctype html><html lang="en"><meta charset="utf-8"><title>TWF 1.0.3</title><h1>TransLucid Web Factory 1.0.3</h1><h2>Changes</h2><ul><li>Publication status and review belong to the current package.</li><li>Reliable hosting connection status and upload availability.</li><li>Actual byte progress during file transfers.</li><li>Faster publish: unchanged files with matching size and modification time are not downloaded again; changed targets still receive full content checks.</li></ul><h2>Wijzigingen</h2><ul><li>Publicatiestatus en vergelijking horen bij het actuele pakket.</li><li>Betrouwbare hostingstatus en uploadknop.</li><li>Werkelijke bytevoortgang bij overdrachten.</li><li>Snellere publicatie: ongewijzigde bestanden met dezelfde grootte en wijzigingstijd worden niet opnieuw gedownload; te wijzigen bestanden worden volledig gecontroleerd.</li></ul></html>'
 $desktop=Join-Path $payload 'desktop-source'
 $framework=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $csc=Join-Path $framework 'csc.exe'
@@ -70,6 +88,9 @@ Check ($LASTEXITCODE -eq 0) 'Desktop compilation failed'
 Check ([Reflection.AssemblyName]::GetAssemblyName($exe).Version.ToString() -eq '1.0.3.0') 'Desktop version mismatch'
 $manifest.version='1.0.3'
 foreach($entry in $manifest.files){
+ if($priorHashes.ContainsKey($entry.path)){
+  $entry.baseline_sha256=@(@($entry.baseline_sha256)+@($priorHashes[$entry.path])|Select-Object -Unique)
+ }
  $hash=Hash (Join-Path $payload $entry.path)
  if($hash -ne $entry.sha256){$entry.baseline_sha256=@(@($entry.baseline_sha256)+@($entry.sha256)|Select-Object -Unique);$entry.sha256=$hash}
 }
@@ -99,6 +120,12 @@ Write-Host 'PASS: public baseline upgraded and personal fixture bytes preserved'
 Bridge $clean $zip
 foreach($rel in $changed){Check ((Hash (Join-Path $clean $rel)) -eq (Hash (Join-Path $payload $rel))) "Clean install mismatch: $rel"}
 Write-Host 'PASS: clean candidate installation'
+foreach($rel in $sentinels){$p=Join-Path $priorRoot $rel;New-Item -ItemType Directory -Path (Split-Path -Parent $p) -Force|Out-Null;[IO.File]::WriteAllText($p,"QA preserve $rel")}
+Bridge $priorRoot $zip
+foreach($rel in $changed){Check ((Hash (Join-Path $priorRoot $rel)) -eq (Hash (Join-Path $payload $rel))) "Prior candidate upgrade mismatch: $rel"}
+foreach($rel in $sentinels){Check ((Hash (Join-Path $priorRoot $rel)) -eq $preserve[$rel]) "Prior candidate personal data changed: $rel"}
+Write-Host 'PASS: previous 1.0.3 candidate upgraded with personal fixture bytes preserved'
+
 $edited=Join-Path $target 'gui-web/transfer.js'
 [IO.File]::AppendAllText($edited,"// locally modified fixture")
 $editedHash=Hash $edited;$manifestHash=Hash "$target/release-manifest.json"

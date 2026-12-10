@@ -34,7 +34,7 @@ function rp_review(array $job,string $dir,array &$state,callable $save): array {
  foreach($items as $n=>$i){tf_cancel($dir);$state['file']=$i['relative'];$state['message']='Checking and backing up '.$i['relative'];$save();$payload=$base.'/after/'.$n;rp_copy($i['local'],$payload);
  if($i['relative']==='public/_bwp/forms/runtime-path.php'){if($s['deploymentRoot']==='')throw new RuntimeException('Set the forms runtime folder before reviewing.');if(file_put_contents($payload,"<?php\nreturn ".var_export(rtrim($s['deploymentRoot'],'/'),true).";\n")===false)throw new RuntimeException('Cannot prepare the forms runtime path.');}
  $new=hash_file('sha256',$payload);$info=rp_info($r,$i['remote'],$cache);$old=null;if($info)$old=rp_download($r,$i['remote'],$base.'/before/'.$n,$info);$change=$old===null?'add':($old===$new?'unchanged':'replace');if($change==='unchanged')@unlink($base.'/before/'.$n);
- $m['items'][]=['index'=>$n,'relative'=>$i['relative'],'remote'=>$i['remote'],'bytes'=>filesize($payload),'before'=>$old,'after'=>$new,'change'=>$change];$state['done']++;$state['bytesDone']+=$i['bytes'];$save();
+ $m['items'][]=['index'=>$n,'relative'=>$i['relative'],'remote'=>$i['remote'],'bytes'=>filesize($payload),'before'=>$old,'after'=>$new,'change'=>$change,'reviewedMtime'=>(int)($info['mtime']??0)];$state['done']++;$state['bytesDone']+=$i['bytes'];$save();
  }$m['status']='reviewed';tf_write($base.'/manifest.json',$m);tf_write(dirname($dir,2).'/review.json',['id'=>$id]);return rp_summary($m);
  }finally{$r->disconnect();}
 }
@@ -45,12 +45,25 @@ function rp_release(array $job,string $dir,array &$state,callable $save,bool $re
  if($restore&&!in_array($m['status'],['uploading','uploaded','restoring'],true))throw new RuntimeException('This backup has no changes to restore.');
  if($restore){foreach(rp_history(dirname($dir,2)) as $other)if($other['target']===$m['target']&&$other['id']!==$id&&$other['createdAt']>$m['createdAt']&&$other['status']!=='restored')throw new RuntimeException('Restore newer Publish changes for this destination first.');}
  $chosen=$restore?array_values(array_filter($m['items'],fn($i)=>in_array($i['index'],$m['touched'],true))):array_values(array_filter($m['items'],fn($i)=>$i['change']!=='unchanged'));
- // Verify every stored payload and every remote destination before changing any file.
- $r=new TlfRemoteFiles($s,$job['password'],$dir);$cache=[];$tasks=[];$state['total']=count($chosen);$state['bytesTotal']=0;$state['phase']='verify';$state['checked']=0;$state['checkTotal']=count($restore?$chosen:$m['items']);$save();
+ // Verify all reviewed local payloads, and fully hash all files to be written.
+ // Unchanged files are never written. Reuse their reviewed hash only when the
+ // remote listing still reports the same size and known modification time.
+ // Missing/changed metadata (including old review manifests) falls back to hashing.
+ $r=new TlfRemoteFiles($s,$job['password'],$dir);$cache=[];$tasks=[];$state['total']=count($chosen);$state['bytesTotal']=0;$state['phase']='verify';$state['checked']=0;$state['checkTotal']=count($restore?$chosen:$m['items']);$state['metadataOnly']=0;$save();
  try {
  foreach($restore?$chosen:$m['items'] as $i){tf_cancel($dir);$state['file']=$i['relative'];$state['message']=($restore?'Checking restore destination ':'Checking reviewed destination ').$i['relative'];$save();
  $local=$base.'/'.($restore?'before':'after').'/'.$i['index'];$expected=$restore?$i['before']:$i['after'];if($expected!==null&&(!is_file($local)||!hash_equals($expected,(string)hash_file('sha256',$local))))throw new RuntimeException('Local recovery file is missing or damaged: '.$i['relative']);
- $current=rp_hash($r,$i['remote'],$dir,$cache);
+ if(!$restore&&$i['change']==='replace'){
+  $backup=$base.'/before/'.$i['index'];
+  if(!is_file($backup)||!hash_equals($i['before'],(string)hash_file('sha256',$backup)))throw new RuntimeException('Local recovery backup is missing or damaged: '.$i['relative']);
+ }
+ $current=null;
+ if(!$restore&&$i['change']==='unchanged'&&(int)($i['reviewedMtime']??0)>0){
+  $info=rp_info($r,$i['remote'],$cache);
+  if($info&&$info['type']==='file'&&$info['size']===$i['bytes']&&($info['mtime']??0)===$i['reviewedMtime']){
+   $current=$i['before'];$state['metadataOnly']++;
+  }else{$current=rp_hash($r,$i['remote'],$dir,$cache);}
+ }else{$current=rp_hash($r,$i['remote'],$dir,$cache);}
  $state['checked']++;$save();
  if(!$restore){if($current!==$i['before'])throw new RuntimeException('Remote file changed since review: '.$i['relative'].'. Review again before uploading.');if($i['change']==='unchanged')continue;}
  else {if($current===$i['before'])continue;if($current!==$i['after'])throw new RuntimeException('Restore blocked: remote file changed after Publish: '.$i['relative'].'. Download the changed file before deciding how to recover.');}
@@ -74,6 +87,6 @@ function rp_release(array $job,string $dir,array &$state,callable $save,bool $re
   }finally{$state['foldersDone']++;$save();}}$m['retainedFolders']=$kept;$state['retainedFolders']=$kept;
  }
  $state['phase']='finalize';$state['file']='';$state['message']=$restore?'Saving verified recovery result…':'Saving verified publish result…';$save();
- $m['status']=$restore?'restored':'uploaded';$m['finishedAt']=date(DATE_ATOM);tf_write($file,$m);$state['message']=$restore?'Previous file contents restored. New files and empty folders created by this Publish were removed.'.(!empty($m['retainedFolders'])?' Some folders were retained; see the result details.':''):'Publish completed and verified. Recovery backup is available.';
+ $m['status']=$restore?'restored':'uploaded';$m['finishedAt']=date(DATE_ATOM);tf_write($file,$m);$state['message']=$restore?'Previous file contents restored. New files and empty folders created by this Publish were removed.'.(!empty($m['retainedFolders'])?' Some folders were retained; see the result details.':''):('Uploaded changes verified. Recovery backup is available.'.($state['metadataOnly']?' '.$state['metadataOnly'].' unchanged files checked by size and modification time, not downloaded again.':''));
  }finally{$r->disconnect();}
 }
