@@ -4,13 +4,14 @@ function twfPublishProgress(t={}) {
  if(running&&t.phase==='verify')return {percent:t.checkTotal?Math.min(99,100*(t.checked||0)/t.checkTotal):null,detail:describe(t.checked,t.checkTotal,'files checked')};
  if(running&&t.phase==='cleanup')return {percent:t.foldersTotal?Math.min(99,100*(t.foldersDone||0)/t.foldersTotal):null,detail:describe(t.foldersDone,t.foldersTotal,'folders checked')};
  if(running&&['finalize','refresh'].includes(t.phase))return {percent:null,detail:' · Final checks in progress'};
+ if(running&&t.phase==='transfer'&&Number(t.bytesTotal)>0){const bytes=Math.min(Number(t.bytesTotal),Math.max(0,Number(t.bytesDone)||0));return {percent:Math.min(99,100*bytes/Number(t.bytesTotal)),detail:describe(t.done,t.total,'files')+' · '+(bytes/1048576).toFixed(1)+' / '+(Number(t.bytesTotal)/1048576).toFixed(1)+' MiB'};}
  return {percent:success?100:t.total?Math.min(running?99:100,100*(t.done||0)/t.total):null,detail:describe(t.done,t.total,'files')};
 }
 (() => {
  'use strict';
  const main=document.querySelector('main.workspace'),overview=document.querySelector('.workflow-overview');if(!main||!overview)return;
  const ids=['sourcePhase','preflightCard','buildCard','previewCard','publishCard'];
- let packageReady=false;
+ let packageReady=false, packageIdentity='';
  let selected=0,project='',publishView='package',locked=false,lastTransfer={},lastEvent='',publishOutcome={},filesVisible=false,savedReview=null,hostingVerified=false;
  const buildButton=document.getElementById('buildBtn');
  const nextPreview=document.createElement('button');nextPreview.type='button';nextPreview.className='button primary';nextPreview.textContent='Next: Preview ▸';nextPreview.hidden=true;nextPreview.style.display='none';buildButton.before(nextPreview);nextPreview.onclick=()=>{if(nextPreview.disabled||!current()||current().buildStatus!=='success')return;go(3);document.getElementById('previewBtn').click();};
@@ -118,6 +119,8 @@ function twfPublishProgress(t={}) {
   if(selected<0)selected=4;
  }publishView=p.publishCurrent?'hosting':'package';lastTransfer={};hostingVerified=false;publishOutcome={};savedReview=null;lastEvent='';locked=false;}
 
+ const identity=p.publishCurrent?JSON.stringify([p.id,p.buildToken,p.publishPackageRoot]):'';
+ if(identity!==packageIdentity){packageIdentity=identity;publishOutcome={};savedReview=null;lastEvent='';lastTransfer={};publishView='package';}
  const justCreated=!!p.publishCurrent&&!packageReady;packageReady=!!p.publishCurrent;
  if(justCreated){selected=4;publishView='package';requestAnimationFrame(()=>{guide.scrollIntoView({block:'start'});nextHosting.focus({preventScroll:true});});}
  let available=0;while(available<4&&done[available])available++;if(selected>available){selected=available;rememberStep();}
@@ -168,7 +171,7 @@ function twfPublishProgress(t={}) {
  window.TwfWorkspace={select(key){const n=['source','preflight','build','preview','publish'].indexOf(key);if(n>=0)go(n);},render:draw,afterBuild(id){if(current()?.id===id && current()?.buildStatus==='success' && selected===2 && !main.classList.contains('desktop-custom')){draw();rememberStep();}}};
  function go(n){document.getElementById('buildCard').classList.toggle('rebuild-requested',n===2&&selected>2);selected=n;draw();rememberStep();main.scrollTop=0;}
  overview.querySelectorAll('[data-stage]').forEach((n,i)=>{const activate=()=>{if(n.getAttribute('aria-disabled')==='false')go(i);};n.onclick=activate;n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}};});
- window.addEventListener('tlf-transfer',e=>{if(e.detail.projectId!==current()?.id)return;const t=e.detail.transfer||{};if(e.detail.review!==undefined)savedReview=e.detail.review;lastTransfer=t;if(t.operation==='test')hostingVerified=t.status==='success';locked=['running','awaiting-trust'].includes(t.status);const key=JSON.stringify([e.detail.projectId,t.jobId,t.operation,t.status]);if(['upload','restore'].includes(t.operation))publishOutcome=t;if(key!==lastEvent){lastEvent=key;const oldView=publishView;if(t.status==='awaiting-trust'||t.status==='host-key-changed')publishView='hosting';if(t.operation==='test'&&t.status==='success')publishView='hosting';if(t.operation==='review'&&['running','success'].includes(t.status))publishView='review';if(['upload','restore'].includes(t.operation)&&['running','success','failed'].includes(t.status))publishView='result';if(oldView!==publishView&&selected===4&&!main.classList.contains('desktop-custom'))main.scrollTop=0;}draw();});
+ window.addEventListener('tlf-transfer',e=>{if(e.detail.projectId!==current()?.id)return;const t=e.detail.transfer||{};if(e.detail.review!==undefined)savedReview=e.detail.review;lastTransfer=t;if(!t.operation)publishOutcome={};if(t.operation==='test')hostingVerified=t.status==='success';locked=['running','awaiting-trust'].includes(t.status);const key=JSON.stringify([e.detail.projectId,t.jobId,t.operation,t.status]);if(['upload','restore'].includes(t.operation))publishOutcome=t;if(key!==lastEvent){lastEvent=key;const oldView=publishView;if(t.status==='awaiting-trust'||t.status==='host-key-changed')publishView='hosting';if(t.operation==='test'&&t.status==='success')publishView='hosting';if(t.operation==='review'&&['running','success'].includes(t.status))publishView='review';if(['upload','restore'].includes(t.operation)&&['running','success','failed'].includes(t.status))publishView='result';if(oldView!==publishView&&selected===4&&!main.classList.contains('desktop-custom'))main.scrollTop=0;}draw();});
  window.addEventListener('tlf-open-file-manager',openHostingFiles);
  window.addEventListener('twf-edit-hosting',()=>{if(selected===4&&!locked){publishView='hosting';draw();main.scrollTop=0;}});
  window.addEventListener('twf-hosting-ready',()=>{if(selected===4&&publishView==='hosting'&&!main.classList.contains('desktop-custom')&&current()?.publishCurrent&&window.TlfTransfer?.context().connectionVerified&&!window.TlfTransfer.context().locked)nextReview.click();});
