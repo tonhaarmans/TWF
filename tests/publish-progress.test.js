@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../payload/gui-web/step-workflow.js'),'utf8');
+const sandbox={document:{querySelector:()=>null}};
+vm.createContext(sandbox);vm.runInContext(src,sandbox);
+const p=sandbox.twfPublishProgress;
+assert.equal(p({status:'running',phase:'verify',checked:8,checkTotal:190}).percent,800/190);
+assert.equal(p({status:'running',phase:'transfer',done:16,total:57,bytesDone:50,bytesTotal:100}).percent,50);
+assert.equal(p({status:'running',phase:'transfer',bytesDone:100,bytesTotal:100}).percent,99);
+assert.equal(p({status:'success'}).percent,100);
+console.log('PASS: publish progress, including large file transfer');
