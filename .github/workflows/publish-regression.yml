@@ -4,7 +4,10 @@ permissions:
   contents: read
 jobs:
   regression:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: PHP syntax and lifecycle
@@ -13,6 +16,7 @@ jobs:
           php -l payload/gui-web/recovery-lib.php
           php -l payload/gui-web/transfer-worker.php
           php tests/publish-lifecycle.php
+          php tests/publish-roundtrip.php
       - name: JavaScript syntax and progress
         run: |
           node --check payload/gui-web/transfer.js
