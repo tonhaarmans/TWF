@@ -1,0 +1,61 @@
+name: Prepare verified 1.0.3 release draft
+on:
+  push:
+    branches: ['release/1.0.3-draft']
+    paths: ['.github/workflows/prepare-1.0.3-draft.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  draft:
+    if: github.repository == 'tonhaarmans/TWF'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify the approved revision 35 installer and prepare draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo=tonhaarmans/TWF
+          revision=d8c2a4a5a16a15330843a3696a6d75ebb5797b2f
+          if gh release view v1.0.3 --repo "$repo" >/dev/null 2>&1; then
+            echo "A release for v1.0.3 already exists; refusing to overwrite it."
+            exit 1
+          fi
+          curl --fail --silent --show-error --location \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/tonhaarmans/TWF/actions/artifacts/16406948927/zip -o candidate.zip
+          echo '1b728e1b0c36aa755b77ccb6e51acc2ed1b0f3967350d40b03b4a031015654e3  candidate.zip' | sha256sum -c -
+          unzip -q candidate.zip
+          expected=$(awk 'NR==1 {print $1}' TWF1.0.3-Setup.sha256)
+          actual=$(sha256sum TWF1.0.3-Setup.exe | awk '{print $1}')
+          test "$actual" = "$expected"
+          printf '%s  TWF1.0.3-Setup.exe\n' "$actual" > TWF1.0.3-Setup.sha256
+          cat > notes.md <<'EOF'
+          ## TransLucid Web Factory 1.0.3
+
+          Reliability update for website publishing (revision 35).
+
+          ### Highlights
+          - Publication status and file review are tied to the current package and operation.
+          - More reliable hosting connection status, upload availability and file-transfer progress.
+          - Faster reviewed uploads: unchanged files with matching size and modification time are not downloaded again; files being changed still receive content checks. Compare files performs a full content comparison.
+          - Clear comparison progress and an explicit no-upload-needed result.
+          - Existing recovery backups and undo-publication functionality are retained.
+          - Correct UTF-8 handling during installer generation preserves interface icons.
+
+          ### Installation
+          Download the Windows installer below and close TWF before running it. Clean installation and upgrades from 1.0.2 and earlier 1.0.3 candidates were tested. Existing project and custom-theme fixtures were preserved. The installer is not digitally signed; verify its SHA-256 using the accompanying checksum file.
+
+          The source archive contains the tested changes and the CI packaging script (which uses the pinned 1.0.2 baseline). It is not a ready-to-install package.
+
+          Automated Windows installation and publish regression tests, including isolated SFTP and FTPS tests, passed. The revision was also tested on the maintainer's Windows installation.
+
+          TWF remains free, open source and donationware. [Official website](https://lucid.wideopenwindows.be/).
+          EOF
+          gh release create v1.0.3 TWF1.0.3-Setup.exe TWF1.0.3-Setup.sha256 \
+            --repo "$repo" --target "$revision" --draft \
+            --title 'TransLucid Web Factory 1.0.3' --notes-file notes.md
+          gh release view v1.0.3 --repo "$repo" --json isDraft,tagName,targetCommitish,assets,url
