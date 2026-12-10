@@ -29,9 +29,16 @@ Check ((Hash $priorZip) -eq '2687b1a27cf92a98d8c947db95e03beec4825675f8b7a06999d
 Expand-Archive -LiteralPath $priorZip -DestinationPath $priorDir
 $priorSetup=Join-Path $priorDir 'TWF1.0.3-Setup.exe'
 $priorRoot=Join-Path $env:TEMP ('TWF-RC1-QA-Run-'+[guid]::NewGuid().ToString('N'))
-$p=Start-Process -FilePath $priorSetup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',('/DIR="'+$priorRoot+'"'),('/LOG="'+$work+'/previous.log"')) -PassThru -Wait
+# The public Inno setup accepts only its standard directory. On this disposable
+# runner, park the already verified baseline, install the old candidate there,
+# then move that fixture into the approved QA directory for the bridge test.
+$holding=Join-Path $env:LOCALAPPDATA ('twf-baseline-'+[guid]::NewGuid().ToString('N'))
+Move-Item -LiteralPath $target -Destination $holding
+$p=Start-Process -FilePath $priorSetup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',('/LOG="'+$work+'/previous.log"')) -PassThru -Wait
 if($p.ExitCode -ne 0){Get-Content -LiteralPath "$work/previous.log" -Tail 100 -ErrorAction SilentlyContinue; Get-ChildItem $env:TEMP -Filter "TWF-Setup-Bridge-*.log" | Sort-Object LastWriteTime -Descending | Select-Object -First 1 | ForEach-Object {Get-Content -LiteralPath $_.FullName -Tail 60}}
 Check ($p.ExitCode -eq 0) "Previous candidate setup failed: $($p.ExitCode)"
+Move-Item -LiteralPath $target -Destination $priorRoot
+Move-Item -LiteralPath $holding -Destination $target
 $priorManifest=Get-Content -Raw "$priorRoot/release-manifest.json"|ConvertFrom-Json
 Check ($priorManifest.version -eq '1.0.3') 'Unexpected previous candidate version'
 $priorHashes=@{}
