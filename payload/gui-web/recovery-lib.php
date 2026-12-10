@@ -10,6 +10,22 @@ function rp_download(TlfRemoteFiles $r,string $remote,string $local,array $info)
 function rp_hash(TlfRemoteFiles $r,string $remote,string $jobdir,array &$cache): ?string {$info=rp_info($r,$remote,$cache);if(!$info)return null;$tmp=$jobdir.'/compare-'.bin2hex(random_bytes(8));try{return rp_download($r,$remote,$tmp,$info);}finally{@unlink($tmp);}}
 function rp_copy(string $from,string $to): void {if(!copy($from,$to))throw new RuntimeException('Cannot save a local Publish backup. Check free disk space and folder permissions.');@chmod($to,0600);}
 function rp_summary(array $m): array {$rows=[];$counts=['add'=>0,'replace'=>0,'unchanged'=>0];foreach($m['items'] as $i){$counts[$i['change']]++;$rows[]=['path'=>$i['relative'],'destination'=>$i['remote'],'change'=>$i['change'],'bytes'=>$i['bytes']];}return ['id'=>$m['id'],'status'=>$m['status'],'target'=>$m['target'],'counts'=>$counts,'rows'=>$rows,'host'=>$m['host'],'publicPath'=>$m['publicPath'],'backupFiles'=>$counts['replace'],'createdAt'=>$m['createdAt']];}
+// A previous review is history, not proof that the current package was uploaded.
+function rp_current_package(array $pub, array $lines, string $root, string $engine, string $theme,bool $verifySignature=true): string {
+ $token='';foreach($lines as $line)if(str_starts_with($line,'buildToken='))$token=trim(substr($line,11));
+ if($token==='')$token=(string)@filemtime($root.'/storage/rp/build-state.txt');
+ if(($lines[0]??'')!=='success'||($pub['status']??'')!=='success'||$token===''||($pub['buildToken']??'')!==$token||($verifySignature&&!twf_build_signature_current($lines,$engine,$theme)))return '';
+ $package=realpath((string)($pub['packageRoot']??''));$allowed=realpath($root.'/storage/deployment/packages');
+ return $package&&$allowed&&str_starts_with($package,$allowed.DIRECTORY_SEPARATOR)?$package:'';
+}
+function rp_current_review(array $manifest,array $settings,string $package): bool {
+ return $package!==''&&$manifest&&$settings&&($manifest['package']??'')===$package&&hash_equals((string)($manifest['target']??''),rp_target($settings));
+}
+function rp_current_transfer(array $state,string $package): array {
+ if(!in_array($state['operation']??'',['review','upload'],true))return $state;
+ if(in_array($state['status']??'',['running','awaiting-trust'],true))return $state;
+ return $package!==''&&($state['package']??'')===$package?$state:[];
+}
 function rp_package_digest(array $items): string {$proof=[];foreach($items as $i)$proof[$i['relative']]=hash_file('sha256',$i['local']);ksort($proof);return hash('sha256',json_encode($proof));}
 function rp_review(array $job,string $dir,array &$state,callable $save): array {
  $s=$job['settings'];$id=basename($dir);$base=rp_store($dir).'/'.$id;if(!mkdir($base,0700))throw new RuntimeException('Cannot create Publish review.');mkdir($base.'/before',0700);mkdir($base.'/after',0700);
