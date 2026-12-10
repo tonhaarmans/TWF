@@ -30,3 +30,8 @@ jobs:
       - name: Real isolated FTPS round trip
         if: runner.os == 'Linux'
         run: bash tests/start-ftps-fixture.sh
+
+      - name: Hosting UI regression
+        run: |
+          npm install --no-save --ignore-scripts jsdom@26.1.0
+          node tests/publish-hosting-ui.cjs
