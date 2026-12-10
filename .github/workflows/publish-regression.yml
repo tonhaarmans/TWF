@@ -22,3 +22,7 @@ jobs:
           node --check payload/gui-web/transfer.js
           node --check payload/gui-web/step-workflow.js
           node tests/publish-progress.test.js
+
+      - name: Real isolated SFTP round trip
+        if: runner.os == 'Linux'
+        run: bash tests/start-sftp-fixture.sh
