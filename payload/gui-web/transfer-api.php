@@ -17,7 +17,18 @@ try {
  if(($state['status']??'')==='running'&&time()-(int)($state['updatedAt']??0)>60){$wl=@fopen($jobdir.'/worker.lock','c');if($wl&&flock($wl,LOCK_EX|LOCK_NB)){@unlink($jobdir.'/job.json');$state['status']='failed';$state['message']='Transfer worker stopped unexpectedly. Test the connection and retry.';tf_write($jobdir.'/state.json',$state);flock($wl,LOCK_UN);}@fclose($wl);}
  $settings=tf_read($dir.'/settings.json');$action=(string)($d['action']??'status');
  $projectConfig=tf_read($root.'/project.json');if(!empty($projectConfig['publication_confirmation_required'])&&!in_array($action,['status','cancel','local-files'],true))throw new RuntimeException('Confirm a new publication destination for this copied project in Project Settings first.');
- if($action==='status'){ $manifest=tf_read($dir.'/releases/'.(tf_read($dir.'/review.json')['id']??'none').'/manifest.json'); $review=$manifest&&$settings&&hash_equals((string)$manifest['target'],rp_target($settings))?rp_summary($manifest):null; tf_reply(['ok'=>true,'settings'=>$settings,'transfer'=>$state,'recoveries'=>rp_history($dir),'review'=>$review]);}
+ if($action==='status'){
+  $package=rp_current_package(tf_read($root.'/storage/rp/publish-state.json'),@file($root.'/storage/rp/build-state.txt',FILE_IGNORE_NEW_LINES)?:[],$root,$engine,(string)($projectConfig['theme']??'default'),false);
+  $manifest=tf_read($dir.'/releases/'.(tf_read($dir.'/review.json')['id']??'none').'/manifest.json');
+  $review=rp_current_review($manifest,$settings,$package)?rp_summary($manifest):null;
+  // Old workers did not record the package in their state. Only associate a
+  // completed legacy upload with its own recovery manifest, never the latest review.
+  if(empty($state['package'])&&($state['operation']??'')==='upload'&&!empty($state['releaseId'])){
+   $previous=tf_read($dir.'/releases/'.rp_id($state['releaseId']).'/manifest.json');$state['package']=$previous['package']??'';
+  }
+  $state=rp_current_transfer($state,$package);
+  tf_reply(['ok'=>true,'settings'=>$settings,'transfer'=>$state?:new stdClass(),'recoveries'=>rp_history($dir),'review'=>$review]);
+ }
  if(!$post)tf_reply(['ok'=>false,'error'=>'POST required.'],405);
  if(in_array($action,['session-store','session-read'],true)){
   if($origin!=='http://'.($_SERVER['HTTP_HOST']??'')||($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')!=='same-origin')tf_reply(['ok'=>false,'error'=>'Same-origin request required.'],403);
@@ -69,7 +80,7 @@ try {
  if($action==='test')@unlink($dir.'/verified-settings.json');$jobid=bin2hex(random_bytes(12));$jobdir=$dir.'/jobs/'.$jobid;mkdir($jobdir,0700,true);
  tf_write($jobdir.'/job.json',['settings'=>$s,'password'=>$password,'operation'=>$action,'package'=>$package,'command'=>$command,'releaseId'=>$releaseId,'refreshPath'=>!empty($d['refreshPath'])?tf_path((string)$d['refreshPath']):'']);
  if($action==='files')tf_write($jobdir.'/command.json',$command);
- tf_write($jobdir.'/state.json',['jobId'=>$jobid,'releaseId'=>$releaseId,'status'=>'running','operation'=>$action,'message'=>'Starting connection…','updatedAt'=>time(),'done'=>0,'total'=>0,'bytesDone'=>0,'bytesTotal'=>0]);tf_write($dir.'/active.json',['id'=>$jobid]);
+ tf_write($jobdir.'/state.json',['jobId'=>$jobid,'releaseId'=>$releaseId,'status'=>'running','operation'=>$action,'package'=>$package,'message'=>'Starting connection…','updatedAt'=>time(),'done'=>0,'total'=>0,'bytesDone'=>0,'bytesTotal'=>0]);tf_write($dir.'/active.json',['id'=>$jobid]);
  $php=PHP_OS_FAMILY==='Windows'?$engine.'/runtime/php/php.exe':PHP_BINARY;$worker=__DIR__.'/transfer-worker.php';
  if(PHP_OS_FAMILY==='Windows'){
   $q=fn($v)=>'"'.str_replace(['%','"'],['%%','""'],$v).'"';$launcher=$jobdir.'/start.cmd';
