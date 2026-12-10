@@ -9,3 +9,22 @@ assert.equal(p({status:'running',phase:'transfer',done:16,total:57,bytesDone:50,
 assert.equal(p({status:'running',phase:'transfer',bytesDone:100,bytesTotal:100}).percent,99);
 assert.equal(p({status:'success'}).percent,100);
 console.log('PASS: publish progress, including large file transfer');
+
+const review=sandbox.twfReviewPresentation;
+const previousUpload={operation:'upload',status:'success',done:6,total:6,message:'6 files uploaded'};
+const priorReview={status:'reviewed',counts:{add:0,replace:6,unchanged:184}};
+assert.equal(review(previousUpload,priorReview).visible,false);
+let model=review({operation:'review',status:'running',message:'Starting file operation…'},priorReview);
+assert.equal(model.running,true);
+assert.equal(model.percent,null);
+assert.match(model.text,/Comparing files/);
+assert.doesNotMatch(model.text,/6 files uploaded/);
+model=review({operation:'review',status:'running',done:38,total:190},priorReview);
+assert.equal(model.percent,20);
+assert.match(model.text,/38 \/ 190 files/);
+model=review({operation:'review',status:'success',done:190,total:190,message:'Review ready'}, {status:'reviewed',counts:{add:0,replace:0,unchanged:190}});
+assert.equal(model.running,false);
+assert.equal(model.text,'Website is up to date. No upload is needed.');
+assert.equal(review({operation:'review',status:'failed',message:'Connection lost'},priorReview).text,'Connection lost');
+assert.equal(review({operation:'review',status:'success',message:'Review ready'},priorReview).text,'Review ready');
+console.log('PASS: new review replaces stale upload status, progress and no-change result');

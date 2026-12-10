@@ -23,9 +23,9 @@ Check ($p.ExitCode -eq 0) "Baseline setup failed: $($p.ExitCode)"
 # Also accept and test the previously distributed 1.0.3 candidate, not arbitrary local edits.
 $priorZip=Join-Path $work 'previous-candidate.zip'
 $priorDir=Join-Path $work 'previous-candidate'
-& curl.exe -fsSL -H "Authorization: Bearer $env:GH_TOKEN" -H "Accept: application/vnd.github+json" -o $priorZip https://api.github.com/repos/tonhaarmans/TWF/actions/artifacts/16387857932/zip
+& curl.exe -fsSL -H "Authorization: Bearer $env:GH_TOKEN" -H "Accept: application/vnd.github+json" -o $priorZip https://api.github.com/repos/tonhaarmans/TWF/actions/artifacts/16401418313/zip
 Check ($LASTEXITCODE -eq 0) 'Could not download previous verified candidate artifact'
-Check ((Hash $priorZip) -eq 'df2aacde6409bfa289643d5500f50b672b9b96f2def238469002a13e951910b6') 'Previous candidate artifact SHA-256 mismatch'
+Check ((Hash $priorZip) -eq '496cf6be490bf07ba8a37e905a7be4cb4b32e19b94858ab0288cdedf57d9fcc9') 'Previous candidate artifact SHA-256 mismatch'
 Expand-Archive -LiteralPath $priorZip -DestinationPath $priorDir
 $priorSetup=Join-Path $priorDir 'TWF1.0.3-Setup.exe'
 $priorRoot=Join-Path $env:TEMP ('TWF-RC1-QA-Run-'+[guid]::NewGuid().ToString('N'))
@@ -92,12 +92,12 @@ $p=Join-Path $payload 'bin/recover-upgrade.ps1'
 WriteText $p ((Get-Content -Raw -Encoding UTF8 $p).Replace("'1.0.1','1.0.3'","'1.0.1','1.0.2','1.0.3'"))
 $p=Join-Path $payload 'gui-web/version.json'
 $v=Get-Content -Raw -Encoding UTF8 $p|ConvertFrom-Json
-$v.release_revision=34;$v.feature_update='1.0.3-publish-reliability'
+$v.release_revision=35;$v.feature_update='1.0.3-publish-reliability'
 WriteText $p ($v|ConvertTo-Json -Depth 10)
 WriteText "$payload/VERSION.txt" "TransLucid Web Factory 1.0.3
 Windows build 1.0.3
 Final release
-Revision 34
+Revision 35
 "
 WriteText "$payload/gui-web/release-notes.html" '<!doctype html><html lang="en"><meta charset="utf-8"><title>TWF 1.0.3</title><h1>TransLucid Web Factory 1.0.3</h1><h2>Changes</h2><ul><li>Publication status and review belong to the current package.</li><li>Reliable hosting connection status and upload availability.</li><li>Actual byte progress during file transfers.</li><li>Faster publish: unchanged files with matching size and modification time are not downloaded again; changed targets still receive full content checks.</li></ul><h2>Wijzigingen</h2><ul><li>Publicatiestatus en vergelijking horen bij het actuele pakket.</li><li>Betrouwbare hostingstatus en uploadknop.</li><li>Werkelijke bytevoortgang bij overdrachten.</li><li>Snellere publicatie: ongewijzigde bestanden met dezelfde grootte en wijzigingstijd worden niet opnieuw gedownload; te wijzigen bestanden worden volledig gecontroleerd.</li></ul></html>'
 $desktop=Join-Path $payload 'desktop-source'
