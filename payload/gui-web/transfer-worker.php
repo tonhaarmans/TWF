@@ -5,7 +5,7 @@ require __DIR__.'/transfer-lib.php';require __DIR__.'/files-lib.php';require __D
 $dir=$argv[1]??'';if($dir===''||!is_dir($dir))exit(2);
 $lock=fopen($dir.'/worker.lock','c');if(!flock($lock,LOCK_EX|LOCK_NB))exit(2);
 $job=tf_read($dir.'/job.json');@unlink($dir.'/job.json');
-$state=['jobId'=>basename($dir),'releaseId'=>$job['releaseId']??'','refreshPath'=>$job['refreshPath']??'','status'=>'running','operation'=>$job['operation']??'','message'=>'Connecting…','done'=>0,'total'=>0,'bytesDone'=>0,'bytesTotal'=>0,'file'=>'','startedAt'=>date(DATE_ATOM)];
+$state=['jobId'=>basename($dir),'releaseId'=>$job['releaseId']??'','refreshPath'=>$job['refreshPath']??'','status'=>'running','operation'=>$job['operation']??'','package'=>$job['package']??'','message'=>'Connecting…','done'=>0,'total'=>0,'bytesDone'=>0,'bytesTotal'=>0,'file'=>'','startedAt'=>date(DATE_ATOM)];
 $save=function()use(&$state,$dir){$state['updatedAt']=time();tf_write($dir.'/state.json',$state);};
 try {
  $save();tf_cancel($dir);$s=tf_settings($job['settings']??[]);$job['settings']=$s;$password=(string)($job['password']??'');$operation=$job['operation'];$client=null;
