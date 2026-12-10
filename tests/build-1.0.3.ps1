@@ -28,9 +28,10 @@ Check ($LASTEXITCODE -eq 0) 'Could not download previous verified candidate arti
 Check ((Hash $priorZip) -eq '2687b1a27cf92a98d8c947db95e03beec4825675f8b7a06999d7f1fdbd4832f4') 'Previous candidate artifact SHA-256 mismatch'
 Expand-Archive -LiteralPath $priorZip -DestinationPath $priorDir
 $priorSetup=Join-Path $priorDir 'TWF1.0.3-Setup.exe'
-$priorRoot=Join-Path $env:RUNNER_TEMP ('twf-prior-'+[guid]::NewGuid().ToString('N'))
+$priorRoot=Join-Path $env:TEMP ('TWF-RC1-QA-Run-'+[guid]::NewGuid().ToString('N'))
 $p=Start-Process -FilePath $priorSetup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',('/DIR="'+$priorRoot+'"'),('/LOG="'+$work+'/previous.log"')) -PassThru -Wait
-Check ($p.ExitCode -eq 0) 'Previous candidate setup failed'
+if($p.ExitCode -ne 0){Get-Content -LiteralPath "$work/previous.log" -Tail 100 -ErrorAction SilentlyContinue; Get-ChildItem $env:TEMP -Filter "TWF-Setup-Bridge-*.log" | Sort-Object LastWriteTime -Descending | Select-Object -First 1 | ForEach-Object {Get-Content -LiteralPath $_.FullName -Tail 60}}
+Check ($p.ExitCode -eq 0) "Previous candidate setup failed: $($p.ExitCode)"
 $priorManifest=Get-Content -Raw "$priorRoot/release-manifest.json"|ConvertFrom-Json
 Check ($priorManifest.version -eq '1.0.3') 'Unexpected previous candidate version'
 $priorHashes=@{}
