@@ -3,11 +3,11 @@ declare(strict_types=1);
 // Exercise actual review/release algorithms against an isolated in-memory server.
 require __DIR__.'/../payload/gui-web/transfer-lib.php';
 require __DIR__.'/../payload/gui-web/recovery-lib.php';
-function ff_remote_parent(string $p): string {return dirname($p);}
+function ff_remote_parent(string $p): string {$p=rtrim($p,'/');$i=strrpos($p,'/');return $i===false||$i===0?'/':substr($p,0,$i);}
 final class TlfRemoteFiles {
  public static array $files=['/site/index.html'=>'old','/site/keep.html'=>'same'];
  function __construct(...$args){}
- function listing($p){$rows=[];foreach(self::$files as $name=>$data){if(dirname($name)===$p)$rows[]=['name'=>basename($name),'type'=>'file','size'=>strlen($data)];}if($p==='/')$rows[]=['name'=>'site','type'=>'dir'];return $rows;}
+ function listing($p){$rows=[];foreach(self::$files as $name=>$data){if(ff_remote_parent($name)===$p)$rows[]=['name'=>basename($name),'type'=>'file','size'=>strlen($data)];}if($p==='/')$rows[]=['name'=>'site','type'=>'dir'];return $rows;}
  function get($p,$local){file_put_contents($local,self::$files[$p]);}
  function put($local,$p,$progress){self::$files[$p]=file_get_contents($local);$progress(strlen(self::$files[$p]));}
  function remove($p,&$count){unset(self::$files[$p]);$count++;}
