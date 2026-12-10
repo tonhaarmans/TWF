@@ -23,9 +23,9 @@ Check ($p.ExitCode -eq 0) "Baseline setup failed: $($p.ExitCode)"
 # Also accept and test the previously distributed 1.0.3 candidate, not arbitrary local edits.
 $priorZip=Join-Path $work 'previous-candidate.zip'
 $priorDir=Join-Path $work 'previous-candidate'
-& curl.exe -fsSL -H "Authorization: Bearer $env:GH_TOKEN" -H "Accept: application/vnd.github+json" -o $priorZip https://api.github.com/repos/tonhaarmans/TWF/actions/artifacts/16375721691/zip
+& curl.exe -fsSL -H "Authorization: Bearer $env:GH_TOKEN" -H "Accept: application/vnd.github+json" -o $priorZip https://api.github.com/repos/tonhaarmans/TWF/actions/artifacts/16387857932/zip
 Check ($LASTEXITCODE -eq 0) 'Could not download previous verified candidate artifact'
-Check ((Hash $priorZip) -eq '2687b1a27cf92a98d8c947db95e03beec4825675f8b7a06999d7f1fdbd4832f4') 'Previous candidate artifact SHA-256 mismatch'
+Check ((Hash $priorZip) -eq 'df2aacde6409bfa289643d5500f50b672b9b96f2def238469002a13e951910b6') 'Previous candidate artifact SHA-256 mismatch'
 Expand-Archive -LiteralPath $priorZip -DestinationPath $priorDir
 $priorSetup=Join-Path $priorDir 'TWF1.0.3-Setup.exe'
 $priorRoot=Join-Path $env:TEMP ('TWF-RC1-QA-Run-'+[guid]::NewGuid().ToString('N'))
@@ -39,14 +39,14 @@ if($p.ExitCode -ne 0){Get-Content -LiteralPath "$work/previous.log" -Tail 100 -E
 Check ($p.ExitCode -eq 0) "Previous candidate setup failed: $($p.ExitCode)"
 Move-Item -LiteralPath $target -Destination $priorRoot
 Move-Item -LiteralPath $holding -Destination $target
-$priorManifest=Get-Content -Raw "$priorRoot/release-manifest.json"|ConvertFrom-Json
+$priorManifest=Get-Content -Raw -Encoding UTF8 "$priorRoot/release-manifest.json"|ConvertFrom-Json
 Check ($priorManifest.version -eq '1.0.3') 'Unexpected previous candidate version'
 $priorHashes=@{}
 foreach($entry in $priorManifest.files){
  Check ((Hash (Join-Path $priorRoot $entry.path)) -eq $entry.sha256) "Previous candidate payload differs: $($entry.path)"
- $priorHashes[$entry.path]=$entry.sha256
+ $priorHashes[$entry.path]=@(@($entry.baseline_sha256)+@($entry.sha256)|Where-Object {$_}|Select-Object -Unique)
 }
-$manifest=Get-Content -Raw "$target/release-manifest.json"|ConvertFrom-Json
+$manifest=Get-Content -Raw -Encoding UTF8 "$target/release-manifest.json"|ConvertFrom-Json
 Check ($manifest.version -eq '1.0.2') 'Unexpected baseline version'
 $package=Join-Path $work 'candidate'
 $payload=Join-Path $package 'payload'
@@ -67,21 +67,37 @@ foreach($entry in $manifest.files){
 $installer=Join-Path $work 'installer-source'
 Copy-Item "$repo/installer-source" $installer -Recurse
 function WriteText($path,$value){[IO.File]::WriteAllText($path,$value,[Text.UTF8Encoding]::new($false))}
-function ReplaceVersion($path){WriteText $path ((Get-Content -Raw -LiteralPath $path).Replace('1.0.2','1.0.3'))}
+# Preserve non-ASCII symbols and any existing BOM when changing ASCII version text.
+$strictUtf8=[Text.UTF8Encoding]::new($false,$true)
+function ReplaceVersion($path){
+ $original=[IO.File]::ReadAllBytes($path)
+ $decoded=$strictUtf8.GetString($original)
+ $updated=$decoded.Replace('1.0.2','1.0.3')
+ [IO.File]::WriteAllBytes($path,$strictUtf8.GetBytes($updated))
+}
+# The original GUI HTML must be preserved byte-for-byte except the version token.
+# Check the actual installed bytes as well, not just repository source.
+function CheckGuiEncoding($path){
+ $actual=$strictUtf8.GetString([IO.File]::ReadAllBytes($path))
+ Check ($actual -ceq $expectedGui) 'GUI HTML changed beyond version substitution (possible encoding regression)'
+ Check ($actual.Contains([string][char]0x25D0)) 'Appearance icon missing or corrupted'
+}
+$expectedGui=$strictUtf8.GetString([IO.File]::ReadAllBytes((Join-Path $target 'gui-web/index.html'))).Replace('1.0.2','1.0.3')
 $versioned=@('VERSION.txt','gui-web/index.html','gui-web/version.json','gui-web/release-notes.html','desktop-source/TWF-AssemblyInfo.cs','bin/install-release.ps1','bin/recover-upgrade.ps1')
 foreach($rel in $versioned){ReplaceVersion (Join-Path $payload $rel)}
+CheckGuiEncoding (Join-Path $payload "gui-web/index.html")
 $p=Join-Path $payload 'bin/install-release.ps1'
-WriteText $p ((Get-Content -Raw $p).Replace("'1.0.0','1.0.1','1.0.3'","'1.0.0','1.0.1','1.0.2','1.0.3'").Replace('1.0.1 or 1.0.3','1.0.1, 1.0.2 or 1.0.3'))
+WriteText $p ((Get-Content -Raw -Encoding UTF8 $p).Replace("'1.0.0','1.0.1','1.0.3'","'1.0.0','1.0.1','1.0.2','1.0.3'").Replace('1.0.1 or 1.0.3','1.0.1, 1.0.2 or 1.0.3'))
 $p=Join-Path $payload 'bin/recover-upgrade.ps1'
-WriteText $p ((Get-Content -Raw $p).Replace("'1.0.1','1.0.3'","'1.0.1','1.0.2','1.0.3'"))
+WriteText $p ((Get-Content -Raw -Encoding UTF8 $p).Replace("'1.0.1','1.0.3'","'1.0.1','1.0.2','1.0.3'"))
 $p=Join-Path $payload 'gui-web/version.json'
-$v=Get-Content -Raw $p|ConvertFrom-Json
-$v.release_revision=33;$v.feature_update='1.0.3-publish-reliability'
+$v=Get-Content -Raw -Encoding UTF8 $p|ConvertFrom-Json
+$v.release_revision=34;$v.feature_update='1.0.3-publish-reliability'
 WriteText $p ($v|ConvertTo-Json -Depth 10)
 WriteText "$payload/VERSION.txt" "TransLucid Web Factory 1.0.3
 Windows build 1.0.3
 Final release
-Revision 33
+Revision 34
 "
 WriteText "$payload/gui-web/release-notes.html" '<!doctype html><html lang="en"><meta charset="utf-8"><title>TWF 1.0.3</title><h1>TransLucid Web Factory 1.0.3</h1><h2>Changes</h2><ul><li>Publication status and review belong to the current package.</li><li>Reliable hosting connection status and upload availability.</li><li>Actual byte progress during file transfers.</li><li>Faster publish: unchanged files with matching size and modification time are not downloaded again; changed targets still receive full content checks.</li></ul><h2>Wijzigingen</h2><ul><li>Publicatiestatus en vergelijking horen bij het actuele pakket.</li><li>Betrouwbare hostingstatus en uploadknop.</li><li>Werkelijke bytevoortgang bij overdrachten.</li><li>Snellere publicatie: ongewijzigde bestanden met dezelfde grootte en wijzigingstijd worden niet opnieuw gedownload; te wijzigen bestanden worden volledig gecontroleerd.</li></ul></html>'
 $desktop=Join-Path $payload 'desktop-source'
@@ -121,18 +137,21 @@ $preserve=@{}
 foreach($rel in $sentinels){$preserve[$rel]=Hash (Join-Path $target $rel)}
 $p=Start-Process -FilePath $candidateExe -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',('/LOG="'+$work+'/candidate.log"')) -PassThru -Wait
 if($p.ExitCode -ne 0){Get-Content "$work/candidate.log" -Tail 100;throw "Candidate setup failed: $($p.ExitCode)"}
-Check ((Get-Content -Raw "$target/release-manifest.json"|ConvertFrom-Json).version -eq '1.0.3') 'Installed version mismatch'
+Check ((Get-Content -Raw -Encoding UTF8 "$target/release-manifest.json"|ConvertFrom-Json).version -eq '1.0.3') 'Installed version mismatch'
 foreach($rel in $sentinels){Check ((Hash (Join-Path $target $rel)) -eq $preserve[$rel]) "Personal data changed: $rel"}
 foreach($rel in $changed){Check ((Hash (Join-Path $target $rel)) -eq (Hash (Join-Path $payload $rel))) "Patch not installed: $rel"}
-Write-Host 'PASS: public baseline upgraded and personal fixture bytes preserved'
+CheckGuiEncoding (Join-Path $target 'gui-web/index.html')
+Write-Host 'PASS: public baseline upgraded and personal fixture bytes preserved; GUI UTF-8 intact'
 Bridge $clean $zip
 foreach($rel in $changed){Check ((Hash (Join-Path $clean $rel)) -eq (Hash (Join-Path $payload $rel))) "Clean install mismatch: $rel"}
-Write-Host 'PASS: clean candidate installation'
+CheckGuiEncoding (Join-Path $clean 'gui-web/index.html')
+Write-Host 'PASS: clean candidate installation, GUI UTF-8 intact'
 foreach($rel in $sentinels){$p=Join-Path $priorRoot $rel;New-Item -ItemType Directory -Path (Split-Path -Parent $p) -Force|Out-Null;[IO.File]::WriteAllText($p,"QA preserve $rel")}
 Bridge $priorRoot $zip
 foreach($rel in $changed){Check ((Hash (Join-Path $priorRoot $rel)) -eq (Hash (Join-Path $payload $rel))) "Prior candidate upgrade mismatch: $rel"}
 foreach($rel in $sentinels){Check ((Hash (Join-Path $priorRoot $rel)) -eq $preserve[$rel]) "Prior candidate personal data changed: $rel"}
-Write-Host 'PASS: previous 1.0.3 candidate upgraded with personal fixture bytes preserved'
+CheckGuiEncoding (Join-Path $priorRoot 'gui-web/index.html')
+Write-Host 'PASS: previous 1.0.3 candidate upgraded with personal fixture bytes preserved; GUI UTF-8 intact'
 
 $edited=Join-Path $target 'gui-web/transfer.js'
 [IO.File]::AppendAllText($edited,"// locally modified fixture")
