@@ -4,7 +4,9 @@
 
 TransLucid Web Factory is an independent, extensible website workshop for Windows. It turns existing knowledge and new content into customizable websites that you can build locally and publish to a hosting provider of your choice.
 
-**Current stable release: [1.0.3 — 10 December 2026](https://github.com/tonhaarmans/TWF/releases/tag/v1.0.3).**
+**[Windows 1.0.4 source and installation notes](releases/1.0.4/README.md)**
+
+**Previous Windows release: [1.0.3 — 10 December 2026](https://github.com/tonhaarmans/TWF/releases/tag/v1.0.3).**
 
 [Official website, installer and user guide (English / Nederlands)](https://lucid.wideopenwindows.be/)
 

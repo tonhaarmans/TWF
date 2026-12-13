@@ -1,0 +1,13 @@
+{
+  "name": "TransLucid Web Factory",
+  "version": "1.0.4",
+  "application_version": "1.0.4",
+  "windows_build": "1.0.4",
+  "channel": "stable",
+  "schema_version": 1,
+  "desktop_runtime": "0.1.7",
+  "release_revision": 39,
+  "feature_update": "Build reliability",
+  "release_label": "Final release",
+  "display_revision": ""
+}
