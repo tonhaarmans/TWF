@@ -1,0 +1,29 @@
+name: Windows release preflight
+on:
+  push:
+    branches: ['release/1.0.5-signing']
+  pull_request:
+    paths:
+      - 'releases/1.0.4/**'
+      - '.github/workflows/release-preflight.yml'
+      - 'BUILD-1.0.5.md'
+permissions:
+  contents: read
+jobs:
+  source-layout:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check release source layout
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $required = @('LICENSE','BUILD.md','releases/1.0.4/README.md','releases/1.0.4/TWF1.0.4-SHA256.txt','releases/1.0.4/installer-source','releases/1.0.4/payload')
+          foreach ($path in $required) {
+            if (!(Test-Path -LiteralPath $path)) { throw "Missing $path" }
+          }
+          Get-ChildItem releases/1.0.4/installer-source -Recurse -File | Select-Object FullName, Length
+          Write-Host 'Source layout checked. Full build, signing and publication are not enabled.'
